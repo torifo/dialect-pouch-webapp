@@ -5,7 +5,11 @@ FROM postgis/postgis:16-3.4
 ARG PG_BIGM_VERSION=1.2-20240606
 
 RUN set -eux; \
-    apt-get update; \
+    # The base image is Debian bullseye, whose PostgreSQL and security packages moved to the archives.
+    echo 'deb [ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] https://apt-archive.postgresql.org/pub/repos/apt bullseye-pgdg-archive main' \
+        > /etc/apt/sources.list.d/pgdg.list; \
+    sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/debian-security|' /etc/apt/sources.list; \
+    apt-get -o Acquire::Check-Valid-Until=false update; \
     apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \
