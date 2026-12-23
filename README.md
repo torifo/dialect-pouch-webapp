@@ -107,5 +107,5 @@ mix precommit     # compile --warnings-as-errors + deps.unlock --unused + format
 ## ライセンス
 **コードのライセンス**と**方言データのライセンスは別物**である。
 
-- コード: リポジトリのライセンス表記に従う。
+- コード: © 2026 torifo. All rights reserved. 無断での利用・改変・再配布はできません。
 - 方言データ: シードは Wikipedia 由来(**CC BY-SA 4.0**・継承/出典表示が必要)。出典・ライセンスはエントリごとの provenance に保持される。NINJAL 等の参照専用ソースは再配布対象に含めない。
