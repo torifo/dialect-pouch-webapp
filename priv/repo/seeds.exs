@@ -3,13 +3,12 @@
 #     mix run priv/repo/seeds.exs
 #
 # Loads the region tree (regions_seed.json) then the cited default dialect
-# entries (dialect/*.json). Idempotent at a coarse level: regions are skipped if
-# their path already exists; dialect loading is skipped entirely once any entry
-# exists, so re-running does not duplicate the seed.
+# entries (dialect/*.json). Safe to run again: regions are skipped if their path
+# exists, entries if their slug does.
 
 require Logger
 
-alias DialectPouch.{Dictionary, Regions}
+alias DialectPouch.{Conversion, Dictionary, Regions}
 
 seed_dir = Path.join(:code.priv_dir(:dialect_pouch), "seed_data")
 
@@ -42,15 +41,6 @@ end)
 Logger.info("Regions seeded: #{length(regions)} declared")
 
 # --- Dialect entries (idempotent by generated slug) ---
-# Primary standard term for conversion lookups: first alternative of the meaning.
-primary_lemma = fn meaning ->
-  meaning
-  |> String.split(~r/[・、（(\s]/u, parts: 2)
-  |> hd()
-  |> String.trim()
-  |> String.trim_leading("〜")
-end
-
 %{inserted: inserted, skipped: skipped} =
   seed_dir
   |> Path.join("dialect")
@@ -69,7 +59,7 @@ end
 
     if region do
       Enum.reduce(data["entries"], acc, fn e, totals ->
-        slug = "#{e["headword"]}-#{label}"
+        slug = Dictionary.slug("#{e["headword"]}-#{label}")
 
         if Dictionary.get_by_slug_admin(slug) do
           %{totals | skipped: totals.skipped + 1}
@@ -80,7 +70,7 @@ end
             status: :published,
             slug: slug,
             senses: [
-              %{gloss: e["meaning"], standard_lemma: primary_lemma.(e["meaning"] || "")}
+              %{gloss: e["meaning"], standard_lemma: Conversion.primary_lemma(e["meaning"])}
             ],
             examples:
               case e["example"] do

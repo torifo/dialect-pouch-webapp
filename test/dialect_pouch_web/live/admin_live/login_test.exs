@@ -8,9 +8,12 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
     test "renders login page", %{conn: conn} do
       {:ok, _lv, html} = live(conn, ~p"/admins/log-in")
 
-      assert html =~ "Log in"
-      assert html =~ "Register"
-      assert html =~ "Log in with email"
+      assert html =~ "運営のログイン"
+      assert html =~ "メールで届くリンクからログイン"
+    end
+
+    test "nobody can sign up from the outside", %{conn: conn} do
+      assert conn |> get("/admins/register") |> response(404)
     end
   end
 
@@ -25,7 +28,7 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
         |> render_submit()
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert html =~ "If your email is in our system"
+      assert html =~ "登録のあるメールアドレスなら"
 
       assert DialectPouch.Repo.get_by!(DialectPouch.Accounts.AdminToken, admin_id: admin.id).context ==
                "login"
@@ -39,7 +42,7 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
         |> render_submit()
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert html =~ "If your email is in our system"
+      assert html =~ "登録のあるメールアドレスなら"
     end
   end
 
@@ -56,7 +59,7 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
 
       conn = submit_form(form, conn)
 
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
     end
 
     test "redirects to login page with a flash error if credentials are invalid", %{
@@ -70,22 +73,8 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
       render_submit(form, %{user: %{remember_me: true}})
 
       conn = follow_trigger_action(form, conn)
-      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "メールアドレスかパスワードが違います。"
       assert redirected_to(conn) == ~p"/admins/log-in"
-    end
-  end
-
-  describe "login navigation" do
-    test "redirects to registration page when the Register button is clicked", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/admins/log-in")
-
-      {:ok, _login_live, login_html} =
-        lv
-        |> element("main a", "Sign up")
-        |> render_click()
-        |> follow_redirect(conn, ~p"/admins/register")
-
-      assert login_html =~ "Register"
     end
   end
 
@@ -98,9 +87,8 @@ defmodule DialectPouchWeb.AdminLive.LoginTest do
     test "shows login page with email filled in", %{conn: conn, admin: admin} do
       {:ok, _lv, html} = live(conn, ~p"/admins/log-in")
 
-      assert html =~ "You need to reauthenticate"
-      refute html =~ "Register"
-      assert html =~ "Log in with email"
+      assert html =~ "もう一度ログインしてください"
+      assert html =~ "メールで届くリンクからログイン"
 
       assert html =~
                ~s(<input type="email" name="admin[email]" id="login_form_magic_email" value="#{admin.email}")

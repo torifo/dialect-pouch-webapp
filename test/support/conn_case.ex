@@ -33,7 +33,9 @@ defmodule DialectPouchWeb.ConnCase do
 
   setup tags do
     DialectPouch.DataCase.setup_sandbox(tags)
-    {:ok, conn: Phoenix.ConnTest.build_conn()}
+    # Every test is its own visitor, so rate limits do not leak between tests.
+    visitor = "test-#{System.unique_integer([:positive])}"
+    {:ok, conn: Plug.Conn.put_req_header(Phoenix.ConnTest.build_conn(), "x-real-ip", visitor)}
   end
 
   @doc """

@@ -22,6 +22,7 @@ defmodule DialectPouchWeb.AdminLive.ModerationTest do
           headword: "なまら",
           slug: "なまら-hokkaido",
           senses: [%{gloss: "とても"}],
+          examples: [%{text: "なまら寒い"}],
           provenance: %{kind: :user, reliability: :community, observed_author: "どさんこ"}
         },
         [hok.id]
@@ -49,6 +50,8 @@ defmodule DialectPouchWeb.AdminLive.ModerationTest do
       e = draft!()
       {:ok, lv, html} = live(conn, ~p"/admin/moderation")
       assert html =~ "なまら"
+      # everything that would go public is shown before approving
+      assert html =~ "なまら寒い"
       assert html =~ "pending-#{e.id}"
 
       lv |> element("#approve-#{e.id}") |> render_click()
@@ -67,13 +70,35 @@ defmodule DialectPouchWeb.AdminLive.ModerationTest do
       assert Dictionary.get_entry!(e.id).status == :rejected
     end
 
+    test "a public user post can be taken down", %{conn: conn} do
+      {:ok, e} = Dictionary.publish_entry(draft!())
+      {:ok, lv, _html} = live(conn, ~p"/admin/moderation")
+
+      lv |> element("#withdraw-#{e.id}") |> render_click()
+
+      assert Dictionary.get_published_by_slug(e.slug) == nil
+      refute has_element?(lv, "#post-#{e.id}")
+    end
+
+    test "a post reported from three addresses waits for approval again", %{conn: conn} do
+      {:ok, e} = Dictionary.publish_entry(draft!())
+      e = Dictionary.get_entry!(e.id)
+      for n <- 1..3, do: Dictionary.report_entry(e, "203.0.113.#{n}")
+
+      {:ok, lv, html} = live(conn, ~p"/admin/moderation")
+      assert html =~ "3 か所から通報"
+
+      lv |> element("#approve-#{e.id}") |> render_click()
+      assert %{reporters: []} = Dictionary.get_published_by_slug(e.slug)
+    end
+
     test "lists reported remarks and can hide them", %{conn: conn} do
       entry = published_entry_with_remark_fixture()
       [remark] = Feedback.list_remarks(entry.id)
-      {:ok, _} = Feedback.report_remark(remark.id)
+      Feedback.report_remark(remark.id, "203.0.113.1")
 
       {:ok, lv, html} = live(conn, ~p"/admin/moderation")
-      assert html =~ "通報された指摘"
+      assert html =~ "通報された声"
       assert html =~ remark.body
 
       lv |> element("#hide-remark-#{remark.id}") |> render_click()

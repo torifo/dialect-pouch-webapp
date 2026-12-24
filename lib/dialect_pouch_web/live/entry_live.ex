@@ -3,8 +3,8 @@ defmodule DialectPouchWeb.EntryLive do
 
   import DialectPouchWeb.ProvenanceComponents
 
-  alias DialectPouch.Dictionary
-  alias DialectPouch.Feedback
+  alias DialectPouch.{Dictionary, Feedback, Regions}
+  alias DialectPouchWeb.{ClientIP, MapData}
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
@@ -14,369 +14,211 @@ defmodule DialectPouchWeb.EntryLive do
       raise Ecto.NoResultsError, queryable: DialectPouch.Dictionary.Entry
     end
 
-    rate_key =
-      if connected?(socket) do
-        case get_connect_info(socket, :peer_data) do
-          %{address: address} -> address |> :inet.ntoa() |> to_string()
-          _ -> "anon"
-        end
-      else
-        "anon"
-      end
-
     {:ok,
      socket
      |> assign(:entry, entry)
-     |> assign(:page_title, entry.headword)
-     |> assign(:rate_key, rate_key)
+     |> assign(:page_title, "「#{entry.headword}」の意味")
+     |> assign(:page_description, page_description(entry))
+     |> assign(:rate_key, ClientIP.from_socket(socket))
+     |> assign(:same_meaning, same_meaning(entry))
      |> assign(:remark_error, nil)
+     |> assign(:remark_sent?, false)
      |> assign(:remarks, Feedback.list_remarks(entry.id))}
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app
-      flash={@flash}
-      current_scope={@current_scope}
-      mobile_title="方言の詳細"
-      mobile_back={~p"/search"}
-    >
-      <div class="pc-only">
-      <div
-        id="entry-page"
-        data-slug={@entry.slug}
-        class="wrap wrap-narrow"
-        style="padding: 32px 24px 72px;"
-      >
+    <Layouts.app flash={@flash} current_scope={@current_scope} back={~p"/search"}>
+      <article id="entry-page" data-slug={@entry.slug} class="wrap wrap-narrow page">
         <%!-- JSON-LD structured data --%>
         {Phoenix.HTML.raw(json_ld(@entry))}
 
-        <%!-- Navigation --%>
-        <div id="entry-nav-back">
-          <.link navigate={~p"/search"} class="link-back">
-            <.icon name="hero-arrow-left" class="w-4 h-4" />検索に戻る
-          </.link>
+        <.link href={~p"/search"} data-back id="entry-nav-back" class="link-arrow pc-only">
+          <.icon name="hero-arrow-left" class="size-4" />戻る
+        </.link>
+
+        <div id="entry-header" class="entry-hero">
+          <div class="row">
+            <h1 id="entry-headword" class="entry-hero__word">{@entry.headword}</h1>
+            <.reliability_badge provenance={@entry.provenance} />
+          </div>
+          <p :if={reading = distinct_reading(@entry)} id="entry-reading" class="entry-hero__reading">
+            【{reading}】
+          </p>
+          <div class="row">
+            <.link
+              :for={er <- @entry.entry_regions}
+              id={"entry-header-region-#{er.region.path}"}
+              navigate={~p"/r/#{er.region.path}"}
+              data-region-level={er.region.level}
+              class="link-arrow"
+            >
+              <.icon name="hero-map-pin" class="size-4" />{Regions.full_name(er.region)}の方言
+            </.link>
+          </div>
         </div>
 
-        <%!-- Headword hero --%>
-        <header id="entry-header" class="entry-hero">
-          <div class="row" style="gap: 12px; flex-wrap: wrap;">
-            <h1 id="entry-headword" class="entry-hero__word">
-              {@entry.headword}
-            </h1>
-            <%= if @entry.provenance && @entry.provenance.reliability == :verified do %>
-              <span class="badge badge--verified">
-                <.icon name="hero-check" class="w-3 h-3" />確定
-              </span>
-            <% else %>
-              <span
-                :if={@entry.provenance && @entry.provenance.reliability != :verified}
-                class="badge badge--unverified"
-              >
-                <.icon name="hero-exclamation-circle" class="w-3 h-3" />真偽未確認
-              </span>
-            <% end %>
-          </div>
-          <p
-            :if={@entry.reading && @entry.reading != ""}
-            id="entry-reading"
-            class="entry-hero__reading"
-          >
-            【{@entry.reading}】
-          </p>
-          <div class="row" style="gap: 8px; margin-top: 14px; flex-wrap: wrap;">
-            <span
-              :for={er <- @entry.entry_regions}
-              id={"entry-header-region-#{er.region.name}"}
-              data-region-level={er.region.level}
-              class="chip"
-            >
-              {er.region.name}
-            </span>
-          </div>
-        </header>
-
-        <%!-- Senses --%>
-        <section id="entry-senses" aria-label="意味" class="dsec">
-          <h2 class="dsec__label">意味</h2>
-          <ol class="senses" style="list-style: none; margin: 0; padding: 0;">
+        <section id="entry-senses" aria-labelledby="entry-senses-title" class="dsec">
+          <h2 id="entry-senses-title" class="dsec__label">意味</h2>
+          <ol class="senses">
             <li
               :for={{sense, idx} <- Enum.with_index(@entry.senses, 1)}
               id={"entry-sense-#{idx}"}
               class="sense"
             >
-              <span class="sense__num">{idx}</span>
+              <span class="sense__num" aria-hidden="true">{idx}</span>
               <div>
                 <p class="sense__gloss">{sense.gloss}</p>
                 <p :if={sense.standard_lemma} class="sense__std">
                   標準語：<strong>{sense.standard_lemma}</strong>
                 </p>
-                <p :if={sense.note} class="sense__note">{sense.note}</p>
+                <p :if={sense.note} class="sense__std">{sense.note}</p>
               </div>
             </li>
           </ol>
-          <p :if={@entry.senses == []} class="muted tiny" style="margin: 0;">
-            意味情報がありません。
-          </p>
+          <p :if={@entry.senses == []} class="help">意味情報がありません。</p>
         </section>
 
-        <%!-- Examples --%>
         <section
           :if={@entry.examples != []}
           id="entry-examples"
-          aria-label="用例"
+          aria-labelledby="entry-examples-title"
           class="dsec"
         >
-          <h2 class="dsec__label">用例</h2>
-          <ul class="examples" style="list-style: none; margin: 0; padding: 0;">
+          <h2 id="entry-examples-title" class="dsec__label">用例</h2>
+          <ul class="examples">
             <li
               :for={{ex, idx} <- Enum.with_index(@entry.examples, 1)}
               id={"entry-example-#{idx}"}
               class="example"
             >
-              <span class="example__q">
-                <.icon
-                  name="hero-chat-bubble-left"
-                  class="w-4 h-4"
-                  style="color: var(--color-brand-primary-soft);"
-                />
-              </span>
+              <.icon name="hero-chat-bubble-left" class="size-5 shrink-0" />
               <div>
-                <p class="example__text">{ex.text}</p>
-                <p :if={ex.translation} class="example__tr muted">{ex.translation}</p>
+                <p>{ex.text}</p>
+                <p :if={ex.translation} class="help">{ex.translation}</p>
               </div>
             </li>
           </ul>
         </section>
 
-        <%!-- Remarks (物申す) --%>
-        <section id="entry-remarks" aria-label="この言葉への声" class="dsec">
-          <h2 class="dsec__label">この言葉への声</h2>
+        <section
+          :if={@same_meaning != []}
+          id="entry-same-meaning"
+          aria-labelledby="entry-same-meaning-title"
+          class="dsec"
+        >
+          <h2 id="entry-same-meaning-title" class="dsec__label">
+            「{hd(@entry.senses).standard_lemma}」の、ほかの言い方
+          </h2>
+          <div class="regrid">
+            <.link
+              :for={{e, region} <- @same_meaning}
+              navigate={~p"/e/#{e.slug}"}
+              class="regrid__item regrid__item--word"
+            >
+              <span class="regrid__name">{e.headword}</span>
+              <span class="regrid__count">{Regions.full_name(region)}</span>
+            </.link>
+          </div>
+        </section>
 
-          <ul
-            :if={@remarks != []}
-            id="remark-list"
-            style="list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;"
+        <section id="entry-provenance" aria-labelledby="entry-provenance-title" class="dsec">
+          <h2 id="entry-provenance-title" class="dsec__label">出典</h2>
+          <.provenance_badge provenance={@entry.provenance} />
+          <button
+            :if={@entry.provenance.kind == :user}
+            id="report-entry"
+            type="button"
+            phx-click="report_entry"
+            data-confirm="このことばを通報しますか？"
+            class="btn btn--quiet"
           >
-            <li :for={r <- @remarks} id={"remark-#{r.id}"} class="card" style="padding:12px 14px;">
-              <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;">
+            このことばを通報
+          </button>
+        </section>
+
+        <%!-- Remarks (物申す) --%>
+        <section id="entry-remarks" aria-labelledby="entry-remarks-title" class="dsec">
+          <h2 id="entry-remarks-title" class="dsec__label">この言葉への声</h2>
+
+          <ul :if={@remarks != []} id="remark-list" class="card-grid">
+            <li :for={r <- @remarks} id={"remark-#{r.id}"} class="card remark">
+              <div class="row">
                 <span class="badge badge--user">{remark_kind_label(r.kind)}</span>
-                <span class="tiny muted">— {r.author_nickname}</span>
+                <span class="help">— {r.author_nickname}</span>
                 <button
                   type="button"
                   phx-click="report_remark"
                   phx-value-id={r.id}
                   data-confirm="この投稿を通報しますか？"
-                  class="tiny muted"
-                  style="margin-left:auto;background:none;border:none;cursor:pointer;"
+                  class="btn btn--quiet"
                 >
                   通報
                 </button>
               </div>
-              <p style="margin:6px 0 0;">{r.body}</p>
+              <p>{r.body}</p>
             </li>
           </ul>
 
-          <p :if={@remarks == []} class="muted tiny" style="margin:0 0 14px;">
-            まだ声はありません。違いや今の言い方があれば教えてください。
+          <p :if={@remarks == []} class="help">
+            まだ声はありません。「いまも使う」「ここが違う」など、知っていることを教えてください。
           </p>
-
-          <div
-            :if={@remark_error}
-            id="remark-error"
-            class="note note--err"
-            style="margin-bottom:12px;"
-          >
-            <.icon name="hero-exclamation-circle" /> {@remark_error}
-          </div>
 
           <form id="remark-form" phx-submit="submit_remark" class="form-card card">
             <div class="form-2col">
               <div class="fieldset">
                 <label class="label" for="remark-kind">種別</label>
-                <div class="select-wrap select-wrap--block">
-                  <select id="remark-kind" name="kind" class="select">
-                    <option :for={{label, value} <- remark_kind_options()} value={value}>
-                      {label}
-                    </option>
-                  </select>
-                </div>
+                <select id="remark-kind" name="kind" class="field">
+                  <option :for={kind <- Feedback.Remark.kinds()} value={kind}>
+                    {remark_kind_label(kind)}
+                  </option>
+                </select>
               </div>
               <div class="fieldset">
                 <label class="label" for="remark-nickname">
-                  ニックネーム<span class="req">*</span>
+                  ニックネーム<span class="req">（必須）</span>
                 </label>
                 <input
                   id="remark-nickname"
                   name="nickname"
                   class="field"
+                  autocomplete="nickname"
                   placeholder="匿名では送れません"
+                  maxlength="30"
+                  required
                 />
               </div>
             </div>
             <div class="fieldset">
-              <label class="label" for="remark-body">コメント<span class="req">*</span></label>
+              <label class="label" for="remark-body">コメント<span class="req">（必須）</span></label>
               <textarea
                 id="remark-body"
                 name="body"
                 class="field"
                 rows="3"
-                placeholder="例: 今はあまり使いません / 意味は「すごく」に近いです"
+                placeholder="例: 祖母がよく使います / 意味は「すごく」に近いです"
+                maxlength="500"
+                required
               ></textarea>
             </div>
+            <p :if={@remark_error} id="remark-error" class="note note--err" role="alert">
+              <.icon name="hero-exclamation-circle" class="size-5 shrink-0" />{@remark_error}
+            </p>
+            <p :if={@remark_sent?} id="remark-sent" class="note note--ok" role="status">
+              <.icon name="hero-check-circle" class="size-5 shrink-0" />声を載せました。上の一覧に出ています。
+            </p>
             <div class="form-foot">
-              <p class="tiny muted">ニックネーム付きで即時に公開されます。</p>
+              <p class="help">ニックネーム付きで、すぐに公開されます。</p>
               <button type="submit" class="btn btn--primary">
-                <.icon name="hero-chat-bubble-left-right" /> 物申す
+                <.icon name="hero-chat-bubble-left-right" class="size-5" />
+                <span class="idle">物申す</span>
+                <span class="busy">送っています…</span>
               </button>
             </div>
           </form>
         </section>
-
-        <%!-- Regions --%>
-        <section
-          :if={@entry.entry_regions != []}
-          id="entry-regions"
-          aria-label="地域"
-          class="dsec"
-        >
-          <h2 class="dsec__label">地域</h2>
-          <div class="row" style="flex-wrap: wrap; gap: 8px;">
-            <span
-              :for={er <- @entry.entry_regions}
-              id={"entry-region-#{er.region.name}"}
-              data-region-level={er.region.level}
-              class="chip"
-            >
-              {er.region.name}
-            </span>
-          </div>
-        </section>
-
-        <%!-- Provenance --%>
-        <section id="entry-provenance" aria-label="出典" class="dsec">
-          <h2 class="dsec__label">出典 / provenance</h2>
-          <.provenance_badge provenance={@entry.provenance} />
-        </section>
-      </div>
-      </div>
-      <%!-- /pc-only --%>
-
-      <%!-- ===== MOBILE ENTRY DETAIL ===== --%>
-      <div class="m-app sp-only">
-        <div class="m-detail">
-          <h1 class="m-detail__word">{@entry.headword}</h1>
-          <p :if={@entry.reading && @entry.reading != ""} class="m-detail__reading">
-            【{@entry.reading}】
-          </p>
-          <div class="m-detail__tags">
-            <span :for={er <- @entry.entry_regions} class="m-chiptag">{er.region.name}</span>
-            <span
-              :if={@entry.provenance && @entry.provenance.reliability == :verified}
-              class="m-badge m-badge--verified"
-            >
-              <.icon name="hero-check" class="size-3" /> 確定
-            </span>
-            <span
-              :if={!@entry.provenance || @entry.provenance.reliability != :verified}
-              class="m-badge m-badge--unverified"
-            >
-              真偽未確認
-            </span>
-          </div>
-
-          <div class="m-dsec">
-            <p class="m-dsec__label">意味</p>
-            <div :for={{sense, idx} <- Enum.with_index(@entry.senses, 1)} class="m-sense">
-              <span class="m-sense__num">{idx}</span>
-              <div>
-                <p class="m-sense__gloss">{sense.gloss}</p>
-                <p :if={sense.standard_lemma} class="m-sense__std">
-                  標準語：<strong>{sense.standard_lemma}</strong>
-                </p>
-                <p :if={sense.note} class="m-sense__note">{sense.note}</p>
-              </div>
-            </div>
-            <p :if={@entry.senses == []} class="m-help">意味情報がありません。</p>
-          </div>
-
-          <div :if={@entry.examples != []} class="m-dsec">
-            <p class="m-dsec__label">用例</p>
-            <div :for={ex <- @entry.examples} class="m-example">
-              <span style="flex:none;padding-top:2px">
-                <.icon
-                  name="hero-chat-bubble-left"
-                  class="size-4"
-                  style="color:var(--color-brand-primary-soft)"
-                />
-              </span>
-              <div>
-                <p class="m-example__text">{ex.text}</p>
-                <p :if={ex.translation} class="m-example__tr">{ex.translation}</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="m-dsec">
-            <p class="m-dsec__label">出典 / provenance</p>
-            <.provenance_badge provenance={@entry.provenance} />
-          </div>
-
-          <section id="m-entry-remarks" style="margin-top:24px;">
-            <h2 class="m-h2" style="font-size:18px;">この言葉への声</h2>
-
-            <ul
-              :if={@remarks != []}
-              style="list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:8px;"
-            >
-              <li :for={r <- @remarks} id={"m-remark-#{r.id}"} class="m-note" style="display:block;">
-                <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;">
-                  <span class="m-badge m-badge--user">{remark_kind_label(r.kind)}</span>
-                  <span class="tiny muted">— {r.author_nickname}</span>
-                  <button
-                    type="button"
-                    phx-click="report_remark"
-                    phx-value-id={r.id}
-                    data-confirm="この投稿を通報しますか？"
-                    class="tiny muted"
-                    style="margin-left:auto;background:none;border:none;"
-                  >
-                    通報
-                  </button>
-                </div>
-                <p style="margin:6px 0 0;">{r.body}</p>
-              </li>
-            </ul>
-
-            <div :if={@remark_error} class="m-note m-note--err">
-              <.icon name="hero-exclamation-circle" class="size-4" /> {@remark_error}
-            </div>
-
-            <form id="m-remark-form" phx-submit="submit_remark">
-              <div class="m-fieldset">
-                <label class="m-label">種別</label>
-                <div class="m-selectwrap">
-                  <select class="m-select" name="kind">
-                    <option :for={{label, value} <- remark_kind_options()} value={value}>{label}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="m-fieldset">
-                <label class="m-label">ニックネーム<span class="m-req">*</span></label>
-                <input class="m-field" name="nickname" placeholder="匿名では送れません" />
-              </div>
-              <div class="m-fieldset">
-                <label class="m-label">コメント<span class="m-req">*</span></label>
-                <textarea class="m-field" name="body" rows="3" placeholder="例: 今はあまり使いません"></textarea>
-              </div>
-              <button type="submit" class="m-btn m-btn--primary">
-                <.icon name="hero-chat-bubble-left-right" class="size-4" /> 物申す
-              </button>
-            </form>
-          </section>
-        </div>
-      </div>
+      </article>
     </Layouts.app>
     """
   end
@@ -396,44 +238,60 @@ defmodule DialectPouchWeb.EntryLive do
         {:noreply,
          socket
          |> assign(:remark_error, nil)
-         |> assign(:remarks, Feedback.list_remarks(socket.assigns.entry.id))}
+         |> assign(:remark_sent?, true)
+         |> assign(:remarks, Feedback.list_remarks(socket.assigns.entry.id))
+         |> push_event("reset", %{id: "remark-form"})}
 
       {:error, :rate_limited} ->
-        {:noreply, assign(socket, :remark_error, "短時間に送信が多すぎます。少し待ってからお試しください。")}
+        {:noreply, remark_failed(socket, "短時間に送信が多すぎます。1 分ほど待ってからお試しください。")}
 
       {:error, _changeset} ->
-        {:noreply,
-         assign(socket, :remark_error, "ニックネームとコメントを入力してください（匿名では送れません）。")}
+        {:noreply, remark_failed(socket, "ニックネームと、500 文字までのコメントを入れてください。")}
     end
   end
 
   @impl true
   def handle_event("report_remark", %{"id" => id}, socket) do
-    # `id` is client-supplied; a stale/unknown id just no-ops with the same
-    # confirmation rather than crashing the LiveView.
-    Feedback.report_remark(id)
-    {:noreply, put_flash(socket, :info, "通報しました。確認します。")}
+    Feedback.report_remark(id, socket.assigns.rate_key)
+
+    {:noreply,
+     socket
+     |> put_flash(:info, "通報しました。確認します。")
+     |> assign(:remarks, Feedback.list_remarks(socket.assigns.entry.id))}
+  end
+
+  def handle_event("report_entry", _params, socket) do
+    %{entry: entry, rate_key: address} = socket.assigns
+    Dictionary.report_entry(entry, address)
+    socket = put_flash(socket, :info, "通報しました。確認します。")
+
+    if Dictionary.get_published_by_slug(entry.slug),
+      do: {:noreply, socket},
+      else: {:noreply, push_navigate(socket, to: ~p"/search")}
   end
 
   # ---------------------------------------------------------------------------
   # Private helpers
   # ---------------------------------------------------------------------------
 
-  defp remark_kind_options do
-    [
-      {"意味が違う", "meaning"},
-      {"読みが違う", "reading"},
-      {"地域が違う", "region"},
-      {"もう使わない", "obsolete"},
-      {"その他", "other"}
-    ]
+  # {entry, its region}, north to south. Entries may sit in more than one region: show each.
+  defp same_meaning(entry) do
+    for(e <- Dictionary.list_same_meaning(entry), er <- e.entry_regions, do: {e, er.region})
+    |> MapData.north_to_south(&elem(&1, 1))
   end
 
-  defp remark_kind_label(:meaning), do: "意味が違う"
-  defp remark_kind_label(:reading), do: "読みが違う"
-  defp remark_kind_label(:region), do: "地域が違う"
-  defp remark_kind_label(:obsolete), do: "もう使わない"
-  defp remark_kind_label(:other), do: "その他"
+  defp remark_failed(socket, message) do
+    assign(socket, remark_error: message, remark_sent?: false)
+  end
+
+  # 例: 「なまら」は北海道の方言です。意味は「とても・かなり」。
+  defp page_description(entry) do
+    regions = Enum.map_join(entry.entry_regions, "・", &Regions.full_name(&1.region))
+    origin = if regions == "", do: "方言です", else: "#{regions}の方言です"
+    meaning = Enum.map_join(entry.senses, "、", &"「#{&1.gloss}」")
+
+    "「#{entry.headword}」は#{origin}。" <> if(meaning == "", do: "", else: "意味は#{meaning}。")
+  end
 
   defp json_ld(entry) do
     description =
@@ -453,6 +311,7 @@ defmodule DialectPouchWeb.EntryLive do
         if description, do: Map.put(m, "description", description), else: m
       end)
 
-    ~s(<script type="application/ld+json">#{Jason.encode!(data)}</script>)
+    # :html_safe — posted text such as "</script>" must not close this tag.
+    ~s(<script type="application/ld+json">#{Jason.encode!(data, escape: :html_safe)}</script>)
   end
 end

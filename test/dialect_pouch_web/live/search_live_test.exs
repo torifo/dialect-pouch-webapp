@@ -35,11 +35,25 @@ defmodule DialectPouchWeb.SearchLiveTest do
     assert html =~ "search-no-results"
   end
 
+  test "a region's name leads to its page", %{conn: conn} do
+    {:ok, jp} = DialectPouch.Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+    attrs = %{name: "大阪府", level: :prefecture, path: "jp.osaka", parent_id: jp.id}
+    {:ok, _} = DialectPouch.Regions.create_region(attrs)
+
+    {:ok, lv, _html} = live(conn, ~p"/search?q=大阪弁")
+    assert has_element?(lv, ~s(#search-regions a[href="/r/jp.osaka"]), "大阪府")
+  end
+
+  test "a query that is not text is treated as blank", %{conn: conn} do
+    assert conn |> get("/search?q[a]=b") |> html_response(200) =~ "search-empty-prompt"
+  end
+
   test "typing in the form updates results live", %{conn: conn} do
     pub!(%{headword: "なまら", slug: "なまら-hokkaido", senses: [%{gloss: "とても"}]})
 
     {:ok, lv, _html} = live(conn, ~p"/search")
-    html = lv |> form("#search-form", %{q: "なまら"}) |> render_change()
-    assert html =~ "なまら"
+    lv |> form("#search-form", %{q: "なまら"}) |> render_change()
+    assert has_element?(lv, "#search-result-list .entry", "なまら")
+    assert_patched(lv, ~p"/search?#{%{q: "なまら"}}")
   end
 end

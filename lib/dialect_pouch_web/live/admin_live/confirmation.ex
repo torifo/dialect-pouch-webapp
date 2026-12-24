@@ -7,10 +7,11 @@ defmodule DialectPouchWeb.AdminLive.Confirmation do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
-          <.header>Welcome {@admin.email}</.header>
-        </div>
+      <div class="wrap wrap-narrow page">
+        <.header>
+          ようこそ
+          <:subtitle>{@admin.email}</:subtitle>
+        </.header>
 
         <.form
           :if={!@admin.confirmed_at}
@@ -20,19 +21,18 @@ defmodule DialectPouchWeb.AdminLive.Confirmation do
           phx-submit="submit"
           action={~p"/admins/log-in?_action=confirmed"}
           phx-trigger-action={@trigger_submit}
+          class="form-card card"
         >
           <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
           <.button
+            variant="primary"
             name={@form[:remember_me].name}
             value="true"
-            phx-disable-with="Confirming..."
-            class="btn btn-primary w-full"
+            phx-disable-with="確認しています…"
           >
-            Confirm and stay logged in
+            登録を終えてログイン
           </.button>
-          <.button phx-disable-with="Confirming..." class="btn btn-primary btn-soft w-full mt-2">
-            Confirm and log in only this time
-          </.button>
+          <.button phx-disable-with="確認しています…">今回だけログイン</.button>
         </.form>
 
         <.form
@@ -43,29 +43,28 @@ defmodule DialectPouchWeb.AdminLive.Confirmation do
           phx-mounted={JS.focus_first()}
           action={~p"/admins/log-in"}
           phx-trigger-action={@trigger_submit}
+          class="form-card card"
         >
           <input type="hidden" name={@form[:token].name} value={@form[:token].value} />
           <%= if @current_scope do %>
-            <.button phx-disable-with="Logging in..." class="btn btn-primary w-full">
-              Log in
+            <.button variant="primary" phx-disable-with="ログインしています…">
+              ログイン
             </.button>
           <% else %>
             <.button
+              variant="primary"
               name={@form[:remember_me].name}
               value="true"
-              phx-disable-with="Logging in..."
-              class="btn btn-primary w-full"
+              phx-disable-with="ログインしています…"
             >
-              Keep me logged in on this device
+              ログイン（この端末に残す）
             </.button>
-            <.button phx-disable-with="Logging in..." class="btn btn-primary btn-soft w-full mt-2">
-              Log me in only this time
-            </.button>
+            <.button phx-disable-with="ログインしています…">今回だけログイン</.button>
           <% end %>
         </.form>
 
-        <p :if={!@admin.confirmed_at} class="alert alert-outline mt-8">
-          Tip: If you prefer passwords, you can enable them in the admin settings.
+        <p :if={!@admin.confirmed_at} class="help">
+          パスワードでログインしたい方は、あとで「アカウントの設定」から決められます。
         </p>
       </div>
     </Layouts.app>
@@ -77,12 +76,12 @@ defmodule DialectPouchWeb.AdminLive.Confirmation do
     if admin = Accounts.get_admin_by_magic_link_token(token) do
       form = to_form(%{"token" => token}, as: "admin")
 
-      {:ok, assign(socket, admin: admin, form: form, trigger_submit: false),
+      {:ok, assign(socket, page_title: "ようこそ", admin: admin, form: form, trigger_submit: false),
        temporary_assigns: [form: nil]}
     else
       {:ok,
        socket
-       |> put_flash(:error, "Magic link is invalid or it has expired.")
+       |> put_flash(:error, "ログイン用のリンクが正しくないか、期限が切れています。")
        |> push_navigate(to: ~p"/admins/log-in")}
     end
   end

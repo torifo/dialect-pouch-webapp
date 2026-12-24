@@ -2,9 +2,10 @@
 //   1. Service Worker 登録
 //   2. アプリ更新の検知 →「更新」トースト → リロード
 //   3. インストール案内（Android/PC は beforeinstallprompt、iOS は手動手順）
-// UI は daisyUI クラスで描画し、暖色テーマに馴染ませる。
+// 見た目は app.css の .pwa-notes / .pwa-note。
 
 const INSTALL_DISMISS_KEY = "pwa:install-dismissed";
+const VISITS_KEY = "pwa:visits";
 
 // ── 表示抑制の判定 ─────────────────────────────────────────
 const isStandalone = () =>
@@ -19,141 +20,99 @@ const isIOSSafari = () =>
   isIOS() && /safari/i.test(navigator.userAgent) &&
   !/crios|fxios|edgios/i.test(navigator.userAgent);
 
-// ── トースト用コンテナ ─────────────────────────────────────
-// Common box style: full-width within viewport padding, capped + centered.
-const BOX_BASE =
-  "background:#FBF2E8;border:1px solid #E7DCCB;color:#2B231C;border-radius:.75rem;" +
-  "padding:.6rem .8rem;width:100%;max-width:420px;box-sizing:border-box;pointer-events:auto;";
+// 初めて来た人の読みものに、インストールの案内を被せない。2 回目の訪問から出す。
+function isReturning() {
+  let visits = Number(localStorage.getItem(VISITS_KEY));
+  if (!sessionStorage.getItem(VISITS_KEY)) {
+    sessionStorage.setItem(VISITS_KEY, "1");
+    localStorage.setItem(VISITS_KEY, ++visits);
+  }
+  return visits > 1;
+}
 
-function toastHost() {
-  let host = document.getElementById("pwa-toasts");
+// ── 案内の札 ───────────────────────────────────────────────
+function dismissNote(id) {
+  document.getElementById(id)?.remove();
+}
+
+// buttons: [文, 押したときの処理, 主ボタンか]
+function showNote(id, message, buttons) {
+  dismissNote(id);
+  let host = document.querySelector(".pwa-notes");
   if (!host) {
     host = document.createElement("div");
-    host.id = "pwa-toasts";
-    // Span the viewport with side padding and center children, so a capped-width
-    // box never overflows off-screen on narrow (mobile) viewports.
-    host.style.cssText =
-      "position:fixed;left:0;right:0;bottom:1rem;z-index:60;display:flex;" +
-      "flex-direction:column;align-items:center;gap:.5rem;padding:0 1rem;pointer-events:none;";
+    host.className = "pwa-notes";
     document.body.appendChild(host);
   }
-  return host;
+  const note = document.createElement("div");
+  note.id = id;
+  note.className = "pwa-note";
+  note.setAttribute("role", "status");
+  note.innerHTML = `<span>${message}</span><span class="pwa-note__buttons"></span>`;
+  for (const [label, onClick, primary] of buttons) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `btn ${primary ? "btn--primary" : "btn--ghost"}`;
+    button.textContent = label;
+    button.addEventListener("click", onClick);
+    note.lastElementChild.appendChild(button);
+  }
+  host.appendChild(note);
 }
 
-function dismissBox(id) {
-  const el = document.getElementById(id);
-  if (el) el.remove();
-}
+// 「更新」を押したタブだけ、新しい版で読み直す。ほかのタブや初めての訪問では
+// 読み直さない（書きかけの投稿が消えるため）。
+let updateRequested = false;
 
-// ── 更新トースト ───────────────────────────────────────────
+// ── 更新の案内 ─────────────────────────────────────────────
 function showUpdateToast(worker) {
-  dismissBox("pwa-update");
-  const box = document.createElement("div");
-  box.id = "pwa-update";
-  box.className = "shadow-lg";
-  box.style.cssText =
-    BOX_BASE +
-    "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;";
-  box.innerHTML = `
-    <span style="font-size:.95rem;flex:1 1 auto;min-width:0;">新しいバージョンがあります</span>
-    <span style="display:flex;gap:.4rem;flex:0 0 auto;">
-      <button type="button" data-act="reload" class="btn btn-sm"
-        style="background:#B6542E;border-color:#B6542E;color:#fff;">更新</button>
-      <button type="button" data-act="later" class="btn btn-sm btn-ghost"
-        style="color:#8C7E6C;">後で</button>
-    </span>`;
-  box.querySelector('[data-act="reload"]').addEventListener("click", () => {
-    if (worker) worker.postMessage({ type: "SKIP_WAITING" });
-  });
-  box.querySelector('[data-act="later"]').addEventListener("click", () =>
-    dismissBox("pwa-update")
-  );
-  toastHost().appendChild(box);
+  showNote("pwa-update", "新しい版があります", [
+    ["あとで", () => dismissNote("pwa-update")],
+    ["更新", () => { updateRequested = true; worker.postMessage({ type: "SKIP_WAITING" }); }, true],
+  ]);
 }
 
-// ── インストール案内（Android/PC）─────────────────────────
+// ── インストール案内 ───────────────────────────────────────
+function dismissInstall() {
+  localStorage.setItem(INSTALL_DISMISS_KEY, "1");
+  dismissNote("pwa-install");
+}
+
 function showInstallBanner(deferredPrompt) {
   if (localStorage.getItem(INSTALL_DISMISS_KEY) === "1") return;
-  dismissBox("pwa-install");
-  const box = document.createElement("div");
-  box.id = "pwa-install";
-  box.className = "shadow-lg";
-  box.style.cssText =
-    BOX_BASE +
-    "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;";
-  box.innerHTML = `
-    <span style="font-size:.95rem;flex:1 1 auto;min-width:0;">方言ポーチをホーム画面に追加</span>
-    <span style="display:flex;gap:.4rem;flex:0 0 auto;">
-      <button type="button" data-act="install" class="btn btn-sm"
-        style="background:#B6542E;border-color:#B6542E;color:#fff;">インストール</button>
-      <button type="button" data-act="close" class="btn btn-sm btn-ghost"
-        style="color:#8C7E6C;">閉じる</button>
-    </span>`;
-  box.querySelector('[data-act="install"]').addEventListener("click", async () => {
-    dismissBox("pwa-install");
-    deferredPrompt.prompt();
-    try { await deferredPrompt.userChoice; } catch (_e) {}
-  });
-  box.querySelector('[data-act="close"]').addEventListener("click", () => {
-    localStorage.setItem(INSTALL_DISMISS_KEY, "1");
-    dismissBox("pwa-install");
-  });
-  toastHost().appendChild(box);
+  showNote("pwa-install", "方言ポーチをホーム画面に追加できます", [
+    ["閉じる", dismissInstall],
+    ["追加", () => { dismissNote("pwa-install"); deferredPrompt.prompt(); }, true],
+  ]);
 }
 
-// ── インストール案内（iOS Safari、手動手順）────────────────
+// iOS Safari には beforeinstallprompt が無いので、手順を文で案内する
 function showIOSInstallHint() {
   if (localStorage.getItem(INSTALL_DISMISS_KEY) === "1") return;
-  dismissBox("pwa-install");
-  const box = document.createElement("div");
-  box.id = "pwa-install";
-  box.className = "shadow-lg";
-  box.style.cssText =
-    BOX_BASE + "display:flex;flex-direction:column;align-items:stretch;gap:.4rem;";
-  box.innerHTML = `
-    <div style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:.5rem;">
-      <span style="font-size:.95rem;">ホーム画面に追加できます</span>
-      <button type="button" data-act="close" class="btn btn-xs btn-ghost"
-        style="color:#8C7E6C;">閉じる</button>
-    </div>
-    <span style="font-size:.82rem;color:#8C7E6C;">
-      共有ボタン <span aria-hidden="true">⬆️</span> →「ホーム画面に追加」を選択してください。
-    </span>`;
-  box.querySelector('[data-act="close"]').addEventListener("click", () => {
-    localStorage.setItem(INSTALL_DISMISS_KEY, "1");
-    dismissBox("pwa-install");
-  });
-  toastHost().appendChild(box);
+  showNote("pwa-install", "共有ボタンの「ホーム画面に追加」で、アプリのように使えます", [
+    ["閉じる", dismissInstall],
+  ]);
 }
 
 // ── 起動 ───────────────────────────────────────────────────
 export function initPWA() {
   if (!("serviceWorker" in navigator)) return;
+  const canSuggestInstall = isReturning() && !isStandalone();
 
   // インストール案内（Android/PC）
-  let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
-    deferredPrompt = e;
-    if (!isStandalone()) showInstallBanner(deferredPrompt);
+    if (canSuggestInstall) showInstallBanner(e);
   });
-  window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    dismissBox("pwa-install");
-    localStorage.setItem(INSTALL_DISMISS_KEY, "1");
-  });
+  window.addEventListener("appinstalled", dismissInstall);
 
   // iOS Safari は beforeinstallprompt が無いので手動手順を案内
-  if (isIOSSafari() && !isStandalone()) {
+  if (isIOSSafari() && canSuggestInstall) {
     window.addEventListener("load", () => setTimeout(showIOSInstallHint, 1500));
   }
 
-  // コントローラ切替 → 一度だけリロード（更新適用）
-  let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
+    if (updateRequested) window.location.reload();
   });
 
   window.addEventListener("load", async () => {

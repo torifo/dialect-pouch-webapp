@@ -18,7 +18,7 @@ defmodule DialectPouchWeb do
   """
 
   def static_paths,
-    do: ~w(assets fonts images icons favicon.ico robots.txt manifest.webmanifest sw.js)
+    do: ~w(assets fonts images icons favicon.ico robots.txt manifest.webmanifest sw.js og.jpg)
 
   def router do
     quote do

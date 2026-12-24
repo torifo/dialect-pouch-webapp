@@ -272,9 +272,15 @@ defmodule DialectPouch.Accounts do
   """
   def deliver_login_instructions(%Admin{} = admin, magic_link_url_fun)
       when is_function(magic_link_url_fun, 1) do
+    url = magic_link_url_fun.(create_login_token(admin))
+    AdminNotifier.deliver_login_instructions(admin, url)
+  end
+
+  @doc "A one-time token for the login link, valid for 15 minutes."
+  def create_login_token(%Admin{} = admin) do
     {encoded_token, admin_token} = AdminToken.build_email_token(admin, "login")
     Repo.insert!(admin_token)
-    AdminNotifier.deliver_login_instructions(admin, magic_link_url_fun.(encoded_token))
+    encoded_token
   end
 
   @doc """

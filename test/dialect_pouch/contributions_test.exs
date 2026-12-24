@@ -59,6 +59,27 @@ defmodule DialectPouch.ContributionsTest do
     assert :region_path in missing
   end
 
+  test "is looked up by the first word of its meaning, like the cited entries" do
+    attrs = valid(%{"meaning" => "とても・かなり"})
+    {:ok, entry} = Contributions.create_submission(attrs, "k-lemma")
+    assert [%{gloss: "とても・かなり", standard_lemma: "とても"}] = entry.senses
+  end
+
+  test "a word needs at least one letter" do
+    for {word, n} <- Enum.with_index(~w(. .. ？！ 123)) do
+      attrs = valid(%{"headword" => word})
+      assert {:error, %Ecto.Changeset{}} = Contributions.create_submission(attrs, "k-sign-#{n}")
+    end
+  end
+
+  test "rejects text too long for the page" do
+    for {field, max} <- [headword: 50, reading: 50, meaning: 200, example: 200, nickname: 30] do
+      attrs = valid(%{to_string(field) => String.duplicate("あ", max + 1)})
+      key = "k-long-#{field}"
+      assert {:error, %Ecto.Changeset{}} = Contributions.create_submission(attrs, key), "#{field}"
+    end
+  end
+
   test "rejects an unknown region path" do
     attrs = valid(%{"region_path" => "jp.nowhere"})
     assert {:error, :invalid, [:region_path]} = Contributions.create_submission(attrs, "k-region")

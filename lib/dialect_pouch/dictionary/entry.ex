@@ -18,6 +18,7 @@ defmodule DialectPouch.Dictionary.Entry do
     field :reading, :string
     field :norm, :string
     field :status, Ecto.Enum, values: @statuses, default: :draft
+    field :reporters, {:array, :string}, default: []
 
     has_many :senses, Sense
     has_many :examples, Example
@@ -35,6 +36,10 @@ defmodule DialectPouch.Dictionary.Entry do
     entry
     |> cast(attrs, [:slug, :headword, :reading, :status])
     |> validate_required([:headword])
+    |> validate_length(:headword, max: 50)
+    # The headword becomes the permalink, and 「..」 is not an address.
+    |> validate_format(:headword, ~r/\p{L}/u)
+    |> validate_length(:reading, max: 50)
     |> put_norm()
     |> cast_assoc(:senses, with: &Sense.changeset/2)
     |> cast_assoc(:examples, with: &Example.changeset/2)

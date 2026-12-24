@@ -1,0 +1,35 @@
+## フォームの入力に誤りがあるときの文。使っているものだけを訳す。
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "can't be blank"
+msgstr "入力してください"
+
+msgid "is invalid"
+msgstr "正しくありません"
+
+msgid "has already been taken"
+msgstr "すでに登録されています"
+
+msgid "must have the @ sign and no spaces"
+msgstr "@ を入れ、空白を入れずに書いてください"
+
+msgid "did not change"
+msgstr "いまと同じです"
+
+msgid "does not match password"
+msgstr "上のパスワードと違います"
+
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "%{count} 文字以上にしてください"
+
+msgid "should be at most %{count} character(s)"
+msgid_plural "should be at most %{count} character(s)"
+msgstr[0] "%{count} 文字までにしてください"
+
+msgid "should be at most %{count} byte(s)"
+msgid_plural "should be at most %{count} byte(s)"
+msgstr[0] "長すぎます（%{count} バイトまで）"

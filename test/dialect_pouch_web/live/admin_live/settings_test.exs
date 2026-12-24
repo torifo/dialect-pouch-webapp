@@ -12,8 +12,8 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
         |> log_in_admin(admin_fixture())
         |> live(~p"/admins/settings")
 
-      assert html =~ "Change Email"
-      assert html =~ "Save Password"
+      assert html =~ "メールアドレスを変える"
+      assert html =~ "パスワードを保存"
     end
 
     test "redirects if admin is not logged in", %{conn: conn} do
@@ -21,7 +21,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
 
       assert {:redirect, %{to: path, flash: flash}} = redirect
       assert path == ~p"/admins/log-in"
-      assert %{"error" => "You must log in to access this page."} = flash
+      assert %{"error" => "この頁を開くには、ログインしてください。"} = flash
     end
 
     test "redirects if admin is not in sudo mode", %{conn: conn} do
@@ -33,7 +33,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
         |> live(~p"/admins/settings")
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert conn.resp_body =~ "You must re-authenticate to access this page."
+      assert conn.resp_body =~ "この頁を開くには、もう一度ログインしてください。"
     end
   end
 
@@ -55,7 +55,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
         })
         |> render_submit()
 
-      assert result =~ "A link to confirm your email"
+      assert result =~ "確認のリンクを送りました"
       assert Accounts.get_admin_by_email(admin.email)
     end
 
@@ -70,8 +70,8 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
           "admin" => %{"email" => "with spaces"}
         })
 
-      assert result =~ "Change Email"
-      assert result =~ "must have the @ sign and no spaces"
+      assert result =~ "メールアドレスを変える"
+      assert result =~ "@ を入れ、空白を入れずに書いてください"
     end
 
     test "renders errors with invalid data (phx-submit)", %{conn: conn, admin: admin} do
@@ -84,8 +84,8 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
         })
         |> render_submit()
 
-      assert result =~ "Change Email"
-      assert result =~ "did not change"
+      assert result =~ "メールアドレスを変える"
+      assert result =~ "いまと同じです"
     end
   end
 
@@ -118,7 +118,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
       assert get_session(new_password_conn, :admin_token) != get_session(conn, :admin_token)
 
       assert Phoenix.Flash.get(new_password_conn.assigns.flash, :info) =~
-               "Password updated successfully"
+               "パスワードを変えました"
 
       assert Accounts.get_admin_by_email_and_password(admin.email, new_password)
     end
@@ -136,9 +136,9 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
           }
         })
 
-      assert result =~ "Save Password"
-      assert result =~ "should be at least 12 character(s)"
-      assert result =~ "does not match password"
+      assert result =~ "パスワードを保存"
+      assert result =~ "12 文字以上にしてください"
+      assert result =~ "上のパスワードと違います"
     end
 
     test "renders errors with invalid data (phx-submit)", %{conn: conn} do
@@ -154,9 +154,9 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
         })
         |> render_submit()
 
-      assert result =~ "Save Password"
-      assert result =~ "should be at least 12 character(s)"
-      assert result =~ "does not match password"
+      assert result =~ "パスワードを保存"
+      assert result =~ "12 文字以上にしてください"
+      assert result =~ "上のパスワードと違います"
     end
   end
 
@@ -183,7 +183,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
       assert {:live_redirect, %{to: path, flash: flash}} = redirect
       assert path == ~p"/admins/settings"
       assert %{"info" => message} = flash
-      assert message == "Email changed successfully."
+      assert message == "メールアドレスを変えました。"
       refute Accounts.get_admin_by_email(admin.email)
       assert Accounts.get_admin_by_email(email)
 
@@ -192,7 +192,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
       assert {:live_redirect, %{to: path, flash: flash}} = redirect
       assert path == ~p"/admins/settings"
       assert %{"error" => message} = flash
-      assert message == "Email change link is invalid or it has expired."
+      assert message == "メールアドレスを変えるリンクが正しくないか、期限が切れています。"
     end
 
     test "does not update email with invalid token", %{conn: conn, admin: admin} do
@@ -200,7 +200,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
       assert {:live_redirect, %{to: path, flash: flash}} = redirect
       assert path == ~p"/admins/settings"
       assert %{"error" => message} = flash
-      assert message == "Email change link is invalid or it has expired."
+      assert message == "メールアドレスを変えるリンクが正しくないか、期限が切れています。"
       assert Accounts.get_admin_by_email(admin.email)
     end
 
@@ -210,7 +210,7 @@ defmodule DialectPouchWeb.AdminLive.SettingsTest do
       assert {:redirect, %{to: path, flash: flash}} = redirect
       assert path == ~p"/admins/log-in"
       assert %{"error" => message} = flash
-      assert message == "You must log in to access this page."
+      assert message == "この頁を開くには、ログインしてください。"
     end
   end
 end

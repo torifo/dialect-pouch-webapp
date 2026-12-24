@@ -53,4 +53,71 @@ defmodule DialectPouchWeb.ConvertLiveTest do
     assert html =~ "convert-word-none"
     assert html =~ "推測した方言は出しません"
   end
+
+  test "sample buttons keep the region already chosen", %{conn: conn} do
+    {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+    prefecture = &%{name: &1, level: :prefecture, path: &2, parent_id: jp.id}
+    {:ok, hiro} = Regions.create_region(prefecture.("広島県", "jp.hiroshima"))
+    {:ok, hoku} = Regions.create_region(prefecture.("北海道", "jp.hokkaido"))
+    pub!("ぶち", "とても", "ぶち-hiroshima", [hiro.id])
+    pub!("なまら", "とても", "なまら-hokkaido", [hoku.id])
+
+    {:ok, lv, _html} = live(conn, ~p"/convert")
+    lv |> form("#convert-word-form", %{word: "", region_path: "jp.hokkaido"}) |> render_change()
+    lv |> element("#convert-word-prompt button", "とても") |> render_click()
+
+    assert has_element?(lv, "#convert-word-list", "なまら")
+    refute has_element?(lv, "#convert-word-list", "ぶち")
+    assert has_element?(lv, ~s(#convert-word-region option[value="jp.hokkaido"][selected]))
+  end
+
+  test "the two modes share the region, and the results follow it", %{conn: conn} do
+    {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+    prefecture = &%{name: &1, level: :prefecture, path: &2, parent_id: jp.id}
+    {:ok, hiro} = Regions.create_region(prefecture.("広島県", "jp.hiroshima"))
+    {:ok, hoku} = Regions.create_region(prefecture.("北海道", "jp.hokkaido"))
+    pub!("ぶち", "とても", "ぶち-hiroshima", [hiro.id])
+    pub!("なまら", "とても", "なまら-hokkaido", [hoku.id])
+
+    {:ok, lv, _html} = live(conn, ~p"/convert")
+    lv |> form("#convert-word-form", %{word: "とても", region_path: ""}) |> render_change()
+    lv |> element("#convert-tab-sentence") |> render_click()
+    lv |> form("#convert-sentence-form", %{region_path: "jp.hokkaido"}) |> render_change()
+    lv |> element("#convert-tab-word") |> render_click()
+
+    assert has_element?(lv, "#convert-word-list", "なまら")
+    refute has_element?(lv, "#convert-word-list", "ぶち")
+  end
+
+  test "a sentence is shown once per region, or for the chosen prefecture only", %{conn: conn} do
+    {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+    region = &%{name: &1, level: &2, path: &3, parent_id: &4}
+    {:ok, hoku} = Regions.create_region(region.("北海道", :prefecture, "jp.hokkaido", jp.id))
+    {:ok, aomori} = Regions.create_region(region.("青森県", :prefecture, "jp.aomori", jp.id))
+    {:ok, tsugaru} = Regions.create_region(region.("津軽", :area, "jp.aomori.tsugaru", aomori.id))
+    pub!("わや", "とても", "わや-tsugaru", [tsugaru.id])
+    pub!("なまら", "とても", "なまら-hokkaido", [hoku.id])
+
+    {:ok, lv, _html} = live(conn, ~p"/convert")
+    lv |> element("#convert-tab-sentence") |> render_click()
+
+    lines = fn params ->
+      lv
+      |> form("#convert-sentence-form", params)
+      |> render_change()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(".convert-out")
+      |> Enum.map(&LazyHTML.text/1)
+    end
+
+    # 北から南へ。文はそのままで、ルビ（もとの標準語）は語のすぐ後に続く
+    assert lines.(%{sentence: "今日は\nとても寒い"}) ==
+             ["今日は\nなまらとても寒い", "今日は\nわやとても寒い"]
+
+    assert lines.(%{sentence: "とても寒い", region_path: "jp.aomori"}) == ["わやとても寒い"]
+    assert has_element?(lv, "#convert-sentence-output", "青森県 津軽")
+
+    assert lines.(%{sentence: "なにもない"}) == []
+    assert render(lv) =~ "置きかえられることばがありませんでした"
+  end
 end

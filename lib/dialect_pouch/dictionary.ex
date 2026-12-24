@@ -12,9 +12,11 @@ defmodule DialectPouch.Dictionary do
 
   alias DialectPouch.Repo
   alias DialectPouch.Regions
-  alias DialectPouch.Dictionary.{Entry, EntryRegion}
+  alias DialectPouch.Regions.Region
+  alias DialectPouch.Reports
+  alias DialectPouch.Dictionary.{Entry, EntryRegion, Spelling}
 
-  @preloads [:senses, :examples, :provenance, entry_regions: :region]
+  @preloads [:senses, :examples, :provenance, entry_regions: [region: :parent]]
 
   @doc """
   Create an entry with its senses/examples/provenance (in `attrs`) and link it
@@ -51,11 +53,11 @@ defmodule DialectPouch.Dictionary do
   defp unwrap!({:error, changeset}), do: Repo.rollback(changeset)
 
   defp slug_base(attrs) do
-    (attrs[:slug] || attrs["slug"] || attrs[:headword] || attrs["headword"] || "")
-    |> to_string()
-    |> String.trim()
-    |> String.replace(~r/\s+/u, "-")
+    slug(attrs[:slug] || attrs["slug"] || attrs[:headword] || attrs["headword"] || "")
   end
+
+  @doc "How `text` is written in a permalink. Look entries up by this, not by the raw text."
+  def slug(text), do: text |> to_string() |> String.trim() |> String.replace(~r/\s+/u, "-")
 
   defp unique_slug(base) when base in [nil, ""], do: Ecto.UUID.generate()
 
@@ -69,15 +71,22 @@ defmodule DialectPouch.Dictionary do
     end
   end
 
-  @doc "Mark an entry published."
+  @doc "Mark an entry published. Its reports are settled, so counting starts over."
   def publish_entry(%Entry{} = entry) do
-    entry |> Ecto.Changeset.change(status: :published) |> Repo.update()
+    entry |> Ecto.Changeset.change(status: :published, reporters: []) |> Repo.update()
   end
 
   @doc "Mark an entry rejected (kept, not deleted)."
   def reject_entry(%Entry{} = entry) do
     entry |> Ecto.Changeset.change(status: :rejected) |> Repo.update()
   end
+
+  @doc """
+  Report a user post (see `DialectPouch.Reports`). A post hidden this way goes back
+  to the curators' queue. Entries from cited sources cannot be reported away.
+  """
+  def report_entry(%Entry{provenance: %{kind: :user}} = entry, address),
+    do: Reports.report(Entry, entry.id, {:published, :draft}, address)
 
   @doc "Public lookup: only returns a `:published` entry."
   def get_published_by_slug(slug) do
@@ -96,13 +105,50 @@ defmodule DialectPouch.Dictionary do
   @doc "Admin lookup by id (any status), preloaded."
   def get_entry!(id), do: Entry |> Repo.get!(id) |> Repo.preload(@preloads)
 
-  @doc "List published entries (most recent first)."
-  def list_published(limit \\ 50) do
+  @doc """
+  Query for published entries from cited sources. User posts are public before
+  anyone checks them, so they stay out of everything visitors did not ask for:
+  the home page, other entries' pages and converted sentences.
+  """
+  def cited do
+    from e in Entry,
+      join: p in assoc(e, :provenance),
+      where: e.status == :published and p.kind != :user
+  end
+
+  @doc """
+  A different handful each time, every entry from another region. Only entries
+  that show how the word is used.
+  """
+  def list_featured(limit) do
+    one_per_region =
+      from e in cited(),
+        join: er in assoc(e, :entry_regions),
+        join: x in assoc(e, :examples),
+        distinct: er.region_id,
+        order_by: [er.region_id, fragment("random()")],
+        select: %{id: e.id}
+
     Repo.all(
       from e in Entry,
-        where: e.status == :published,
-        order_by: [desc: e.inserted_at],
+        join: pick in subquery(one_per_region),
+        on: pick.id == e.id,
+        order_by: fragment("random()"),
         limit: ^limit,
+        preload: ^@preloads
+    )
+  end
+
+  @doc "Cited entries that mean the same standard-Japanese word as `entry`."
+  def list_same_meaning(%Entry{} = entry) do
+    lemmas = for %{standard_lemma: l} <- entry.senses, l, v <- Spelling.variants(l), do: v
+
+    Repo.all(
+      from e in cited(),
+        join: s in assoc(e, :senses),
+        where: e.id != ^entry.id and s.standard_lemma in ^lemmas,
+        distinct: true,
+        order_by: e.headword,
         preload: ^@preloads
     )
   end
@@ -113,6 +159,18 @@ defmodule DialectPouch.Dictionary do
       from e in Entry,
         where: e.status == :draft,
         order_by: [asc: e.inserted_at],
+        limit: ^limit,
+        preload: ^@preloads
+    )
+  end
+
+  @doc "Published user posts for curators: reported ones first, then the newest."
+  def list_user_posts(limit \\ 100) do
+    Repo.all(
+      from e in Entry,
+        join: p in assoc(e, :provenance),
+        where: e.status == :published and p.kind == :user,
+        order_by: [desc: fragment("cardinality(?)", e.reporters), desc: e.inserted_at],
         limit: ^limit,
         preload: ^@preloads
     )
@@ -154,20 +212,22 @@ defmodule DialectPouch.Dictionary do
     end
   end
 
-  @doc "Count of published entries in `region_path` and its descendants."
-  def count_published_in_subtree(region_path) do
-    case Regions.subtree_ids(region_path) do
-      [] ->
-        0
-
-      ids ->
-        Repo.one(
-          from e in Entry,
-            join: er in EntryRegion,
-            on: er.entry_id == e.id,
-            where: er.region_id in ^ids and e.status == :published,
-            select: count(e.id, :distinct)
-        )
-    end
+  @doc """
+  Published entries per region path, each region including everything beneath it.
+  Regions without entries are absent.
+  """
+  def counts_by_region do
+    Repo.all(
+      from r in Region,
+        join: d in Region,
+        on: d.path == r.path or like(d.path, fragment("? || '.%'", r.path)),
+        join: er in EntryRegion,
+        on: er.region_id == d.id,
+        join: e in assoc(er, :entry),
+        where: e.status == :published,
+        group_by: r.path,
+        select: {r.path, count(e.id, :distinct)}
+    )
+    |> Map.new()
   end
 end

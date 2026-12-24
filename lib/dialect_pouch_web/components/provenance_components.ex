@@ -4,7 +4,7 @@ defmodule DialectPouchWeb.ProvenanceComponents do
   """
   use Phoenix.Component
 
-  alias DialectPouch.Dictionary.Provenance
+  import DialectPouchWeb.CoreComponents
 
   @doc """
   Renders a provenance badge.
@@ -27,73 +27,10 @@ defmodule DialectPouchWeb.ProvenanceComponents do
     """
   end
 
-  def provenance_badge(%{provenance: %Provenance{reliability: :verified}} = assigns) do
-    ~H"""
-    <div class="prov-card is-ok" data-reliability="verified">
-      <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <span class="badge badge--verified">
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-          確定
-        </span>
-      </div>
-      <dl class="prov-dl">
-        <div>
-          <dt>出典</dt>
-          <dd><.source_link provenance={@provenance} /></dd>
-        </div>
-        <div :if={@provenance.source_license && @provenance.source_license != ""}>
-          <dt>ライセンス</dt>
-          <dd>{@provenance.source_license}</dd>
-        </div>
-        <div :if={@provenance.observed_author && @provenance.observed_author != ""}>
-          <dt>投稿者</dt>
-          <dd>{@provenance.observed_author}</dd>
-        </div>
-        <div>
-          <dt>検証状態</dt>
-          <dd>確定（出典確認済み）</dd>
-        </div>
-      </dl>
-    </div>
-    """
-  end
-
   def provenance_badge(assigns) do
     ~H"""
-    <div
-      class="prov-card is-warn"
-      data-reliability={to_string(@provenance.reliability)}
-    >
-      <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <span class="badge badge--unverified">
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 9v4" /><path d="M12 17h.01" /><circle cx="12" cy="12" r="9" />
-          </svg>
-          真偽未確認
-        </span>
-      </div>
+    <div class="prov-card" data-reliability={to_string(@provenance.reliability)}>
+      <.reliability_badge provenance={@provenance} />
       <dl class="prov-dl">
         <div>
           <dt>出典</dt>
@@ -108,8 +45,12 @@ defmodule DialectPouchWeb.ProvenanceComponents do
           <dd>{@provenance.observed_author}</dd>
         </div>
         <div>
-          <dt>検証状態</dt>
-          <dd>真偽未確認（要確認）</dd>
+          <dt>確認の状況</dt>
+          <dd>
+            {if @provenance.reliability == :verified,
+              do: "出典を確認済み",
+              else: "まだ確かめていません"}
+          </dd>
         </div>
       </dl>
     </div>
@@ -121,49 +62,20 @@ defmodule DialectPouchWeb.ProvenanceComponents do
   """
   attr :provenance, :any, required: true
 
-  def source_link(%{provenance: %{source_url: url, source_platform: platform}} = assigns)
-      when is_binary(url) and url != "" do
-    _ = platform
-
+  def source_link(%{provenance: %{source_url: url}} = assigns) when url not in [nil, ""] do
     ~H"""
-    <a
-      href={@provenance.source_url}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="ext"
-    >
-      {if @provenance.source_platform && @provenance.source_platform != "",
-        do: @provenance.source_platform,
-        else: @provenance.source_url}
-      <svg
-        width="12"
-        height="12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
-      </svg>
+    <a href={@provenance.source_url} target="_blank" rel="noopener noreferrer" class="ext">
+      {source_name(@provenance)} <.icon name="hero-arrow-top-right-on-square" class="size-4" />
     </a>
     """
   end
 
-  def source_link(%{provenance: %{source_platform: platform}} = assigns)
-      when is_binary(platform) and platform != "" do
-    _ = platform
+  def source_link(assigns), do: ~H"<span>{source_name(@provenance)}</span>"
 
-    ~H"""
-    <span>{@provenance.source_platform}</span>
-    """
-  end
-
-  def source_link(assigns) do
-    ~H"""
-    <span class="muted">不明</span>
-    """
-  end
+  @doc "Where an entry comes from, in words visitors know."
+  def source_name(%{kind: :user}), do: "ユーザー投稿"
+  def source_name(%{source_platform: "wik" <> _ = name}), do: String.capitalize(name)
+  def source_name(%{source_platform: name}) when name not in [nil, ""], do: name
+  def source_name(%{source_url: url}) when url not in [nil, ""], do: url
+  def source_name(_provenance), do: "不明"
 end

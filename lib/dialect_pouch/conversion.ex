@@ -11,17 +11,30 @@ defmodule DialectPouch.Conversion do
 
     * `convert_word/2`   – the primary feature: a standard term → ranked dialect
       candidates (each with regions + provenance).
-    * `convert_sentence/2` – a secondary feature: greedy longest-match
-      replacement of standard lemmas inside free text, returned as segments.
-
-  Both optionally narrow to a region subtree via a materialized `region_path`.
+    * `convert_sentence_by_region/1` – a secondary feature: standard words inside
+      free text are replaced, one line per region.
   """
 
   import Ecto.Query, warn: false
 
   alias DialectPouch.Repo
   alias DialectPouch.Regions
-  alias DialectPouch.Dictionary.Entry
+  alias DialectPouch.Regions.Region
+  alias DialectPouch.Dictionary
+  alias DialectPouch.Dictionary.{Entry, Spelling}
+
+  # Words that go wrong inside a sentence, found by running 500 everyday sentences
+  # through every region. None of this affects `convert_word/2`.
+  #
+  # Never cut these: a shorter word would match inside (「いくら」 in 「高いくらい」).
+  @whole ~w(ありがとうございます ごめんなさい 面倒くさい かわいい 蒸し暑い 違いない いくらい
+            ですから いらっしゃいま 入り口 口をき お父さん お母さん 間に合 上手にな つ目)
+  # Only right at the start of a clause (「しかし」, but not in 「もしかして」).
+  @opening ~w(そうだ しかし しまった ちゃんと まったく いただきます)
+  # The dialect word is used in another way than the standard one it stands for,
+  # or the standard one has two readings (「辛い」).
+  @unfit ~w(しよう もらう どうした わかった よくできた めんどう いい加減 辛い 歌)
+  @unfit_pairs [{"そうだ", "げな"}, {"違う", "うんにゃ"}, {"面倒", "よだきい"}]
 
   @typedoc "A dialect candidate for a standard word."
   @type candidate :: %{
@@ -42,10 +55,22 @@ defmodule DialectPouch.Conversion do
           observed_at: Date.t() | nil
         }
 
-  @typedoc "A segment produced by `convert_sentence/2`."
+  @typedoc "A segment produced by `convert_sentence_by_region/1`."
   @type segment ::
           {:plain, binary()}
           | {:match, %{standard: binary(), dialects: [binary()], chosen: binary()}}
+
+  @doc """
+  The standard word a meaning starts with, used for lookups: 「〜だから（理由）」 and
+  「だから・なので」 both give 「だから」.
+  """
+  @spec primary_lemma(String.t()) :: String.t()
+  def primary_lemma(meaning) do
+    meaning
+    |> String.split(~r/[・、（(\s]/u, parts: 2)
+    |> hd()
+    |> String.trim_leading("〜")
+  end
 
   @doc """
   Normalize a standard-Japanese term for comparison/lookup.
@@ -68,7 +93,8 @@ defmodule DialectPouch.Conversion do
   Standard word → dialect candidates (primary feature).
 
   Matches **published** entries that have a sense whose `standard_lemma` equals
-  the normalized term, or whose `gloss` contains it (LIKE, wildcards escaped).
+  the normalized term (these come first), or whose `gloss` contains it, in any
+  spelling (`Spelling`).
   When `region_path` is non-nil, results are limited to entries linked to a
   region in that path's subtree (`Regions.subtree_ids/1`); an empty/invalid
   subtree yields `[]`.
@@ -94,16 +120,18 @@ defmodule DialectPouch.Conversion do
   end
 
   defp run_word_query(term, region_ids) do
-    pattern = "%" <> escape_like(term) <> "%"
+    forms = Spelling.variants(term)
 
     base =
       from e in Entry,
         where: e.status == :published,
         join: s in assoc(e, :senses),
-        on: s.standard_lemma == ^term or like(s.gloss, ^pattern),
+        on:
+          s.standard_lemma in ^forms or
+            fragment("? LIKE ANY(?)", s.gloss, ^Spelling.like_patterns(term)),
         distinct: true,
         order_by: [asc: e.headword],
-        preload: [:senses, :provenance, entry_regions: :region]
+        preload: [:senses, :provenance, entry_regions: [region: :parent]]
 
     query =
       case region_ids do
@@ -118,34 +146,26 @@ defmodule DialectPouch.Conversion do
 
     query
     |> Repo.all()
-    |> Enum.map(&to_candidate(&1, term))
+    |> Enum.sort_by(fn e -> Enum.any?(e.senses, &(&1.standard_lemma in forms)) end, :desc)
+    |> Enum.map(&to_candidate(&1, forms))
   end
 
-  defp to_candidate(%Entry{} = entry, term) do
+  defp to_candidate(%Entry{} = entry, forms) do
     %{
       headword: entry.headword,
       reading: entry.reading,
       slug: entry.slug,
-      gloss: pick_gloss(entry.senses, term),
-      regions: entry.entry_regions |> Enum.map(& &1.region.name) |> Enum.uniq(),
+      gloss: pick_gloss(entry.senses, forms),
+      regions: Enum.map(entry.entry_regions, &Regions.full_name(&1.region)),
       provenance: provenance_info(entry.provenance)
     }
   end
 
   # Prefer the sense whose standard_lemma matches; otherwise the first gloss.
-  defp pick_gloss(senses, term) when is_list(senses) and term != "" do
-    case Enum.find(senses, &(normalize(&1.standard_lemma) == term)) do
-      %{gloss: gloss} -> gloss
-      _ -> first_gloss(senses)
-    end
+  defp pick_gloss(senses, forms) do
+    sense = Enum.find(senses, List.first(senses), &(&1.standard_lemma in forms))
+    sense && sense.gloss
   end
-
-  defp pick_gloss(senses, _term) when is_list(senses), do: first_gloss(senses)
-  defp pick_gloss(_, _), do: nil
-
-  defp first_gloss([]), do: nil
-  defp first_gloss([%{gloss: gloss} | _]), do: gloss
-  defp first_gloss(_), do: nil
 
   defp provenance_info(nil), do: nil
 
@@ -161,123 +181,105 @@ defmodule DialectPouch.Conversion do
   end
 
   @doc """
-  Replace standard lemmas inside free text by greedy longest match (secondary
-  feature). Morphology-free: scans by codepoint position and, at each position,
-  takes the longest `standard_lemma` that starts there.
+  Replaces the standard words in `text`, once for every region that has a word for
+  at least one of them. Regions are never mixed in one line: nobody speaks that way.
 
-  Returns a list of `t:segment/0`. Matched spans become
-  `{:match, %{standard, dialects, chosen}}` (`dialects` = all candidate
-  headwords, `chosen` = the first); everything else stays `{:plain, _}`,
-  unchanged. A blank text or an empty lemma set yields `[{:plain, text}]`.
+  Morphology-free: at each position the longest word that fits is taken (see
+  `fits?/3`). Returns `{region, segments}` pairs (`:parent` loaded): replaced spans
+  are `{:match, %{standard, dialects, chosen}}` (`dialects` = all candidate
+  headwords, `chosen` = the first); everything else is `{:plain, _}`, unchanged.
   """
-  @spec convert_sentence(String.t() | nil, String.t() | nil) :: [segment()]
-  def convert_sentence(text, region_path \\ nil)
+  @spec convert_sentence_by_region(String.t()) :: [{Region.t(), [segment()]}]
+  def convert_sentence_by_region(text) do
+    regions = Map.new(Repo.all(from r in Region, preload: :parent), &{&1.id, &1})
 
-  def convert_sentence(nil, _region_path), do: [{:plain, ""}]
-
-  def convert_sentence(text, region_path) when is_binary(text) do
-    lemma_map = lemma_headwords(region_path)
-
-    if text == "" or map_size(lemma_map) == 0 do
-      [{:plain, text}]
-    else
-      lemmas_desc =
-        lemma_map
-        |> Map.keys()
-        |> Enum.sort_by(&String.length/1, :desc)
-
-      text
-      |> scan(lemmas_desc, lemma_map, [], "")
-      |> Enum.reverse()
-    end
+    for {id, pairs} <- Enum.group_by(word_pairs(), &elem(&1, 0), &Tuple.delete_at(&1, 0)),
+        segments = replace(text, pairs),
+        Enum.any?(segments, &match?({:match, _}, &1)),
+        do: {regions[id], segments}
   end
 
-  # Greedy longest-match scan. `acc` is the reversed segment list, `pending`
-  # is the accumulated (unmatched) plain run preceding the cursor.
-  defp scan("", _lemmas, _map, acc, pending) do
-    flush(acc, pending)
-  end
-
-  defp scan(rest, lemmas, map, acc, pending) do
-    case longest_prefix(rest, lemmas) do
-      nil ->
-        # No lemma starts here: consume one grapheme into the pending run.
-        {grapheme, tail} = next_grapheme(rest)
-        scan(tail, lemmas, map, acc, pending <> grapheme)
-
-      lemma ->
-        dialects = Map.fetch!(map, lemma)
-        match = {:match, %{standard: lemma, dialects: dialects, chosen: hd(dialects)}}
-        acc = [match | flush(acc, pending)]
-        tail = binary_part(rest, byte_size(lemma), byte_size(rest) - byte_size(lemma))
-        scan(tail, lemmas, map, acc, "")
-    end
-  end
-
-  defp flush(acc, ""), do: acc
-  defp flush(acc, pending), do: [{:plain, pending} | acc]
-
-  defp longest_prefix(rest, lemmas) do
-    Enum.find(lemmas, fn lemma -> String.starts_with?(rest, lemma) end)
-  end
-
-  defp next_grapheme(rest) do
-    case String.next_grapheme(rest) do
-      {g, tail} -> {g, tail}
-      nil -> {rest, ""}
-    end
-  end
-
-  # Build %{standard_lemma => [headword, ...]} for published entries, optionally
-  # narrowed to a region subtree. Empty/invalid subtree → empty map.
-  defp lemma_headwords(region_path) do
-    case region_filter(region_path) do
-      :no_filter -> run_lemma_query(nil)
-      {:ids, []} -> %{}
-      {:ids, ids} -> run_lemma_query(ids)
-    end
-  end
-
-  defp run_lemma_query(region_ids) do
-    base =
-      from e in Entry,
-        where: e.status == :published,
+  # {region id, standard lemma, headword}
+  defp word_pairs do
+    Repo.all(
+      from e in Dictionary.cited(),
         join: s in assoc(e, :senses),
-        on: not is_nil(s.standard_lemma) and s.standard_lemma != "",
-        distinct: true,
-        select: {s.standard_lemma, e.headword}
+        join: er in assoc(e, :entry_regions),
+        where: s.standard_lemma != "",
+        order_by: e.headword,
+        select: {er.region_id, s.standard_lemma, e.headword}
+    )
+  end
 
-    query =
-      case region_ids do
-        nil ->
-          base
-
-        ids ->
-          from [e, _s] in base,
-            join: er in assoc(e, :entry_regions),
-            on: er.region_id in ^ids
+  defp replace(text, pairs) do
+    words =
+      for {lemma, headword} <- pairs, fits_sentences?(lemma, headword), reduce: %{} do
+        acc ->
+          Enum.reduce(sentence_forms(lemma), acc, fn form, acc ->
+            Map.update(acc, form, [headword], &Enum.uniq(&1 ++ [headword]))
+          end)
       end
 
-    query
-    |> Repo.all()
-    |> Enum.reduce(%{}, fn {lemma, headword}, acc ->
-      Map.update(acc, lemma, [headword], fn list ->
-        if headword in list, do: list, else: list ++ [headword]
-      end)
+    longest_first =
+      Map.new(@whole, &{&1, []})
+      |> Map.merge(words)
+      |> Enum.sort_by(fn {form, _} -> String.length(form) end, :desc)
+
+    text |> scan("", longest_first, []) |> Enum.reverse()
+  end
+
+  # `before` is the character just before `rest`.
+  defp scan("", _before, _words, acc), do: acc
+
+  defp scan(rest, before, words, acc) do
+    case Enum.find(words, fn {form, _} -> fits?(before, rest, form) end) do
+      nil ->
+        {char, rest} = String.next_grapheme(rest)
+        scan(rest, char, words, add_plain(acc, char))
+
+      {form, dialects} ->
+        acc =
+          case dialects do
+            [] -> add_plain(acc, form)
+            [first | _] -> [{:match, %{standard: form, dialects: dialects, chosen: first}} | acc]
+          end
+
+        scan(String.replace_prefix(rest, form, ""), String.last(form), words, acc)
+    end
+  end
+
+  defp add_plain([{:plain, text} | acc], char), do: [{:plain, text <> char} | acc]
+  defp add_plain(acc, char), do: [{:plain, char} | acc]
+
+  # 「好きだから」 needs a word that brings its own 「だ」: 「好きじゃけえ」, not 「好きけん」.
+  defp fits_sentences?("だから", headword), do: headword =~ ~r/^(だ|じゃ|や)/u
+
+  defp fits_sentences?(lemma, headword),
+    do: lemma not in @unfit and {lemma, headword} not in @unfit_pairs
+
+  # The spellings of a lemma that are safe to replace inside a sentence. Short
+  # hiragana turns up in the middle of other words (「だめ」 in 「まだめんどう」).
+  defp sentence_forms(lemma) do
+    Enum.filter(Spelling.variants(lemma), fn form ->
+      not (form =~ ~r/^[ぁ-ゖー？]+$/u) or (form == lemma and String.length(form) > 2)
     end)
   end
+
+  defp fits?(before, rest, form) do
+    next = rest |> String.replace_prefix(form, "") |> String.first()
+
+    String.starts_with?(rest, form) and
+      (form in @whole or
+         (not joined?(before, String.first(form)) and not joined?(String.last(form), next))) and
+      (form not in @opening or before =~ ~r/^[\s、。！？!?「（(…]?$/u)
+  end
+
+  # Kanji next to kanji, or katakana next to katakana, is one word: 「東」 is not a
+  # word in 「東京」. Nor does a word start after 「っ」 (「すぐに」 in 「まっすぐに」).
+  defp joined?(left, right), do: "#{left}#{right}" =~ ~r/^(\p{Han}{2}|[ァ-ヶー]{2}|っ.)$/u
 
   # nil path → no region restriction; otherwise resolve the subtree ids.
   defp region_filter(nil), do: :no_filter
   defp region_filter(""), do: :no_filter
   defp region_filter(path) when is_binary(path), do: {:ids, Regions.subtree_ids(path)}
-
-  # Escape LIKE wildcard and backslash characters so they match literally.
-  # PostgreSQL's default LIKE escape character is backslash.
-  defp escape_like(str) do
-    str
-    |> String.replace("\\", "\\\\")
-    |> String.replace("%", "\\%")
-    |> String.replace("_", "\\_")
-  end
 end

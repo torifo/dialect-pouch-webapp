@@ -34,7 +34,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+topbar.config({barColors: {0: "#A64A26"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
@@ -44,26 +44,29 @@ liveSocket.connect()
 // PWA: service worker 登録・更新検知・インストール案内
 initPWA()
 
-// Japan tile map: guarantee each prefecture name fits its tile regardless of
-// font load / zoom / width. Measure and squeeze horizontally (from center, so
-// 3-char names like 鹿児島・北海道 stay centered and never spill right).
-function fitJtiles() {
-  document.querySelectorAll(".jmap__board .jtile").forEach(t => {
-    const n = t.querySelector(".jtile__name")
-    if (!n) return
-    n.style.transform = "none"
-    const avail = t.clientWidth - 4
-    const w = n.scrollWidth
-    if (w > avail && avail > 0) n.style.transform = `scaleX(${(avail / w).toFixed(3)})`
-  })
-}
-window.addEventListener("DOMContentLoaded", fitJtiles)
-window.addEventListener("resize", fitJtiles)
-window.addEventListener("phx:page-loading-stop", () => setTimeout(fitJtiles, 60))
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitJtiles)
-setTimeout(fitJtiles, 120)
-setTimeout(fitJtiles, 450)
-setTimeout(fitJtiles, 1200)
+// 「戻る」（data-back）は、来た頁へ戻す。検索の結果や一覧の位置を失わないため。
+// このサイトの中から来ていないときは、リンク先へふつうに進む。
+let pagesBehind = document.referrer.startsWith(location.origin + "/") ? 1 : 0
+let currentPath = location.pathname
+window.addEventListener("phx:navigate", ({detail: {pop, direction}}) => {
+  if (location.pathname !== currentPath) pagesBehind += pop && direction === "backward" ? -1 : 1
+  currentPath = location.pathname
+})
+window.addEventListener("click", e => {
+  const plainClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+  if (pagesBehind < 1 || !plainClick || !e.target.closest("[data-back]")) return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  history.back()
+}, true)
+
+// 開いてすぐ打てるように欄を選ぶ。指で使う端末ではキーボードが頁を隠すのでしない。
+window.addEventListener("pouch:focus", e => {
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) e.target.focus()
+})
+
+// 送り終えたフォームを空に戻す（push_event "reset"）
+window.addEventListener("phx:reset", e => document.getElementById(e.detail.id)?.reset())
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

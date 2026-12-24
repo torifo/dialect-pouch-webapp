@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <meta name="description" content={description(assigns)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="方言ポーチ" />
+    <meta property="og:title" content={share_title(assigns)} />
+    <meta property="og:description" content={description(assigns)} />
+    <meta property="og:url" content={DialectPouchWeb.Endpoint.url() <> @conn.request_path} />
+    <link rel="canonical" href={DialectPouchWeb.Endpoint.url() <> @conn.request_path} />
+    <meta property="og:image" content={DialectPouchWeb.Endpoint.url() <> "/og.jpg"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href={~p"/manifest.webmanifest"} />
     <link rel="icon" href={~p"/favicon.ico"} sizes="any" />
     <link rel="icon" type="image/svg+xml" href={~p"/icons/icon.svg"} />
@@ -15,7 +24,7 @@
     <meta name="apple-mobile-web-app-title" content="方言ポーチ" />
     <.live_title
       default="方言ポーチ — dialect-pouch"
-      suffix=" · 方言ポーチ"
+      suffix={if assigns[:page_title], do: " · 方言ポーチ"}
       phx-no-format
     >{assigns[:page_title]}</.live_title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,47 +36,8 @@
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
-    <script>
-      (() => {
-        const setTheme = (theme) => {
-          if (theme === "system") {
-            localStorage.removeItem("phx:theme");
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-          }
-        };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
-      })();
-    </script>
   </head>
   <body>
-    <ul class="menu menu-horizontal w-full relative z-10 flex items-center gap-4 px-4 sm:px-6 lg:px-8 justify-end">
-      <%= if @current_scope do %>
-        <li>
-          {@current_scope.admin.email}
-        </li>
-        <li>
-          <.link href={~p"/admins/settings"}>Settings</.link>
-        </li>
-        <li>
-          <.link href={~p"/admins/log-out"} method="delete">Log out</.link>
-        </li>
-      <% else %>
-        <li>
-          <.link href={~p"/admins/register"}>Register</.link>
-        </li>
-        <li>
-          <.link href={~p"/admins/log-in"}>Log in</.link>
-        </li>
-      <% end %>
-    </ul>
     {@inner_content}
   </body>
 </html>

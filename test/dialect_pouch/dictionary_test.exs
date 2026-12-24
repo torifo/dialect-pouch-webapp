@@ -64,6 +64,12 @@ defmodule DialectPouch.DictionaryTest do
       refute a.slug == b.slug
     end
 
+    test "slug/1 finds the entry again, even with spaces in the word" do
+      word = "いい そーぐゎち"
+      {:ok, entry} = Dictionary.create_entry(valid_attrs(%{headword: word, slug: "#{word}-x"}))
+      assert Dictionary.get_by_slug_admin(Dictionary.slug("#{word}-x")).id == entry.id
+    end
+
     test "sets the normalized search field from headword and reading" do
       {:ok, entry} = Dictionary.create_entry(valid_attrs(%{headword: "ナマラ", reading: "なまら"}), [])
       assert entry.norm == "ナマラ なまら" |> String.downcase()
@@ -90,6 +96,89 @@ defmodule DialectPouch.DictionaryTest do
       {:ok, rejected} = Dictionary.reject_entry(entry)
       assert rejected.status == :rejected
       assert Dictionary.get_published_by_slug(entry.slug) == nil
+    end
+  end
+
+  describe "counts_by_region/0" do
+    test "counts each entry once per region, areas inside their prefecture" do
+      jp = region!("jp", "日本", :country)
+      aomori = region!("jp.aomori", "青森県", :prefecture, jp.id)
+      tsugaru = region!("jp.aomori.tsugaru", "津軽", :area, aomori.id)
+      _empty = region!("jp.tokyo", "東京都", :prefecture, jp.id)
+
+      for regions <- [[aomori.id], [aomori.id, tsugaru.id], [tsugaru.id]] do
+        {:ok, _} = Dictionary.create_entry(valid_attrs(%{status: :published}), regions)
+      end
+
+      {:ok, _draft} = Dictionary.create_entry(valid_attrs(), [tsugaru.id])
+
+      assert Dictionary.counts_by_region() ==
+               %{"jp" => 3, "jp.aomori" => 3, "jp.aomori.tsugaru" => 2}
+    end
+  end
+
+  describe "what visitors are shown unasked" do
+    test "featured entries come from different regions and never from user posts" do
+      jp = region!("jp", "日本", :country)
+      a = region!("jp.hiroshima", "広島県", :prefecture, jp.id)
+      b = region!("jp.okayama", "岡山県", :prefecture, jp.id)
+      published = valid_attrs(%{status: :published})
+      by_user = %{published | provenance: %{kind: :user, reliability: :community}}
+
+      for id <- [a.id, a.id, b.id], do: {:ok, _} = Dictionary.create_entry(published, [id])
+      {:ok, _} = Dictionary.create_entry(by_user, [jp.id])
+
+      paths = for e <- Dictionary.list_featured(6), er <- e.entry_regions, do: er.region.path
+      assert Enum.sort(paths) == ["jp.hiroshima", "jp.okayama"]
+    end
+
+    test "same meaning, in any spelling, without the entry itself" do
+      entry = fn word, lemma ->
+        senses = [%{gloss: lemma, standard_lemma: lemma}]
+        attrs = valid_attrs(%{headword: word, senses: senses, status: :published})
+        {:ok, e} = Dictionary.create_entry(attrs, [])
+        e
+      end
+
+      akan = entry.("あかん", "だめ")
+      entry.("まいね", "駄目")
+      entry.("なまら", "とても")
+
+      # unchecked posts do not get onto other words' pages
+      by_user = %{kind: :user, reliability: :community}
+      senses = [%{gloss: "だめ", standard_lemma: "だめ"}]
+      attrs = %{headword: "いたずら", senses: senses, status: :published, provenance: by_user}
+      {:ok, _} = Dictionary.create_entry(valid_attrs(attrs))
+
+      assert [%{headword: "まいね"}] = Dictionary.list_same_meaning(akan)
+    end
+  end
+
+  describe "reports" do
+    test "three addresses send a user post back to the queue; cited entries stay" do
+      user = %{kind: :user, reliability: :community}
+      {:ok, post} = Dictionary.create_entry(valid_attrs(%{status: :published, provenance: user}))
+      {:ok, cited} = Dictionary.create_entry(valid_attrs(%{status: :published}))
+
+      for n <- [1, 1, 2], do: Dictionary.report_entry(post, "203.0.113.#{n}")
+      assert %{reporters: [_, _]} = Dictionary.get_published_by_slug(post.slug)
+
+      Dictionary.report_entry(post, "203.0.113.3")
+      assert [%{id: id}] = Dictionary.list_pending()
+      assert id == post.id
+
+      assert_raise FunctionClauseError, fn -> Dictionary.report_entry(cited, "x") end
+    end
+
+    test "a post the curator took down stays down, whoever still has its page open" do
+      user = %{kind: :user, reliability: :community}
+      {:ok, post} = Dictionary.create_entry(valid_attrs(%{status: :published, provenance: user}))
+      for n <- 1..2, do: Dictionary.report_entry(post, "203.0.113.#{n}")
+      {:ok, _} = post.id |> Dictionary.get_entry!() |> Dictionary.reject_entry()
+
+      Dictionary.report_entry(post, "203.0.113.3")
+      assert Dictionary.get_entry!(post.id).status == :rejected
+      assert Dictionary.list_pending() == []
     end
   end
 

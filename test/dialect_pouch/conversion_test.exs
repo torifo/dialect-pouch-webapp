@@ -69,27 +69,82 @@ defmodule DialectPouch.ConversionTest do
       assert Conversion.convert_word("   ") == []
     end
 
+    test "finds a meaning however it was typed, exact meanings first", %{hiro: hiro, hok: hok} do
+      pub!("えずい", "怖い", "えずい-x", [hiro.id])
+      pub!("あかん", "駄目", "あかん-x", [hiro.id])
+      pub!("いたむ", "だめになる", "いたむ-x", [hok.id])
+
+      assert [%{headword: "えずい"}] = Conversion.convert_word("こわい")
+      assert ["あかん", "いたむ"] = "ダメ" |> Conversion.convert_word() |> Enum.map(& &1.headword)
+    end
+
     test "normalizes a leading 〜", %{hiro: hiro} do
       pub!("じゃけえ", "だから", "じゃけえ-hiroshima", [hiro.id])
       assert [%{headword: "じゃけえ"}] = Conversion.convert_word("〜だから")
     end
   end
 
-  describe "convert_sentence/2" do
-    test "replaces matched standard words and leaves the rest intact", %{hiro: hiro} do
-      pub!("わや", "とても", "わや-hiroshima", [hiro.id])
+  describe "convert_sentence_by_region/1" do
+    test "gives one line per region, never mixing their words", %{hiro: hiro, hok: hok} do
+      pub!("ぶち", "とても", "ぶち-hiroshima", [hiro.id])
+      pub!("なまら", "とても", "なまら-hokkaido", [hok.id])
+      pub!("しばれる", "寒い", "しばれる-hokkaido", [hok.id])
 
-      segments = Conversion.convert_sentence("とてもうまい")
-      assert Enum.any?(segments, &match?({:match, %{standard: "とても"}}, &1))
-      assert Enum.any?(segments, &match?({:plain, "うまい"}, &1))
+      assert lines("今日はとても寒い") == %{"広島県" => "今日はぶち寒い", "北海道" => "今日はなまらしばれる"}
     end
 
-    test "no lemma match returns the text as a single plain segment", %{hiro: _} do
-      assert [{:plain, "なにもない"}] = Conversion.convert_sentence("なにもない")
+    test "leaves out regions without a word for the sentence", %{hiro: hiro} do
+      pub!("ぶち", "とても", "ぶち-hiroshima", [hiro.id])
+      assert Conversion.convert_sentence_by_region("なにもない") == []
+      assert Conversion.convert_sentence_by_region("") == []
     end
 
-    test "blank text yields a single empty plain segment" do
-      assert [{:plain, ""}] = Conversion.convert_sentence("")
+    test "never cuts into another word", %{hiro: hiro} do
+      words = [
+        {"あがり", "東"},
+        {"と", "の"},
+        {"ばってん", "しかし"},
+        {"おらん", "いない"},
+        {"なんぼ", "いくら"},
+        {"おおきに", "ありがとう"},
+        {"いっき", "すぐに"},
+        {"こぴっと", "ちゃんと"}
+      ]
+
+      for {{word, lemma}, n} <- Enum.with_index(words), do: pub!(word, lemma, "w-#{n}", [hiro.id])
+
+      for text <- ~w(東京の家 もしかして 間違いない 高いくらい ありがとうございます まっすぐに 赤ちゃんと) do
+        assert Conversion.convert_sentence_by_region(text) == [], text
+      end
+
+      assert lines("しかし、東には誰もいない") == %{"広島県" => "ばってん、あがりには誰もおらん"}
     end
+
+    test "user posts are not used: a sentence cannot show where a word is from", %{hiro: hiro} do
+      {:ok, _} =
+        Dictionary.create_entry(
+          %{
+            headword: "いたずら",
+            status: :published,
+            senses: [%{gloss: "とても", standard_lemma: "とても"}],
+            provenance: %{kind: :user, reliability: :community}
+          },
+          [hiro.id]
+        )
+
+      assert Conversion.convert_sentence_by_region("とてもうまい") == []
+      assert [%{headword: "いたずら"}] = Conversion.convert_word("とても")
+    end
+  end
+
+  # %{"広島県" => "今日はぶち寒い"}
+  defp lines(text) do
+    Map.new(Conversion.convert_sentence_by_region(text), fn {region, segments} ->
+      {region.name,
+       Enum.map_join(segments, fn
+         {:plain, plain} -> plain
+         {:match, match} -> match.chosen
+       end)}
+    end)
   end
 end

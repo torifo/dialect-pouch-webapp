@@ -7,6 +7,7 @@ defmodule DialectPouch.Regions do
   """
   import Ecto.Query, warn: false
 
+  alias DialectPouch.Dictionary.Spelling
   alias DialectPouch.Repo
   alias DialectPouch.Regions.Region
 
@@ -67,14 +68,34 @@ defmodule DialectPouch.Regions do
     if Region.valid_path?(path), do: Repo.get_by(Region, path: path), else: nil
   end
 
+  @doc """
+  Regions a visitor may mean by `word`: 「大阪」, 「大阪府」 and 「大阪弁」 all give 大阪府.
+  The country and one-letter words never match.
+  """
+  def named(word) do
+    name = String.replace(word, ~r/(の?方言|弁)$/u, "")
+
+    if String.length(name) < 2 do
+      []
+    else
+      Repo.all(
+        from r in Region,
+          where: r.level != :country and like(r.name, ^(Spelling.escape_like(name) <> "%")),
+          order_by: r.path,
+          preload: :parent
+      )
+    end
+  end
+
+  @doc "The name with its prefecture in front, e.g. 「愛知県 三河」. Needs `:parent` loaded."
+  def full_name(%Region{parent: %Region{level: :prefecture, name: prefecture}, name: name}),
+    do: "#{prefecture} #{name}"
+
+  def full_name(%Region{name: name}), do: name
+
   @doc "Top-level regions (no parent)."
   def roots do
     Repo.all(from r in Region, where: is_nil(r.parent_id), order_by: r.name)
-  end
-
-  @doc "All regions (for sitemap / enumeration)."
-  def all do
-    Repo.all(from r in Region, order_by: r.path)
   end
 
   @doc "Direct children of the given region."

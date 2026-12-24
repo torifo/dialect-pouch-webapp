@@ -223,7 +223,7 @@ defmodule DialectPouchWeb.AdminAuth do
     else
       socket =
         socket
-        |> Phoenix.LiveView.put_flash(:error, "You must log in to access this page.")
+        |> Phoenix.LiveView.put_flash(:error, "この頁を開くには、ログインしてください。")
         |> Phoenix.LiveView.redirect(to: ~p"/admins/log-in")
 
       {:halt, socket}
@@ -238,7 +238,7 @@ defmodule DialectPouchWeb.AdminAuth do
     else
       socket =
         socket
-        |> Phoenix.LiveView.put_flash(:error, "You must re-authenticate to access this page.")
+        |> Phoenix.LiveView.put_flash(:error, "この頁を開くには、もう一度ログインしてください。")
         |> Phoenix.LiveView.redirect(to: ~p"/admins/log-in")
 
       {:halt, socket}
@@ -262,7 +262,7 @@ defmodule DialectPouchWeb.AdminAuth do
     ~p"/admins/settings"
   end
 
-  def signed_in_path(_), do: ~p"/"
+  def signed_in_path(_), do: ~p"/admin/moderation"
 
   @doc """
   Plug for routes that require the admin to be authenticated.
@@ -272,7 +272,7 @@ defmodule DialectPouchWeb.AdminAuth do
       conn
     else
       conn
-      |> put_flash(:error, "You must log in to access this page.")
+      |> put_flash(:error, "この頁を開くには、ログインしてください。")
       |> maybe_store_return_to()
       |> redirect(to: ~p"/admins/log-in")
       |> halt()

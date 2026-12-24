@@ -3,13 +3,29 @@ defmodule DialectPouchWeb.Router do
 
   import DialectPouchWeb.AdminAuth
 
+  # Scripts run only from this site's files, so a tag that slips into posted text
+  # does nothing. Inline styles stay allowed: the map colors its tiles with them.
+  @csp Enum.join(
+         [
+           "default-src 'self'",
+           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+           "font-src 'self' https://fonts.gstatic.com",
+           "img-src 'self' data:",
+           "object-src 'none'",
+           "base-uri 'self'",
+           "form-action 'self'",
+           "frame-ancestors 'self'"
+         ],
+         "; "
+       )
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
     plug :fetch_live_flash
     plug :put_root_layout, html: {DialectPouchWeb.Layouts, :root}
     plug :protect_from_forgery
-    plug :put_secure_browser_headers
+    plug :put_secure_browser_headers, %{"content-security-policy" => @csp}
     plug :fetch_current_scope_for_admin
   end
 
@@ -48,8 +64,13 @@ defmodule DialectPouchWeb.Router do
     # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
+    # These two pages bring their own inline scripts.
+    pipeline :dev_tools do
+      plug :delete_resp_header, "content-security-policy"
+    end
+
     scope "/dev" do
-      pipe_through :browser
+      pipe_through [:browser, :dev_tools]
 
       live_dashboard "/dashboard", metrics: DialectPouchWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
@@ -76,7 +97,6 @@ defmodule DialectPouchWeb.Router do
 
     live_session :current_admin,
       on_mount: [{DialectPouchWeb.AdminAuth, :mount_current_scope}] do
-      live "/admins/register", AdminLive.Registration, :new
       live "/admins/log-in", AdminLive.Login, :new
       live "/admins/log-in/:token", AdminLive.Confirmation, :new
     end

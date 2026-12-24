@@ -6,18 +6,11 @@ defmodule DialectPouchWeb.ErrorHTML do
   """
   use DialectPouchWeb, :html
 
-  # If you want to customize your error pages,
-  # uncomment the embed_templates/1 call below
-  # and add pages to the error directory:
-  #
-  #   * lib/dialect_pouch_web/controllers/error_html/404.html.heex
-  #   * lib/dialect_pouch_web/controllers/error_html/500.html.heex
-  #
-  # embed_templates "error_html/*"
+  # 404.html.heex and 500.html.heex say what happened and where to go next.
+  embed_templates "error_html/*"
 
-  # The default is to render a plain text page based on
-  # the template name. For example, "404.html" becomes
-  # "Not Found".
+  # Any other status is a plain text page based on the template name,
+  # e.g. "403.html" becomes "Forbidden".
   def render(template, _assigns) do
     Phoenix.Controller.status_message_from_template(template)
   end

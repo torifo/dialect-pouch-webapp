@@ -1,8 +1,8 @@
 defmodule DialectPouchWeb.SitemapController do
-  @moduledoc "Serves /sitemap.xml listing static pages, published entries and regions."
+  @moduledoc "Serves /sitemap.xml listing static pages, published entries and regions that have entries."
   use DialectPouchWeb, :controller
 
-  alias DialectPouch.{Dictionary, Regions}
+  alias DialectPouch.Dictionary
 
   def index(conn, _params) do
     static = [
@@ -18,7 +18,9 @@ defmodule DialectPouchWeb.SitemapController do
         {url(~p"/e/#{slug}"), lastmod(updated_at)}
       end)
 
-    regions = Enum.map(Regions.all(), fn r -> {url(~p"/r/#{r.path}"), nil} end)
+    regions =
+      for {path, _count} <- Enum.sort(Dictionary.counts_by_region()),
+          do: {url(~p"/r/#{path}"), nil}
 
     body = build(static ++ entries ++ regions)
 

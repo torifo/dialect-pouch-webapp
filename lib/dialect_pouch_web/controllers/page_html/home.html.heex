@@ -1,404 +1,141 @@
 <Layouts.app flash={@flash} current_scope={@current_scope} active_tab={:home}>
-  <div class="pc-only">
-  <%!-- ===== HERO ===== --%>
   <section class="hero">
     <div class="wrap hero__inner">
       <div class="hero__copy">
-        <span class="eyebrow">日本各地の方言・言い回し</span>
+        <p class="eyebrow">日本各地の方言・言い回し</p>
         <h1 class="hero__title">
           <span class="nb">うちの言葉、</span><span class="nb">ちょっと調べてみる？</span>
         </h1>
         <p class="hero__lead">
-          気になった方言を、気軽に調べて・眺めて・遊ぶ。すべてのエントリに<strong>出典</strong>を付け、推測した「それっぽい嘘」は出しません。
+          気になった方言を、気軽に調べて・眺めて・遊ぶ。すべてのことばに<strong>出典</strong>を付け、推測した「それっぽい嘘」は出しません。
         </p>
 
-        <form action={~p"/search"} method="get" class="hero__search">
-          <div class="searchbar">
-            <div style="position:relative;flex:1">
-              <span style="position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none">
-                <.icon name="hero-magnifying-glass" class="size-5" style="color:var(--ink-soft)" />
-              </span>
-              <input
-                id="home-search-input"
-                class="field"
-                style="padding-left:46px"
-                type="search"
-                name="q"
-                placeholder="方言・読み・意味で検索（例: なまら）"
-                autocomplete="off"
-              />
-            </div>
-            <button id="home-link-search" class="btn btn--primary btn--lg" type="submit">
-              検索
-            </button>
-          </div>
-          <div class="hero__suggest">
-            <span class="tiny muted">人気の検索：</span>
-            <.link navigate={~p"/search?q=なまら"} class="suggest-chip">なまら</.link>
-            <.link navigate={~p"/search?q=ほんま"} class="suggest-chip">ほんま</.link>
-            <.link navigate={~p"/search?q=めんそーれ"} class="suggest-chip">めんそーれ</.link>
-            <.link navigate={~p"/search?q=とても"} class="suggest-chip">とても</.link>
-          </div>
+        <form action={~p"/search"} method="get" class="searchbar" role="search">
+          <.search_field id="home-search-input" />
+          <button id="home-link-search" class="btn btn--primary" type="submit">検索</button>
         </form>
+        <.sample_searches />
 
         <div class="hero__stats">
-          <div class="stat-mini">
-            <span class="stat-mini__n">{@entry_count}+</span>
-            <span class="stat-mini__l">登録エントリ</span>
-          </div>
-          <div class="stat-mini">
-            <span class="stat-mini__n">{Enum.count(@tiles, &(&1.count > 0))}</span>
-            <span class="stat-mini__l">都道府県</span>
-          </div>
-          <div class="stat-mini">
-            <span
-              class="stat-mini__n"
-              style="color:var(--color-accent-success);font-family:var(--font-ja);font-size:var(--fs-xl)"
-            >
-              出典付き
-            </span>
-            <span class="stat-mini__l">すべてのデータ</span>
-          </div>
+          <p><strong>{@entry_count}</strong>登録したことば</p>
+          <p><strong>{Enum.count(@tiles, &(&1.count > 0))}</strong>都道府県</p>
+          <p><strong class="hero__stats-ja">出典付き</strong>すべてのデータ</p>
         </div>
       </div>
 
-      <%!-- right: Japan tile heatmap ===== --%>
-      <div class="hero__map card">
-        <div class="hero__map-head">
-          <span class="row" style="gap:8px">
-            <.icon name="hero-map" class="size-5" style="color:var(--navy)" />
-            <strong style="color:var(--navy)">地域から探す</strong>
-          </span>
+      <section class="hero__map card pc-only" aria-labelledby="home-map-title">
+        <div class="sec-head">
+          <h2 id="home-map-title" class="hero__map-title">
+            <.icon name="hero-map" class="size-5" />地域から探す
+          </h2>
           <.link id="home-link-regions" navigate={~p"/regions"} class="link-arrow">
             一覧へ <.icon name="hero-arrow-right" class="size-4" />
           </.link>
         </div>
-
-        <div class="jmap">
-          <div class="jmap__scroll">
-            <div
-              class="jmap__board"
-              style="grid-template-columns:repeat(13,1fr);grid-template-rows:repeat(13,1fr)"
-            >
-              <%= for t <- @tiles do %>
-                <%= if t.count > 0 do %>
-                  <.link
-                    navigate={~p"/r/#{t.path}"}
-                    class="jtile"
-                    data-len={String.length(t.name)}
-                    style={"grid-column:#{t.col};grid-row:#{t.row};#{t.heat}"}
-                    title={"#{t.name} ・ #{t.count}件"}
-                    aria-label={"#{t.name} #{t.count}件"}
-                  >
-                    <span class="jtile__name">{t.name}</span>
-                    <span class="jtile__count">{t.count}</span>
-                  </.link>
-                <% else %>
-                  <div
-                    class="jtile"
-                    data-len={String.length(t.name)}
-                    style={"grid-column:#{t.col};grid-row:#{t.row};#{t.heat};cursor:default"}
-                    title={"#{t.name} ・ 未登録"}
-                  >
-                    <span class="jtile__name">{t.name}</span>
-                    <span class="jtile__count">0</span>
-                  </div>
-                <% end %>
-              <% end %>
-            </div>
-          </div>
-
-          <div class="jmap__key">
-            <span :for={r <- @regions} class="jmap__key-item">
-              <i style={"background:#{r.color}"}></i>{r.region}
-            </span>
-          </div>
-          <p class="jmap__note tiny muted">地方ごとに色が異なります。色が濃いほど登録件数が多い地域です。</p>
-        </div>
-
-        <div class="hero__map-foot tiny muted">
-          タイルにカーソルを合わせると拡大、クリックでその地域の方言へ。
-        </div>
-      </div>
+        <.japan_map tiles={@tiles} regions={@regions} />
+      </section>
     </div>
   </section>
 
-  <%!-- ===== PILLARS ===== --%>
   <section class="section">
-    <div class="wrap">
-      <div class="pillars">
-        <div class="pillar card">
-          <span class="pillar__icon">
-            <.icon name="hero-magnifying-glass" class="size-6" style="color:var(--navy)" />
-          </span>
-          <h3 class="pillar__title">検索</h3>
-          <p class="pillar__body muted">見出し語・読み・意味・用例を横断して部分一致で引けます。ひらがな・カタカナどちらでも。</p>
-          <.link id="home-link-search-2" navigate={~p"/search"} class="link-arrow">
-            検索する <.icon name="hero-arrow-right" class="size-4" />
-          </.link>
-        </div>
-        <div class="pillar card">
-          <span class="pillar__icon">
-            <.icon name="hero-map" class="size-6" style="color:var(--navy)" />
-          </span>
-          <h3 class="pillar__title">地域ブラウズ</h3>
-          <p class="pillar__body muted">地方 → 都道府県 → エリアとたどって「うちの言葉」を発見。件数の多い地域がひと目で。</p>
-          <.link navigate={~p"/regions"} class="link-arrow">
-            地域から探す <.icon name="hero-arrow-right" class="size-4" />
-          </.link>
-        </div>
-        <div class="pillar card">
-          <span class="pillar__icon">
-            <.icon name="hero-arrows-right-left" class="size-6" style="color:var(--navy)" />
-          </span>
-          <h3 class="pillar__title">変換</h3>
-          <p class="pillar__body muted">標準語を指定地域の方言へ言い換え。登録済みデータだけを表示し、推測生成はしません。</p>
-          <.link id="home-link-convert" navigate={~p"/convert"} class="link-arrow">
-            変換してみる <.icon name="hero-arrow-right" class="size-4" />
-          </.link>
-        </div>
+    <div class="wrap pillars">
+      <div class="pillar card">
+        <span class="pillar__icon"><.icon name="hero-magnifying-glass" class="size-6" /></span>
+        <h2 class="pillar__title">検索</h2>
+        <p class="pillar__body sp-only">見出し語・意味・用例を横断</p>
+        <p class="pillar__body pc-only">
+          見出し語・読み・意味・用例のどれからでも、ことばの一部だけで引けます。ひらがな・カタカナどちらでも。
+        </p>
+        <.link
+          id="home-link-search-2"
+          navigate={~p"/search"}
+          class="link-arrow"
+          aria-label="検索する"
+        >
+          <span class="pc-only">検索する</span> <.icon name="hero-arrow-right" class="size-4" />
+        </.link>
+      </div>
+      <div class="pillar card">
+        <span class="pillar__icon"><.icon name="hero-map" class="size-6" /></span>
+        <h2 class="pillar__title">地域</h2>
+        <p class="pillar__body sp-only">地図から「うちの言葉」へ</p>
+        <p class="pillar__body pc-only">
+          地図や一覧から、都道府県、エリアとたどって「うちの言葉」を見つけられます。ことばの多い地域もひと目で。
+        </p>
+        <.link navigate={~p"/regions"} class="link-arrow" aria-label="地域から探す">
+          <span class="pc-only">地域から探す</span> <.icon name="hero-arrow-right" class="size-4" />
+        </.link>
+      </div>
+      <div class="pillar card">
+        <span class="pillar__icon"><.icon name="hero-arrows-right-left" class="size-6" /></span>
+        <h2 class="pillar__title">変換</h2>
+        <p class="pillar__body sp-only">標準語を方言に言いかえ</p>
+        <p class="pillar__body pc-only">
+          標準語を、選んだ地域の方言に言いかえます。登録済みのことばだけを出し、推測では作りません。
+        </p>
+        <.link
+          id="home-link-convert"
+          navigate={~p"/convert"}
+          class="link-arrow"
+          aria-label="変換してみる"
+        >
+          <span class="pc-only">変換してみる</span> <.icon name="hero-arrow-right" class="size-4" />
+        </.link>
       </div>
     </div>
   </section>
 
-  <%!-- ===== FEATURED ===== --%>
   <section :if={@featured != []} class="section section--subtle">
     <div class="wrap">
       <div class="sec-head">
-        <div>
-          <span class="eyebrow">PICK UP</span>
-          <h2 class="h-sec">いま面白い方言</h2>
-        </div>
-        <.link navigate={~p"/search"} class="link-arrow">
-          もっと見る <.icon name="hero-arrow-right" class="size-4" />
+        <h2 class="h-sec">各地のことば</h2>
+        <.link navigate={~p"/regions"} class="link-arrow">
+          地域ごとに見る <.icon name="hero-arrow-right" class="size-4" />
         </.link>
       </div>
-      <div class="card-grid">
-        <.link :for={e <- @featured} navigate={~p"/e/#{e.slug}"} class="entry">
-          <div class="entry__top">
-            <span class="entry__word">{e.headword}</span>
-            <span
-              :if={e.reading && e.reading != "" && e.reading != e.headword}
-              class="entry__reading"
-            >
-              【{e.reading}】
-            </span>
-            <span
-              :if={e.provenance && e.provenance.reliability != :verified}
-              class="badge badge--unverified"
-            >
-              真偽未確認
-            </span>
-          </div>
-          <p :if={e.senses != []} class="entry__gloss">{hd(e.senses).gloss}</p>
-          <div class="entry__meta">
-            <span :if={e.entry_regions != []} class="entry__region">
-              <.icon name="hero-map-pin" class="size-3" />
-              {e.entry_regions |> Enum.map(& &1.region.name) |> Enum.join("・")}
-            </span>
-          </div>
-        </.link>
-      </div>
+      <ul class="card-grid">
+        <li :for={entry <- @featured}><.entry_card entry={entry} /></li>
+      </ul>
     </div>
   </section>
 
-  <%!-- ===== TRUST ===== --%>
   <section class="section">
     <div class="wrap trust">
-      <div class="trust__copy">
-        <span class="eyebrow">出典を一級市民に</span>
-        <h2 class="h-sec">「それっぽい嘘」を、出さない。</h2>
-        <p class="muted" style="margin-top:14px;line-height:1.9">
-          方言は地域や世代で揺れます。だからこそ、どこから来た情報かをはっきり示します。変換は登録データのルックアップに限定し、AIによる推測は使いません。未確認の情報には
-          <span class="badge badge--unverified" style="margin:0 4px">真偽未確認</span>
-          を付けて、確定情報と区別します。
+      <div>
+        <p class="eyebrow">出典をいちばん大切に</p>
+        <h2 class="h-sec">
+          <span class="nb">「それっぽい嘘」を、</span><span class="nb">出さない。</span>
+        </h2>
+        <p class="trust__body">
+          方言は地域や世代で揺れます。だからこそ、どこから来た情報かをはっきり示します。変換に出すのは登録済みのことばだけで、AIによる推測は使いません。
         </p>
-        <div class="row" style="gap:10px;margin-top:20px;flex-wrap:wrap">
-          <span class="badge badge--verified">確定</span>
-          <span class="badge badge--unverified">真偽未確認</span>
-          <span class="badge badge--source">オープンデータ</span>
-          <span class="badge badge--user">ユーザー投稿</span>
-        </div>
       </div>
-      <div class="trust__demo card">
-        <div class="trust__demo-row">
-          <div class="row" style="gap:10px">
-            <span class="entry__word" style="font-size:var(--fs-md)">めんそーれ</span>
-            <span class="badge badge--verified">確定</span>
-          </div>
-          <p class="tiny muted" style="margin:6px 0 0">出典: Wikipedia「沖縄方言」 / CC BY-SA 4.0</p>
+      <dl class="trust__demo card">
+        <div>
+          <dt><.reliability_badge provenance={nil} /></dt>
+          <dd class="help">出典はありますが、まだ内容を確かめられていません。違っていたら、ことばの頁から教えてください。</dd>
         </div>
-        <div class="trust__demo-row">
-          <div class="row" style="gap:10px">
-            <span class="entry__word" style="font-size:var(--fs-md)">わや</span>
-            <span class="badge badge--unverified">真偽未確認</span>
-          </div>
-          <p class="tiny muted" style="margin:6px 0 0">
-            出典: Wikipedia「広島弁」ほか（reliability: unverified）
-          </p>
+        <div>
+          <dt><.reliability_badge provenance={%{reliability: :verified}} /></dt>
+          <dd class="help">出典にあたって確かめたことばです。</dd>
         </div>
-      </div>
+      </dl>
     </div>
   </section>
 
-  <%!-- ===== CONTRIBUTE BAND ===== --%>
-  <section class="section">
+  <section class="section section--last">
     <div class="wrap">
       <div class="contrib-prompt">
-        <div class="contrib-prompt__text">
-          <span class="row" style="gap:8px;color:var(--navy)">
-            <.icon name="hero-users" class="size-5" style="color:var(--navy)" />
-            <strong>みんなで育てる方言コレクション</strong>
-          </span>
-          <p class="muted" style="margin:8px 0 0;line-height:1.8">
-            地元の言葉を知っていたら、ニックネームで気軽に投稿。キュレーターの確認をへて公開されます。
+        <div>
+          <p class="contrib-prompt__title">
+            <.icon name="hero-users" class="size-5" /><strong>みんなで育てる方言コレクション</strong>
           </p>
+          <p class="help">地元の言葉を知っていたら、ニックネームで気軽に投稿できます。</p>
         </div>
         <.link id="home-link-contribute" navigate={~p"/contribute"} class="btn btn--ghost">
-          <.icon name="hero-pencil-square" class="size-4" /> 方言を投稿する
+          <.icon name="hero-pencil-square" class="size-5" />方言を投稿する
         </.link>
       </div>
     </div>
   </section>
-  </div>
-  <%!-- /pc-only --%>
-
-  <%!-- ===== MOBILE HOME ===== --%>
-  <div class="m-app sp-only">
-    <section class="m-hero">
-      <span class="m-eyebrow">日本各地の方言・言い回し</span>
-      <h1 class="m-hero__title">
-        <span class="nb">うちの言葉、</span><span class="nb">ちょっと調べてみる？</span>
-      </h1>
-      <p class="m-hero__lead">
-        気軽に調べて・眺めて・遊ぶ。すべてのエントリに<strong>出典</strong>を付け、推測した「それっぽい嘘」は出しません。
-      </p>
-
-      <form action={~p"/search"} method="get" style="margin-top:18px">
-        <div class="m-search">
-          <span class="m-search__icon">
-            <.icon name="hero-magnifying-glass" class="size-5" style="color:var(--color-text-muted)" />
-          </span>
-          <input
-            class="m-field m-field--search"
-            type="search"
-            name="q"
-            placeholder="方言・読み・意味で検索"
-            autocomplete="off"
-          />
-        </div>
-        <div class="m-chips">
-          <.link navigate={~p"/search?q=なまら"} class="m-chip m-chip--key">なまら</.link>
-          <.link navigate={~p"/search?q=ほんま"} class="m-chip m-chip--key">ほんま</.link>
-          <.link navigate={~p"/search?q=めんそーれ"} class="m-chip m-chip--key">めんそーれ</.link>
-          <.link navigate={~p"/search?q=とても"} class="m-chip m-chip--key">とても</.link>
-          <.link navigate={~p"/search?q=かわいい"} class="m-chip m-chip--key">かわいい</.link>
-        </div>
-      </form>
-
-      <div class="m-stats">
-        <div>
-          <span class="m-stat__n">{@entry_count}+</span>
-          <span class="m-stat__l">登録エントリ</span>
-        </div>
-        <div>
-          <span class="m-stat__n">{Enum.count(@tiles, &(&1.count > 0))}</span>
-          <span class="m-stat__l">都道府県</span>
-        </div>
-        <div>
-          <span class="m-stat__n m-stat__n--ja">出典付き</span>
-          <span class="m-stat__l">すべてのデータ</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="m-sec">
-      <div class="m-quick">
-        <.link navigate={~p"/search"} class="m-quick__item">
-          <span class="m-quick__ic">
-            <.icon name="hero-magnifying-glass" class="size-5" style="color:var(--color-brand-primary)" />
-          </span>
-          <span class="m-quick__t">検索</span>
-          <span class="m-quick__d">見出し語・意味・用例を横断</span>
-        </.link>
-        <.link navigate={~p"/regions"} class="m-quick__item">
-          <span class="m-quick__ic">
-            <.icon name="hero-map" class="size-5" style="color:var(--color-brand-primary)" />
-          </span>
-          <span class="m-quick__t">地域ブラウズ</span>
-          <span class="m-quick__d">地図から「うちの言葉」へ</span>
-        </.link>
-        <.link navigate={~p"/convert"} class="m-quick__item">
-          <span class="m-quick__ic">
-            <.icon name="hero-arrows-right-left" class="size-5" style="color:var(--color-brand-primary)" />
-          </span>
-          <span class="m-quick__t">変換</span>
-          <span class="m-quick__d">標準語を方言に言い換え</span>
-        </.link>
-        <.link navigate={~p"/contribute"} class="m-quick__item">
-          <span class="m-quick__ic">
-            <.icon name="hero-pencil-square" class="size-5" style="color:var(--color-brand-primary)" />
-          </span>
-          <span class="m-quick__t">投稿</span>
-          <span class="m-quick__d">地元の言葉を教えて</span>
-        </.link>
-      </div>
-    </section>
-
-    <section :if={@featured != []} class="m-sec m-sec--subtle">
-      <div class="m-sec__head">
-        <h2 class="m-h2">いま面白い方言</h2>
-        <.link navigate={~p"/search"} class="m-more">
-          もっと見る <.icon name="hero-arrow-right" class="size-4" />
-        </.link>
-      </div>
-      <div class="m-list">
-        <.link :for={e <- @featured} navigate={~p"/e/#{e.slug}"} class="m-entry">
-          <div class="m-entry__top">
-            <span class="m-entry__word">{e.headword}</span>
-            <span
-              :if={e.reading && e.reading != "" && e.reading != e.headword}
-              class="m-entry__reading"
-            >
-              【{e.reading}】
-            </span>
-            <span
-              :if={e.provenance && e.provenance.reliability == :verified}
-              class="m-badge m-badge--verified"
-            >
-              <.icon name="hero-check" class="size-3" /> 確定
-            </span>
-            <span
-              :if={!e.provenance || e.provenance.reliability != :verified}
-              class="m-badge m-badge--unverified"
-            >
-              真偽未確認
-            </span>
-          </div>
-          <p :if={e.senses != []} class="m-entry__gloss">{hd(e.senses).gloss}</p>
-          <div :if={e.entry_regions != []} class="m-entry__meta">
-            <span class="m-entry__region">
-              <.icon name="hero-map-pin" class="size-3" />
-              {e.entry_regions |> Enum.map(& &1.region.name) |> Enum.join("・")}
-            </span>
-          </div>
-        </.link>
-      </div>
-    </section>
-
-    <section class="m-sec">
-      <div class="m-contrib">
-        <span class="m-contrib__t">
-          <.icon name="hero-users" class="size-4" style="color:var(--color-brand-primary)" />
-          みんなで育てる方言コレクション
-        </span>
-        <p class="m-help">
-          地元の言葉を知っていたら、ニックネームで気軽に投稿。キュレーターの確認をへて公開されます。
-        </p>
-        <.link navigate={~p"/contribute"} class="m-btn m-btn--ghost">
-          <.icon name="hero-pencil-square" class="size-4" /> 方言を投稿する
-        </.link>
-      </div>
-    </section>
-  </div>
 </Layouts.app>

@@ -2,18 +2,18 @@ defmodule DialectPouch.Contributions do
   @moduledoc """
   User contributions.
 
-  A submission is saved as a `:draft` (unmoderated) `Entry` with provenance
-  `kind: :user` (nickname attribution) and becomes public only after a curator
-  approves it (see moderation, Task 5.1). Submissions are rate-limited per client.
+  A submission is saved as an `Entry` with provenance `kind: :user`. With a
+  nickname it is public right away; without one it stays a `:draft` until a
+  curator approves it. Submissions are rate-limited per client.
   """
-  alias DialectPouch.{Dictionary, Regions, RateLimiter}
+  alias DialectPouch.{Conversion, Dictionary, Regions, RateLimiter}
 
   @max_per_window 5
   @window_ms 60_000
 
   @doc """
-  Create a user submission (saved unpublished). `rate_key` identifies the client
-  (e.g. IP) for throttling.
+  Create a user submission. `rate_key` identifies the client (e.g. IP) for
+  throttling.
 
   Returns `{:ok, entry}` | `{:error, :rate_limited}` |
   `{:error, :invalid, missing_fields}` | `{:error, changeset}`.
@@ -54,8 +54,7 @@ defmodule DialectPouch.Contributions do
           headword: headword,
           reading: reading,
           status: status,
-          slug: headword,
-          senses: [%{gloss: meaning, standard_lemma: meaning}],
+          senses: [%{gloss: meaning, standard_lemma: Conversion.primary_lemma(meaning)}],
           examples: if(blank?(example), do: [], else: [%{text: example}]),
           provenance: %{
             kind: :user,

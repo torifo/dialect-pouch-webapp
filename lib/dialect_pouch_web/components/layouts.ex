@@ -33,97 +33,83 @@ defmodule DialectPouchWeb.Layouts do
 
   attr :active_tab, :atom,
     default: nil,
-    doc: "mobile bottom-tab highlight: :home | :search | :regions | :convert"
+    doc: "current section: :home | :search | :regions | :convert | :contribute"
 
-  attr :mobile_title, :string,
+  attr :back, :string,
     default: nil,
-    doc: "when set, the mobile top bar becomes a back+title page bar (detail screens)"
-
-  attr :mobile_back, :string, default: nil, doc: "path the mobile back button navigates to"
+    doc:
+      "on detail screens, where the phone's back arrow leads when there is no page to return to"
 
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
     <div class="app">
-      <input type="checkbox" id="nav-toggle" class="nav__toggle" hidden />
+      <a href="#main" class="skip">本文へ</a>
       <header class="nav">
         <div class="wrap nav__inner">
-          <.link navigate={~p"/"} class="brand">
+          <.link :if={@back} href={@back} data-back class="nav__icon sp-only" aria-label="戻る">
+            <.icon name="hero-arrow-left" class="size-5" />
+          </.link>
+          <.link href={~p"/"} class="brand">
             <.brand_mark />
             <span class="brand__name">
               <span class="brand__ja">方言ポーチ</span>
-              <span class="brand__en">dialect-pouch</span>
+              <span class="brand__en pc-only">dialect-pouch</span>
             </span>
           </.link>
-          <div class="nav__spacer"></div>
-          <nav class="nav__links">
-            <.link navigate={~p"/search"} class="nav__link">検索</.link>
-            <.link navigate={~p"/regions"} class="nav__link">地域から探す</.link>
-            <.link navigate={~p"/convert"} class="nav__link">変換</.link>
-            <.link navigate={~p"/contribute"} class="nav__link nav__link--quiet">投稿</.link>
-            <.link navigate={~p"/search"} class="nav__cta">
-              <.icon name="hero-magnifying-glass" class="size-4" /> 方言を検索
+          <nav class="nav__links pc-only" aria-label="メニュー">
+            <.link
+              :for={
+                {tab, path, label} <- [
+                  {:search, ~p"/search", "検索"},
+                  {:regions, ~p"/regions", "地域から探す"},
+                  {:convert, ~p"/convert", "変換"},
+                  {:contribute, ~p"/contribute", "投稿"}
+                ]
+              }
+              navigate={path}
+              class="nav__link"
+              aria-current={@active_tab == tab && "page"}
+            >
+              {label}
             </.link>
           </nav>
-          <label for="nav-toggle" class="nav__burger" aria-label="メニュー">
-            <span></span><span></span><span></span>
-          </label>
-        </div>
-        <div class="nav__sheet" id="nav-sheet">
-          <div class="wrap nav__sheet-inner">
-            <.link navigate={~p"/search"}>方言を検索</.link>
-            <.link navigate={~p"/regions"}>地域から探す</.link>
-            <.link navigate={~p"/convert"}>変換</.link>
-            <.link navigate={~p"/contribute"}>方言を投稿</.link>
+          <div class="nav__icons sp-only">
+            <.link navigate={~p"/search"} class="nav__icon" aria-label="方言を検索">
+              <.icon name="hero-magnifying-glass" class="size-5" />
+            </.link>
+            <.link navigate={~p"/contribute"} class="nav__icon" aria-label="方言を投稿">
+              <.icon name="hero-pencil-square" class="size-5" />
+            </.link>
           </div>
         </div>
       </header>
 
-      <%!-- mobile top bar: back+title on detail screens, app bar otherwise --%>
-      <div :if={@mobile_title} class="m-bar m-bar--page">
-        <.link navigate={@mobile_back || ~p"/"} class="m-bar__back" aria-label="戻る">
-          <.icon name="hero-arrow-left" class="size-5" />
-        </.link>
-        <span class="m-bar__pagetitle">{@mobile_title}</span>
-      </div>
-      <div :if={is_nil(@mobile_title)} class="m-bar">
-        <.link navigate={~p"/"} class="m-bar__brand">
-          <.brand_mark />
-          <span class="m-bar__title">方言ポーチ</span>
-        </.link>
-        <span class="m-bar__spacer"></span>
-        <.link navigate={~p"/search"} class="m-bar__icon" aria-label="検索">
-          <.icon name="hero-magnifying-glass" class="size-5" />
-        </.link>
-        <.link navigate={~p"/contribute"} class="m-bar__icon" aria-label="投稿">
-          <.icon name="hero-pencil-square" class="size-5" />
-        </.link>
-      </div>
-
-      <main style="flex:1">
+      <main id="main" tabindex="-1">
         {render_slot(@inner_block)}
       </main>
 
-      <.app_footer />
+      <.app_footer current_scope={@current_scope} />
 
-      <%!-- mobile bottom tab bar (home / search / regions / convert) --%>
-      <nav class="m-tabs">
-        <.link navigate={~p"/"} class={["m-tab", @active_tab == :home && "is-active"]}>
-          <.icon name="hero-book-open" class="size-6" />
-          <span class="m-tab__label">ホーム</span>
+      <%!-- 画面の下の切り替え（スマホだけ） --%>
+      <nav class="m-tabs sp-only" aria-label="画面の切り替え">
+        <.link href={~p"/"} class="m-tab" aria-current={@active_tab == :home && "page"}>
+          <.icon name="hero-book-open" class="size-6" />ホーム
         </.link>
-        <.link navigate={~p"/search"} class={["m-tab", @active_tab == :search && "is-active"]}>
-          <.icon name="hero-magnifying-glass" class="size-6" />
-          <span class="m-tab__label">検索</span>
-        </.link>
-        <.link navigate={~p"/regions"} class={["m-tab", @active_tab == :regions && "is-active"]}>
-          <.icon name="hero-map" class="size-6" />
-          <span class="m-tab__label">地域</span>
-        </.link>
-        <.link navigate={~p"/convert"} class={["m-tab", @active_tab == :convert && "is-active"]}>
-          <.icon name="hero-arrows-right-left" class="size-6" />
-          <span class="m-tab__label">変換</span>
+        <.link
+          :for={
+            {tab, path, icon, label} <- [
+              {:search, ~p"/search", "hero-magnifying-glass", "検索"},
+              {:regions, ~p"/regions", "hero-map", "地域"},
+              {:convert, ~p"/convert", "hero-arrows-right-left", "変換"}
+            ]
+          }
+          navigate={path}
+          class="m-tab"
+          aria-current={@active_tab == tab && "page"}
+        >
+          <.icon name={icon} class="size-6" />{label}
         </.link>
       </nav>
     </div>
@@ -131,6 +117,15 @@ defmodule DialectPouchWeb.Layouts do
     <.flash_group flash={@flash} />
     """
   end
+
+  @site_description "日本各地の方言を、気軽に調べて・眺めて・遊ぶ。出典をはっきり示し、「それっぽい嘘」を出さないことを大切にしています。"
+
+  @doc "Page title for link previews, e.g. 「なまら · 方言ポーチ」."
+  def share_title(%{page_title: title}) when is_binary(title), do: title <> " · 方言ポーチ"
+  def share_title(_assigns), do: "方言ポーチ"
+
+  @doc "Page description for search results and link previews."
+  def description(assigns), do: assigns[:page_description] || @site_description
 
   @doc "Brand drawstring-pouch mark."
   def brand_mark(assigns) do
@@ -164,41 +159,50 @@ defmodule DialectPouchWeb.Layouts do
     """
   end
 
-  @doc "Site footer (navy)."
+  @doc "Site footer. The curator's account links live here, out of visitors' way."
+  attr :current_scope, :map, default: nil
+
   def app_footer(assigns) do
     ~H"""
     <footer class="footer">
       <div class="wrap footer__inner">
-        <div style="max-width:300px">
-          <div class="brand" style="filter:brightness(0) invert(1)">
+        <div class="footer__about">
+          <p class="brand">
             <.brand_mark />
-            <span class="brand__name">
-              <span class="brand__ja" style="color:#fff">方言ポーチ</span>
-              <span class="brand__en" style="color:rgba(255,255,255,.6)">dialect-pouch</span>
-            </span>
-          </div>
-          <p style="color:rgba(255,255,255,.7);font-size:var(--fs-sm);margin-top:16px;line-height:1.7">
-            日本各地の方言を、気軽に調べて・眺めて・遊ぶ。出典をはっきり示し、「それっぽい嘘」を出さないことを大切にしています。
+            <span class="brand__ja">方言ポーチ</span>
           </p>
+          <p>{description(%{})}</p>
         </div>
-        <div class="footer__col">
-          <h4>さがす</h4>
+        <nav aria-labelledby="footer-find" class="pc-only">
+          <h2 id="footer-find">さがす</h2>
           <ul>
             <li><.link navigate={~p"/search"}>方言を検索</.link></li>
             <li><.link navigate={~p"/regions"}>地域から探す</.link></li>
             <li><.link navigate={~p"/convert"}>標準語を変換</.link></li>
           </ul>
-        </div>
-        <div class="footer__col">
-          <h4>参加する</h4>
+        </nav>
+        <nav aria-labelledby="footer-join">
+          <h2 id="footer-join">参加する</h2>
           <ul>
             <li><.link navigate={~p"/contribute"}>方言を投稿</.link></li>
           </ul>
-        </div>
+        </nav>
+        <nav aria-labelledby="footer-staff">
+          <h2 id="footer-staff">運営</h2>
+          <ul :if={@current_scope}>
+            <li>{@current_scope.admin.email}</li>
+            <li><.link href={~p"/admin/moderation"}>投稿の確認</.link></li>
+            <li><.link href={~p"/admins/settings"}>アカウントの設定</.link></li>
+            <li><.link href={~p"/admins/log-out"} method="delete">ログアウト</.link></li>
+          </ul>
+          <ul :if={!@current_scope}>
+            <li><.link href={~p"/admins/log-in"}>運営のログイン</.link></li>
+          </ul>
+        </nav>
       </div>
-      <div class="footer__bar wrap" style="max-width:var(--page-w)">
+      <div class="wrap footer__bar">
         <span>© 2026 dialect-pouch</span>
-        <span>方言データは各エントリの出典に従います（一部 CC BY-SA 4.0）</span>
+        <span>方言のデータは、ことばごとの出典に従います（一部 CC BY-SA 4.0）</span>
       </div>
     </footer>
     """
@@ -223,64 +227,30 @@ defmodule DialectPouchWeb.Layouts do
       <.flash
         id="client-error"
         kind={:error}
-        title={gettext("We can't find the internet")}
-        phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
+        title="通信が切れました"
+        phx-disconnected={connection_lost(".phx-client-error #client-error")}
         phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
         hidden
       >
-        {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
+        つながりしだい、自動で元に戻ります。
       </.flash>
 
       <.flash
         id="server-error"
         kind={:error}
-        title={gettext("Something went wrong!")}
-        phx-disconnected={show(".phx-server-error #server-error") |> JS.remove_attribute("hidden")}
+        title="うまく表示できませんでした"
+        phx-disconnected={connection_lost(".phx-server-error #server-error")}
         phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
         hidden
       >
-        {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
+        自動でつなぎ直しています。変わらないときは、頁を読み込み直してください。
       </.flash>
     </div>
     """
   end
 
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
-
-  See <head> in root.html.heex which applies the theme before page load.
-  """
-  def theme_toggle(assigns) do
-    ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-    </div>
-    """
+  # Scoped to the selector, so only the message that matches the failure shows up.
+  defp connection_lost(selector) do
+    show(selector) |> JS.remove_attribute("hidden", to: selector)
   end
 end

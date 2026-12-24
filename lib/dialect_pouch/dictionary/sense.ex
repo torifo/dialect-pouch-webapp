@@ -16,5 +16,6 @@ defmodule DialectPouch.Dictionary.Sense do
     sense
     |> cast(attrs, [:gloss, :standard_lemma, :note])
     |> validate_required([:gloss])
+    |> validate_length(:gloss, max: 200)
   end
 end

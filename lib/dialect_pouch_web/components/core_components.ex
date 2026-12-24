@@ -29,6 +29,7 @@ defmodule DialectPouchWeb.CoreComponents do
   use Phoenix.Component
   use Gettext, backend: DialectPouchWeb.Gettext
 
+  alias DialectPouch.Regions
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -63,23 +64,18 @@ defmodule DialectPouchWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="flash"
       {@rest}
     >
-      <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
-      ]}>
+      <div class={["note", if(@kind == :error, do: "note--err", else: "note--ok")]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
+        <div class="flash__body">
+          <p :if={@title}><strong>{@title}</strong></p>
           <p>{msg}</p>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+        <button type="button" class="btn btn--quiet flash__close" aria-label="閉じる">
+          <.icon name="hero-x-mark" class="size-5" />
         </button>
       </div>
     </div>
@@ -101,7 +97,7 @@ defmodule DialectPouchWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{"primary" => "btn--primary", nil => "btn--ghost"}
 
     assigns =
       assign_new(assigns, :class, fn ->
@@ -212,7 +208,7 @@ defmodule DialectPouchWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="fieldset">
       <label for={@id}>
         <input
           type="hidden"
@@ -240,13 +236,13 @@ defmodule DialectPouchWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="fieldset">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="label">{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[@class || "field", @errors != [] && (@error_class || "field--err")]}
           multiple={@multiple}
           {@rest}
         >
@@ -261,15 +257,15 @@ defmodule DialectPouchWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="fieldset">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="label">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class || "field",
+            @errors != [] && (@error_class || "field--err")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -282,17 +278,17 @@ defmodule DialectPouchWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="fieldset">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="label">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class || "field",
+            @errors != [] && (@error_class || "field--err")
           ]}
           {@rest}
         />
@@ -305,8 +301,8 @@ defmodule DialectPouchWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
-      <.icon name="hero-exclamation-circle" class="size-5" />
+    <p class="field-error">
+      <.icon name="hero-exclamation-circle" class="size-5 shrink-0" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -321,17 +317,17 @@ defmodule DialectPouchWeb.CoreComponents do
 
   def header(assigns) do
     ~H"""
-    <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
+    <div class={[@actions != [] && "flex items-center justify-between gap-6"]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="page-title">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="help">
           {render_slot(@subtitle)}
         </p>
       </div>
       <div class="flex-none">{render_slot(@actions)}</div>
-    </header>
+    </div>
     """
   end
 
@@ -505,43 +501,173 @@ defmodule DialectPouchWeb.CoreComponents do
   end
 
   @doc """
-  Mobile entry card (.m-entry) — shared across the mobile (.sp-only) screens.
-  Expects a published entry with headword/reading/senses/entry_regions/provenance.
-  """
-  attr :entry, :map, required: true
+  Entry card shared by every list (home, search, region, convert).
 
-  def m_entry(assigns) do
+  Takes a published `Entry` with its associations loaded, or a candidate map
+  from `Conversion.convert_word/2`.
+  """
+  attr :id, :string, default: nil
+  attr :entry, :map, required: true
+  attr :source, :string, default: nil, doc: "source name, shown when given"
+
+  def entry_card(assigns) do
+    assigns =
+      assign(assigns,
+        gloss: card_gloss(assigns.entry),
+        regions: card_regions(assigns.entry),
+        example: card_example(assigns.entry)
+      )
+
     ~H"""
-    <.link navigate={"/e/" <> @entry.slug} class="m-entry">
-      <div class="m-entry__top">
-        <span class="m-entry__word">{@entry.headword}</span>
-        <span
-          :if={@entry.reading && @entry.reading != "" && @entry.reading != @entry.headword}
-          class="m-entry__reading"
-        >
-          【{@entry.reading}】
+    <.link
+      id={@id}
+      navigate={"/e/" <> URI.encode(@entry.slug, &URI.char_unreserved?/1)}
+      data-slug={@entry.slug}
+      class="entry"
+    >
+      <span class="entry__top">
+        <span class="entry__word">{@entry.headword}</span>
+        <span :if={reading = distinct_reading(@entry)} class="entry__reading">【{reading}】</span>
+        <.reliability_badge provenance={@entry.provenance} />
+      </span>
+      <span class="entry__foot">
+        <span class="entry__gloss">{@gloss}</span>
+        <span :if={@regions != ""} class="entry__region">
+          <.icon name="hero-map-pin" class="size-4" />{@regions}
         </span>
-        <span
-          :if={@entry.provenance && @entry.provenance.reliability == :verified}
-          class="m-badge m-badge--verified"
-        >
-          <.icon name="hero-check" class="size-3" /> 確定
+        <span :if={@example} class="entry__more">
+          <.icon name="hero-chat-bubble-left" class="size-4" />{@example}
         </span>
-        <span
-          :if={!@entry.provenance || @entry.provenance.reliability != :verified}
-          class="m-badge m-badge--unverified"
-        >
-          真偽未確認
-        </span>
-      </div>
-      <p :if={@entry.senses != []} class="m-entry__gloss">{hd(@entry.senses).gloss}</p>
-      <div :if={@entry.entry_regions != []} class="m-entry__meta">
-        <span class="m-entry__region">
-          <.icon name="hero-map-pin" class="size-3" />
-          {@entry.entry_regions |> Enum.map(& &1.region.name) |> Enum.join("・")}
-        </span>
-      </div>
+        <span :if={@source} class="entry__more">出典: {@source}</span>
+      </span>
     </.link>
+    """
+  end
+
+  defp card_gloss(%{gloss: gloss}), do: gloss
+  defp card_gloss(%{senses: senses}), do: List.first(senses) && hd(senses).gloss
+
+  defp card_regions(%{regions: names}), do: Enum.join(names, "・")
+
+  defp card_regions(%{entry_regions: links}),
+    do: Enum.map_join(links, "・", &Regions.full_name(&1.region))
+
+  defp card_example(%{examples: [example | _]}), do: example.text
+  defp card_example(_entry), do: nil
+
+  @doc "The reading, or nil when it only repeats the headword (「なまら【なまら】」)."
+  def distinct_reading(%{headword: headword, reading: reading}) do
+    if reading not in [nil, "", headword], do: reading
+  end
+
+  @doc "「確定」 or 「真偽未確認」. Entries without provenance count as unconfirmed."
+  attr :provenance, :any, required: true
+
+  def reliability_badge(assigns) do
+    ~H"""
+    <span :if={@provenance && @provenance.reliability == :verified} class="badge badge--verified">
+      <.icon name="hero-check" class="size-3" />確定
+    </span>
+    <span
+      :if={!@provenance || @provenance.reliability != :verified}
+      class="badge badge--unverified"
+    >
+      真偽未確認
+    </span>
+    """
+  end
+
+  @doc "What a remark says about its entry, as shown to visitors and curators."
+  def remark_kind_label(:in_use), do: "いまも使う"
+  def remark_kind_label(:obsolete), do: "もう使わない"
+  def remark_kind_label(:meaning), do: "意味が違う"
+  def remark_kind_label(:reading), do: "読みが違う"
+  def remark_kind_label(:region), do: "地域が違う"
+  def remark_kind_label(:other), do: "その他"
+
+  @doc "Search box with its icon. Sits in a `.searchbar` form next to the submit button."
+  attr :id, :string, required: true
+  attr :value, :string, default: nil
+  attr :rest, :global
+
+  def search_field(assigns) do
+    ~H"""
+    <div class="searchbar__field">
+      <.icon name="hero-magnifying-glass" class="size-5" />
+      <input
+        id={@id}
+        class="field"
+        type="search"
+        name="q"
+        value={@value}
+        aria-label="方言・読み・意味で検索"
+        placeholder="例: なまら、とても"
+        autocomplete="off"
+        enterkeyhint="search"
+        {@rest}
+      />
+    </div>
+    """
+  end
+
+  @doc "Ready-made searches, for people who do not have a word in mind."
+  def sample_searches(assigns) do
+    ~H"""
+    <div class="picks">
+      <span class="picks__label">たとえば</span>
+      <.link
+        :for={word <- ~w(なまら めんそーれ とても かわいい 大阪弁)}
+        navigate={"/search?q=" <> URI.encode_www_form(word)}
+        class="pick"
+      >
+        {word}
+      </.link>
+    </div>
+    """
+  end
+
+  @doc """
+  Japan tile map. Every prefecture with entries links to its region page;
+  the rest invite the visitor to post the first word.
+  """
+  attr :tiles, :list, required: true
+  attr :regions, :list, required: true
+
+  def japan_map(assigns) do
+    ~H"""
+    <div class="jmap">
+      <div class="jmap__board">
+        <%!-- 地図の左上は海で空くので、読み方と色の見分けをそこに置く --%>
+        <div class="jmap__about">
+          <p>地名を押すと、その地域の方言が見られます。色が濃いほど数が多く、点線の地域は最初のことばを待っています。</p>
+          <p class="jmap__key">
+            <span :for={r <- @regions}><i style={"background:#{r.color}"}></i>{r.region}</span>
+          </p>
+        </div>
+        <%= for t <- @tiles do %>
+          <.link
+            :if={t.count > 0}
+            navigate={"/r/" <> t.path}
+            class="jtile"
+            style={"grid-column:#{t.col};grid-row:#{t.row};#{t.heat}"}
+            aria-label={"#{t.name} #{t.count}件"}
+          >
+            <span class="jtile__name">{t.name}</span>
+            <span class="jtile__count">{t.count}</span>
+          </.link>
+          <.link
+            :if={t.count == 0}
+            navigate={"/contribute?region=" <> t.path}
+            class="jtile jtile--none"
+            style={"grid-column:#{t.col};grid-row:#{t.row}"}
+            aria-label={"#{t.name} まだ0件。ことばを投稿する"}
+          >
+            <span class="jtile__name">{t.name}</span>
+            <span class="jtile__count">0</span>
+          </.link>
+        <% end %>
+      </div>
+    </div>
     """
   end
 end

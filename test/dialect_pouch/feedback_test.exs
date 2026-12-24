@@ -44,6 +44,11 @@ defmodule DialectPouch.FeedbackTest do
       assert cs.valid?
     end
 
+    test "a remark has a longest length" do
+      long = %{entry_id: 1, kind: :other, body: String.duplicate("あ", 501), author_nickname: "a"}
+      assert %{body: [_]} = errors_on(Remark.changeset(%Remark{}, long))
+    end
+
     test "body and kind are required" do
       cs = Remark.changeset(%Remark{}, %{entry_id: 1, author_kind: :google})
       refute cs.valid?
@@ -105,10 +110,26 @@ defmodule DialectPouch.FeedbackTest do
       assert hd(remaining).body == "古い"
     end
 
-    test "report_remark increments report_count", %{entry: entry} do
+    test "the third address to report a remark hides it; restoring starts over", %{entry: entry} do
       {:ok, r} = Feedback.create_remark(remark_attrs(entry), "rk-rep")
-      {:ok, r2} = Feedback.report_remark(r.id)
-      assert r2.report_count == 1
+
+      for _ <- 1..5, do: Feedback.report_remark(r.id, "203.0.113.1")
+      Feedback.report_remark(r.id, "203.0.113.2")
+      assert [%{reporters: [first, _]}] = Feedback.list_remarks(entry.id)
+      # the address itself is not kept
+      refute first =~ "203"
+
+      Feedback.report_remark(r.id, "203.0.113.3")
+      assert Feedback.list_remarks(entry.id) == []
+      assert [%{status: :hidden, reporters: [_, _, _]}] = Feedback.list_reported()
+
+      {:ok, _} = Feedback.unhide_remark(r.id)
+      Feedback.report_remark(r.id, "203.0.113.4")
+      assert [%{reporters: [_]}] = Feedback.list_remarks(entry.id)
+    end
+
+    test "reporting an unknown remark does nothing" do
+      assert Feedback.report_remark(-1, "rk-unknown") == :ok
     end
   end
 

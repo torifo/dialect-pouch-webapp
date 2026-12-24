@@ -30,10 +30,14 @@ config :dialect_pouch, DialectPouchWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [html: DialectPouchWeb.ErrorHTML, json: DialectPouchWeb.ErrorJSON],
+    root_layout: [html: {DialectPouchWeb.Layouts, :root}],
     layout: false
   ],
   pubsub_server: DialectPouch.PubSub,
   live_view: [signing_salt: "l9XAK7To"]
+
+# Form error messages are shown in Japanese (priv/gettext/ja).
+config :dialect_pouch, DialectPouchWeb.Gettext, default_locale: "ja"
 
 # Configure the mailer
 #

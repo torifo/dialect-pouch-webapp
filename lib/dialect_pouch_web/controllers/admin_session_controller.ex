@@ -1,15 +1,17 @@
 defmodule DialectPouchWeb.AdminSessionController do
   use DialectPouchWeb, :controller
 
-  alias DialectPouch.Accounts
-  alias DialectPouchWeb.AdminAuth
+  alias DialectPouch.{Accounts, RateLimiter}
+  alias DialectPouchWeb.{AdminAuth, ClientIP}
+
+  plug :limit_attempts when action == :create
 
   def create(conn, %{"_action" => "confirmed"} = params) do
-    create(conn, params, "Admin confirmed successfully.")
+    create(conn, params, "登録が終わりました。")
   end
 
   def create(conn, params) do
-    create(conn, params, "Welcome back!")
+    create(conn, params, "ログインしました。")
   end
 
   # magic link login
@@ -24,7 +26,7 @@ defmodule DialectPouchWeb.AdminSessionController do
 
       _ ->
         conn
-        |> put_flash(:error, "The link is invalid or it has expired.")
+        |> put_flash(:error, "ログイン用のリンクが正しくないか、期限が切れています。")
         |> redirect(to: ~p"/admins/log-in")
     end
   end
@@ -40,7 +42,7 @@ defmodule DialectPouchWeb.AdminSessionController do
     else
       # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
-      |> put_flash(:error, "Invalid email or password")
+      |> put_flash(:error, "メールアドレスかパスワードが違います。")
       |> put_flash(:email, String.slice(email, 0, 160))
       |> redirect(to: ~p"/admins/log-in")
     end
@@ -56,12 +58,26 @@ defmodule DialectPouchWeb.AdminSessionController do
 
     conn
     |> put_session(:admin_return_to, ~p"/admins/settings")
-    |> create(params, "Password updated successfully!")
+    |> create(params, "パスワードを変えました。")
+  end
+
+  # Keeps passwords from being guessed by trying.
+  defp limit_attempts(conn, _opts) do
+    case RateLimiter.hit("login:" <> ClientIP.from_conn(conn), 60_000, 10) do
+      {:allow, _count} ->
+        conn
+
+      {:deny, _retry_ms} ->
+        conn
+        |> put_flash(:error, "続けて試せる回数を超えました。1 分ほど待ってからお試しください。")
+        |> redirect(to: ~p"/admins/log-in")
+        |> halt()
+    end
   end
 
   def delete(conn, _params) do
     conn
-    |> put_flash(:info, "Logged out successfully.")
+    |> put_flash(:info, "ログアウトしました。")
     |> AdminAuth.log_out_admin()
   end
 end

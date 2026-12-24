@@ -7,9 +7,9 @@ defmodule DialectPouchWeb.PageController do
   def home(conn, _params) do
     render(conn, :home,
       entry_count: Dictionary.count_published(),
-      tiles: MapData.tiles(),
+      tiles: MapData.tiles(Dictionary.counts_by_region()),
       regions: MapData.regions(),
-      featured: Dictionary.list_published(6)
+      featured: Dictionary.list_featured(6)
     )
   end
 end

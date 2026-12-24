@@ -21,7 +21,7 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         end)
 
       {:ok, _lv, html} = live(conn, ~p"/admins/log-in/#{token}")
-      assert html =~ "Confirm and stay logged in"
+      assert html =~ "登録を終えてログイン"
     end
 
     test "renders login page for confirmed admin", %{conn: conn, confirmed_admin: admin} do
@@ -31,8 +31,8 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         end)
 
       {:ok, _lv, html} = live(conn, ~p"/admins/log-in/#{token}")
-      refute html =~ "Confirm my account"
-      assert html =~ "Keep me logged in on this device"
+      refute html =~ "登録を終えて"
+      assert html =~ "ログイン（この端末に残す）"
     end
 
     test "renders login page for already logged in admin", %{conn: conn, confirmed_admin: admin} do
@@ -44,8 +44,8 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         end)
 
       {:ok, _lv, html} = live(conn, ~p"/admins/log-in/#{token}")
-      refute html =~ "Confirm my account"
-      assert html =~ "Log in"
+      refute html =~ "登録を終えて"
+      assert html =~ "login_form"
     end
 
     test "confirms the given token once", %{conn: conn, unconfirmed_admin: admin} do
@@ -62,12 +62,12 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
       conn = follow_trigger_action(form, conn)
 
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~
-               "Admin confirmed successfully"
+               "登録が終わりました"
 
       assert Accounts.get_admin!(admin.id).confirmed_at
       # we are logged in now
       assert get_session(conn, :admin_token)
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
 
       # log out, new conn
       conn = build_conn()
@@ -76,7 +76,7 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         live(conn, ~p"/admins/log-in/#{token}")
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert html =~ "Magic link is invalid or it has expired"
+      assert html =~ "リンクが正しくないか、期限が切れています"
     end
 
     test "logs confirmed admin in without changing confirmed_at", %{
@@ -96,7 +96,7 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
       conn = follow_trigger_action(form, conn)
 
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~
-               "Welcome back!"
+               "ログインしました"
 
       assert Accounts.get_admin!(admin.id).confirmed_at == admin.confirmed_at
 
@@ -107,7 +107,7 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         live(conn, ~p"/admins/log-in/#{token}")
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert html =~ "Magic link is invalid or it has expired"
+      assert html =~ "リンクが正しくないか、期限が切れています"
     end
 
     test "raises error for invalid token", %{conn: conn} do
@@ -115,7 +115,7 @@ defmodule DialectPouchWeb.AdminLive.ConfirmationTest do
         live(conn, ~p"/admins/log-in/invalid-token")
         |> follow_redirect(conn, ~p"/admins/log-in")
 
-      assert html =~ "Magic link is invalid or it has expired"
+      assert html =~ "リンクが正しくないか、期限が切れています"
     end
   end
 end

@@ -3,68 +3,72 @@ defmodule DialectPouchWeb.AdminLive.Settings do
 
   on_mount {DialectPouchWeb.AdminAuth, :require_sudo_mode}
 
-  alias DialectPouch.Accounts
+  alias DialectPouch.{Accounts, Mailer}
 
   @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="text-center">
+      <div class="wrap wrap-narrow page">
         <.header>
-          Account Settings
-          <:subtitle>Manage your account email address and password settings</:subtitle>
+          アカウントの設定
+          <:subtitle>{@current_email}</:subtitle>
         </.header>
+
+        <.form
+          :if={Mailer.enabled?()}
+          for={@email_form}
+          id="email_form"
+          phx-submit="update_email"
+          phx-change="validate_email"
+          class="form-card card"
+        >
+          <.input
+            field={@email_form[:email]}
+            type="email"
+            label="メールアドレス"
+            autocomplete="username"
+            spellcheck="false"
+            required
+          />
+          <.button phx-disable-with="変えています…">メールアドレスを変える</.button>
+        </.form>
+
+        <.form
+          for={@password_form}
+          id="password_form"
+          action={~p"/admins/update-password"}
+          method="post"
+          phx-change="validate_password"
+          phx-submit="update_password"
+          phx-trigger-action={@trigger_submit}
+          class="form-card card"
+        >
+          <input
+            name={@password_form[:email].name}
+            type="hidden"
+            id="hidden_admin_email"
+            spellcheck="false"
+            value={@current_email}
+          />
+          <.input
+            field={@password_form[:password]}
+            type="password"
+            label="新しいパスワード"
+            autocomplete="new-password"
+            spellcheck="false"
+            required
+          />
+          <.input
+            field={@password_form[:password_confirmation]}
+            type="password"
+            label="新しいパスワード（もう一度）"
+            autocomplete="new-password"
+            spellcheck="false"
+          />
+          <.button phx-disable-with="保存しています…">パスワードを保存</.button>
+        </.form>
       </div>
-
-      <.form for={@email_form} id="email_form" phx-submit="update_email" phx-change="validate_email">
-        <.input
-          field={@email_form[:email]}
-          type="email"
-          label="Email"
-          autocomplete="username"
-          spellcheck="false"
-          required
-        />
-        <.button variant="primary" phx-disable-with="Changing...">Change Email</.button>
-      </.form>
-
-      <div class="divider" />
-
-      <.form
-        for={@password_form}
-        id="password_form"
-        action={~p"/admins/update-password"}
-        method="post"
-        phx-change="validate_password"
-        phx-submit="update_password"
-        phx-trigger-action={@trigger_submit}
-      >
-        <input
-          name={@password_form[:email].name}
-          type="hidden"
-          id="hidden_admin_email"
-          spellcheck="false"
-          value={@current_email}
-        />
-        <.input
-          field={@password_form[:password]}
-          type="password"
-          label="New password"
-          autocomplete="new-password"
-          spellcheck="false"
-          required
-        />
-        <.input
-          field={@password_form[:password_confirmation]}
-          type="password"
-          label="Confirm new password"
-          autocomplete="new-password"
-          spellcheck="false"
-        />
-        <.button variant="primary" phx-disable-with="Saving...">
-          Save Password
-        </.button>
-      </.form>
     </Layouts.app>
     """
   end
@@ -74,10 +78,10 @@ defmodule DialectPouchWeb.AdminLive.Settings do
     socket =
       case Accounts.update_admin_email(socket.assigns.current_scope.admin, token) do
         {:ok, _admin} ->
-          put_flash(socket, :info, "Email changed successfully.")
+          put_flash(socket, :info, "メールアドレスを変えました。")
 
         {:error, _} ->
-          put_flash(socket, :error, "Email change link is invalid or it has expired.")
+          put_flash(socket, :error, "メールアドレスを変えるリンクが正しくないか、期限が切れています。")
       end
 
     {:ok, push_navigate(socket, to: ~p"/admins/settings")}
@@ -90,6 +94,7 @@ defmodule DialectPouchWeb.AdminLive.Settings do
 
     socket =
       socket
+      |> assign(:page_title, "アカウントの設定")
       |> assign(:current_email, admin.email)
       |> assign(:email_form, to_form(email_changeset))
       |> assign(:password_form, to_form(password_changeset))
@@ -124,7 +129,7 @@ defmodule DialectPouchWeb.AdminLive.Settings do
           &url(~p"/admins/settings/confirm-email/#{&1}")
         )
 
-        info = "A link to confirm your email change has been sent to the new address."
+        info = "新しいメールアドレスに、確認のリンクを送りました。"
         {:noreply, socket |> put_flash(:info, info)}
 
       changeset ->

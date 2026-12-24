@@ -9,6 +9,17 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
   end
 
   describe "POST /admins/log-in - email and password" do
+    test "passwords cannot be guessed by trying on and on", %{conn: conn, admin: admin} do
+      attempt = %{"admin" => %{"email" => admin.email, "password" => "wrong password"}}
+
+      flash = fn conn ->
+        Phoenix.Flash.get(post(conn, ~p"/admins/log-in", attempt).assigns.flash, :error)
+      end
+
+      for _ <- 1..10, do: assert(flash.(conn) =~ "パスワードが違います")
+      assert flash.(conn) =~ "1 分ほど待ってから"
+    end
+
     test "logs the admin in", %{conn: conn, admin: admin} do
       admin = set_password(admin)
 
@@ -18,7 +29,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert get_session(conn, :admin_token)
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
 
       # Now do a logged in request and assert on the menu
       conn = get(conn, ~p"/")
@@ -41,7 +52,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert conn.resp_cookies["_dialect_pouch_web_admin_remember_me"]
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
     end
 
     test "logs the admin in with return to", %{conn: conn, admin: admin} do
@@ -58,7 +69,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert redirected_to(conn) == "/foo/bar"
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Welcome back!"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "ログインしました"
     end
 
     test "redirects to login page with invalid credentials", %{conn: conn, admin: admin} do
@@ -67,7 +78,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
           "admin" => %{"email" => admin.email, "password" => "invalid_password"}
         })
 
-      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "メールアドレスかパスワードが違います。"
       assert redirected_to(conn) == ~p"/admins/log-in"
     end
   end
@@ -82,7 +93,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert get_session(conn, :admin_token)
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
 
       # Now do a logged in request and assert on the menu
       conn = get(conn, ~p"/")
@@ -103,8 +114,8 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert get_session(conn, :admin_token)
-      assert redirected_to(conn) == ~p"/"
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Admin confirmed successfully."
+      assert redirected_to(conn) == ~p"/admin/moderation"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "登録が終わりました"
 
       assert Accounts.get_admin!(admin.id).confirmed_at
 
@@ -123,7 +134,7 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
         })
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "The link is invalid or it has expired."
+               "ログイン用のリンクが正しくないか、期限が切れています。"
 
       assert redirected_to(conn) == ~p"/admins/log-in"
     end
@@ -134,14 +145,14 @@ defmodule DialectPouchWeb.AdminSessionControllerTest do
       conn = conn |> log_in_admin(admin) |> delete(~p"/admins/log-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :admin_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "ログアウトしました"
     end
 
     test "succeeds even if the admin is not logged in", %{conn: conn} do
       conn = delete(conn, ~p"/admins/log-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :admin_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "ログアウトしました"
     end
   end
 end

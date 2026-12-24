@@ -14,6 +14,14 @@ defmodule DialectPouchWeb.SitemapControllerTest do
         parent_id: jp.id
       })
 
+    {:ok, _empty} =
+      Regions.create_region(%{
+        name: "東京都",
+        level: :prefecture,
+        path: "jp.tokyo",
+        parent_id: jp.id
+      })
+
     {:ok, e} =
       Dictionary.create_entry(
         %{
@@ -34,6 +42,8 @@ defmodule DialectPouchWeb.SitemapControllerTest do
     assert body =~ "<urlset"
     assert body =~ "/search"
     assert body =~ "/r/jp.hokkaido"
+    # nothing to read there yet
+    refute body =~ "/r/jp.tokyo"
     # published entry present (slug is URL-encoded in the loc)
     assert body =~ "/e/"
   end

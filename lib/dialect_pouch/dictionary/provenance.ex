@@ -44,5 +44,6 @@ defmodule DialectPouch.Dictionary.Provenance do
       :observed_at
     ])
     |> validate_required([:kind, :reliability])
+    |> validate_length(:observed_author, max: 30)
   end
 end

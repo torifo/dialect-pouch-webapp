@@ -67,11 +67,16 @@ defmodule DialectPouchWeb.RegionBrowseTest do
       tsugaru = region!("jp.aomori.tsugaru", "津軽", :area, aomori.id)
       pub!("あずましい", "あずましい-tsugaru", [tsugaru.id])
 
+      # everything is in 津軽: choosing it would narrow nothing
+      {:ok, _lv, html} = live(conn, ~p"/r/jp.aomori")
+      refute html =~ "region-drilldown"
+      # subtree includes the area entry
+      assert html =~ "あずましい"
+
+      pub!("なんぶ", "なんぶ-aomori", [aomori.id])
       {:ok, _lv, html} = live(conn, ~p"/r/jp.aomori")
       assert html =~ "region-drilldown"
       assert html =~ "/r/jp.aomori.tsugaru"
-      # subtree includes the area entry
-      assert html =~ "あずましい"
     end
 
     test "hides drilldown when no child region has data", %{conn: conn} do

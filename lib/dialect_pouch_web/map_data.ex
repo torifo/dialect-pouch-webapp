@@ -6,10 +6,9 @@ defmodule DialectPouchWeb.MapData do
   Japan's arc (北海道 top-right → 沖縄 bottom-left). Each 地方 (region) carries
   its own image color (土地のイメージカラー); a few prefectures override it.
   Tiles are tinted toward warm cream by entry count — fewer = paler wash,
-  more = saturated — so the board reads as "土地のグラデーション".
+  more = saturated — so the board reads as "土地のグラデーション". The text color
+  is picked per step so names stay readable (4.5:1 or better) on every tile.
   """
-
-  alias DialectPouch.Dictionary
 
   # {name, path, col, row, region}
   @prefectures [
@@ -88,10 +87,10 @@ defmodule DialectPouchWeb.MapData do
   @cream "#FBF7F1"
   @ink "#2B231C"
 
-  @doc "Tile list with live counts and computed heat-tone style string."
-  def tiles do
+  @doc "Tile list with computed heat-tone style string. `counts` is `Dictionary.counts_by_region/0`."
+  def tiles(counts) do
     Enum.map(@prefectures, fn {name, path, col, row, region} ->
-      count = Dictionary.count_published_in_subtree(path)
+      count = Map.get(counts, path, 0)
 
       %{
         name: name,
@@ -110,27 +109,44 @@ defmodule DialectPouchWeb.MapData do
     Enum.map(@region_order, fn r -> %{region: r, color: Map.fetch!(@region_colors, r)} end)
   end
 
+  @doc """
+  Sorts from north to south, as on the map. `region_of_item` finds the region in
+  each item. Areas sort with their prefecture; unknown paths go last.
+  """
+  def north_to_south(items, region_of_item \\ & &1) do
+    Enum.sort_by(items, fn item ->
+      prefecture = prefecture_path(region_of_item.(item).path)
+      {Enum.find_index(@prefectures, &(elem(&1, 1) == prefecture)), region_of_item.(item).path}
+    end)
+  end
+
+  @doc "`jp.aomori.tsugaru` → `jp.aomori`"
+  def prefecture_path(path), do: path |> String.split(".") |> Enum.take(2) |> Enum.join(".")
+
+  @doc "地方 name of a prefecture path. Regions that span prefectures (関西) are listed here too."
+  def region_of("jp.kansai"), do: "近畿"
+
+  def region_of(path) do
+    Enum.find_value(@prefectures, "そのほか", fn {_, p, _, _, region} -> p == path && region end)
+  end
+
   def pref_color(path, region),
     do: Map.get(@pref_colors, path) || Map.get(@region_colors, region) || "#B6542E"
 
-  # Tint the region color toward warm cream by entry count.
-  def heat_tone(_color, 0),
-    do:
-      "background:var(--color-surface-subtle);color:var(--color-text-disabled);border-color:var(--color-surface-border)"
+  # Tint the region color by entry count: warm cream for few, ink for many.
+  # Prefectures without entries get no color here (see `.jtile--none`).
+  def heat_tone(_color, 0), do: ""
 
   def heat_tone(color, count) do
-    cream =
+    {bg, fg} =
       cond do
-        count <= 5 -> 0.80
-        count <= 10 -> 0.58
-        count <= 17 -> 0.30
-        true -> 0.08
+        count <= 5 -> {mix(color, @cream, 0.80), @ink}
+        count <= 10 -> {mix(color, @cream, 0.58), @ink}
+        count <= 17 -> {mix(color, @cream, 0.42), @ink}
+        true -> {mix(color, @ink, 0.30), "#ffffff"}
       end
 
-    bg = mix(color, @cream, cream)
-    fg = if cream >= 0.5, do: mix(color, @ink, 0.5), else: "#fff"
-    border = mix(bg, color, 0.45)
-    "background:#{bg};color:#{fg};border-color:#{border}"
+    "background:#{bg};color:#{fg};border-color:#{mix(bg, color, 0.45)}"
   end
 
   # ---- hex color helpers ----

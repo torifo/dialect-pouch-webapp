@@ -1,63 +1,51 @@
 defmodule DialectPouchWeb.AdminLive.Login do
   use DialectPouchWeb, :live_view
 
-  alias DialectPouch.Accounts
+  alias DialectPouch.{Accounts, Mailer}
 
   @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm space-y-4">
-        <div class="text-center">
-          <.header>
-            <p>Log in</p>
-            <:subtitle>
-              <%= if @current_scope do %>
-                You need to reauthenticate to perform sensitive actions on your account.
-              <% else %>
-                Don't have an account? <.link
-                  navigate={~p"/admins/register"}
-                  class="font-semibold text-brand hover:underline"
-                  phx-no-format
-                >Sign up</.link> for an account now.
-              <% end %>
-            </:subtitle>
-          </.header>
-        </div>
+      <div class="wrap wrap-narrow page">
+        <.header>
+          運営のログイン
+          <:subtitle>
+            <%= if @current_scope do %>
+              大事な設定を変えるため、もう一度ログインしてください。
+            <% else %>
+              方言を見る・投稿するだけなら、ログインはいりません。
+            <% end %>
+          </:subtitle>
+        </.header>
 
-        <div :if={local_mail_adapter?()} class="alert alert-info">
-          <.icon name="hero-information-circle" class="size-6 shrink-0" />
-          <div>
-            <p>You are running the local mail adapter.</p>
-            <p>
-              To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
-            </p>
-          </div>
-        </div>
+        <p :if={dev_mailbox?()} class="note note--ok">
+          <span>
+            手元の環境ではメールを送りません。中身は<.link href="/dev/mailbox" class="text-link" phx-no-format>受信箱の頁</.link>で見られます。
+          </span>
+        </p>
 
         <.form
           :let={f}
+          :if={Mailer.enabled?()}
           for={@form}
           id="login_form_magic"
           action={~p"/admins/log-in"}
           phx-submit="submit_magic"
+          class="form-card card"
         >
           <.input
             readonly={!!@current_scope}
             field={f[:email]}
             type="email"
-            label="Email"
+            label="メールアドレス"
             autocomplete="username"
             spellcheck="false"
             required
-            phx-mounted={JS.focus()}
+            phx-mounted={JS.dispatch("pouch:focus")}
           />
-          <.button class="btn btn-primary w-full">
-            Log in with email <span aria-hidden="true">→</span>
-          </.button>
+          <.button>メールで届くリンクからログイン</.button>
         </.form>
-
-        <div class="divider">or</div>
 
         <.form
           :let={f}
@@ -66,12 +54,13 @@ defmodule DialectPouchWeb.AdminLive.Login do
           action={~p"/admins/log-in"}
           phx-submit="submit_password"
           phx-trigger-action={@trigger_submit}
+          class="form-card card"
         >
           <.input
             readonly={!!@current_scope}
             field={f[:email]}
             type="email"
-            label="Email"
+            label="メールアドレス"
             autocomplete="username"
             spellcheck="false"
             required
@@ -79,16 +68,14 @@ defmodule DialectPouchWeb.AdminLive.Login do
           <.input
             field={@form[:password]}
             type="password"
-            label="Password"
+            label="パスワード"
             autocomplete="current-password"
             spellcheck="false"
           />
-          <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <span aria-hidden="true">→</span>
+          <.button variant="primary" name={@form[:remember_me].name} value="true">
+            ログイン（この端末に残す）
           </.button>
-          <.button class="btn btn-primary btn-soft w-full mt-2">
-            Log in only this time
-          </.button>
+          <.button>今回だけログイン</.button>
         </.form>
       </div>
     </Layouts.app>
@@ -103,7 +90,7 @@ defmodule DialectPouchWeb.AdminLive.Login do
 
     form = to_form(%{"email" => email}, as: "admin")
 
-    {:ok, assign(socket, form: form, trigger_submit: false)}
+    {:ok, assign(socket, page_title: "運営のログイン", form: form, trigger_submit: false)}
   end
 
   @impl true
@@ -119,8 +106,7 @@ defmodule DialectPouchWeb.AdminLive.Login do
       )
     end
 
-    info =
-      "If your email is in our system, you will receive instructions for logging in shortly."
+    info = "登録のあるメールアドレスなら、ログイン用のリンクをお送りします。"
 
     {:noreply,
      socket
@@ -128,7 +114,7 @@ defmodule DialectPouchWeb.AdminLive.Login do
      |> push_navigate(to: ~p"/admins/log-in")}
   end
 
-  defp local_mail_adapter? do
-    Application.get_env(:dialect_pouch, DialectPouch.Mailer)[:adapter] == Swoosh.Adapters.Local
-  end
+  # The mailbox page only exists where the dev routes do.
+  @dev_mailbox Application.compile_env(:dialect_pouch, :dev_routes, false)
+  defp dev_mailbox?, do: @dev_mailbox
 end

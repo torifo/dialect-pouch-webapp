@@ -38,6 +38,73 @@ defmodule DialectPouchWeb.EntryLiveTest do
     assert html =~ "真偽未確認"
   end
 
+  test "posted text cannot break out of the JSON-LD script tag", %{conn: conn} do
+    e = pub!(%{senses: [%{gloss: "</script><script>alert(1)</script>"}]})
+    {:ok, _lv, html} = live(conn, ~p"/e/#{e.slug}")
+
+    refute html =~ "<script>alert(1)"
+    assert html =~ "DefinedTerm"
+  end
+
+  test "links to its region and describes itself for search engines", %{conn: conn} do
+    entry = published_entry_fixture()
+    conn = get(conn, ~p"/e/#{entry.slug}")
+
+    assert html_response(conn, 200) =~
+             ~s(<meta name="description" content="「なまら」は日本の方言です。意味は「とても」。">)
+
+    {:ok, lv, _html} = live(conn)
+    assert has_element?(lv, ~s(#entry-header a[href="/r/jp"]))
+  end
+
+  test "leads on to the same meaning in other places, north to south", %{conn: conn} do
+    {:ok, jp} = DialectPouch.Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+
+    [hokkaido, tsugaru_pref, okinawa] =
+      for {name, path} <- [{"北海道", "hokkaido"}, {"青森県", "aomori"}, {"沖縄県", "okinawa"}] do
+        attrs = %{name: name, level: :prefecture, path: "jp.#{path}", parent_id: jp.id}
+        {:ok, region} = DialectPouch.Regions.create_region(attrs)
+        region
+      end
+
+    word = fn headword, region ->
+      senses = [%{gloss: "とても・かなり", standard_lemma: "とても"}]
+      provenance = %{kind: :community, reliability: :unverified}
+      attrs = %{headword: headword, senses: senses, provenance: provenance, status: :published}
+      {:ok, entry} = Dictionary.create_entry(attrs, [region.id])
+      entry
+    end
+
+    entry = word.("なまら", hokkaido)
+    word.("でーじ", okinawa)
+    word.("わや", tsugaru_pref)
+
+    {:ok, lv, _html} = live(conn, ~p"/e/#{entry.slug}")
+    list = lv |> element("#entry-same-meaning") |> render() |> LazyHTML.from_fragment()
+
+    assert list |> LazyHTML.query(".regrid__name") |> Enum.map(&LazyHTML.text/1) == ~w(わや でーじ)
+    assert LazyHTML.text(list) =~ "「とても」の、ほかの言い方"
+  end
+
+  test "only user posts can be reported", %{conn: conn} do
+    cited = pub!(%{})
+    posted = pub!(%{slug: "posted", provenance: %{kind: :user, reliability: :community}})
+
+    {:ok, lv, _html} = live(conn, ~p"/e/#{cited.slug}")
+    refute has_element?(lv, "#report-entry")
+
+    {:ok, lv, html} = live(conn, ~p"/e/#{posted.slug}")
+    assert html =~ "ユーザー投稿"
+    assert lv |> element("#report-entry") |> render_click() =~ "通報しました"
+    assert %{reporters: [_]} = Dictionary.get_published_by_slug(posted.slug)
+
+    # the report that hides the post also leads its reporter away from it
+    for address <- ~w(203.0.113.8 203.0.113.9), do: Dictionary.report_entry(posted, address)
+    assert Dictionary.get_published_by_slug(posted.slug) == nil
+    lv |> element("#report-entry") |> render_click()
+    assert_redirect(lv, ~p"/search")
+  end
+
   test "a draft entry is not reachable (404)", %{conn: conn} do
     {:ok, draft} =
       Dictionary.create_entry(
@@ -70,6 +137,7 @@ defmodule DialectPouchWeb.EntryLiveTest do
     })
     |> render_submit()
 
+    assert has_element?(lv, "#remark-sent")
     assert render(lv) =~ "今はあまり使いません"
     assert render(lv) =~ "どさんこ"
     assert [%{body: "今はあまり使いません"}] = Feedback.list_remarks(entry.id)

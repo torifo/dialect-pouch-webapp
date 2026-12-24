@@ -25,7 +25,7 @@ defmodule DialectPouchWeb.AdminAuthTest do
       conn = AdminAuth.log_in_admin(conn, admin)
       assert token = get_session(conn, :admin_token)
       assert get_session(conn, :live_socket_id) == "admins_sessions:#{Base.url_encode64(token)}"
-      assert redirected_to(conn) == ~p"/"
+      assert redirected_to(conn) == ~p"/admin/moderation"
       assert Accounts.get_admin_by_session_token(token)
     end
 
@@ -331,7 +331,7 @@ defmodule DialectPouchWeb.AdminAuthTest do
       assert redirected_to(conn) == ~p"/admins/log-in"
 
       assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
-               "You must log in to access this page."
+               "この頁を開くには、ログインしてください。"
     end
 
     test "stores the path to redirect to on GET", %{conn: conn} do

@@ -15,5 +15,6 @@ defmodule DialectPouch.Dictionary.Example do
     example
     |> cast(attrs, [:text, :translation])
     |> validate_required([:text])
+    |> validate_length(:text, max: 200)
   end
 end
