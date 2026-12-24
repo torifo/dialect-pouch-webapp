@@ -47,7 +47,7 @@ dialect-pouch への貢献ありがとうございます。本プロジェクト
 
 ### 3. 投入して確認
 ```bash
-mix run priv/repo/seeds.exs   # 再投入(冪等運用は seeds 実装側で担保)
+mix run priv/repo/seeds.exs   # 再投入(すでにある地域・ことばは飛ばす)
 ```
 
 または DB ごとやり直す場合は `mix ecto.reset`。

@@ -35,10 +35,27 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d
 ```
 app は起動時に `migrate -> server` を自動実行する。デプロイ更新は push(CI が GHCR 更新)→ VPS で `pull && up -d`。
 
-初期シード(31地域/約372エントリ、出典付き・冪等)を投入する場合:
+初期シード(36地域/740エントリ、出典付き)を投入する場合。すでにある地域・ことばは飛ばすので、
+`priv/seed_data/` に地域やことばを足したあとも、同じコマンドを流し直す:
 ```bash
 docker exec dialect_pouch_app_prod /app/bin/dialect_pouch eval "DialectPouch.Release.seed()"
 ```
+
+### 運営(キュレーター)のログイン
+公開の登録画面は無い。サーバーの中で、1 回だけ・15 分だけ使えるログイン用のリンクを出す。
+アカウントが無ければ、このときに作る:
+```bash
+docker exec dialect_pouch_app_prod /app/bin/dialect_pouch rpc 'DialectPouch.Release.admin_login_link("you@example.com")'
+```
+リンクからログインしたら「アカウントの設定」でパスワードを決めると、次からは `/admins/log-in` で入れる。
+投稿の承認・取り下げと、通報された声の確認は `/admin/moderation`。
+
+本番にはメールの送信を設定していない。メールを使う欄(メールで届くリンク・メールアドレスの変更)は、
+`DialectPouch.Mailer` に送信用のアダプターを設定すると出る。
+
+### 接続元の見分け方
+投稿・声・通報・ログインの回数は、前段の nginx が付ける `X-Real-IP` ごとに数える。
+このヘッダーを上書きしない前段を置くと、全員が 1 人として数えられるか、偽の値で制限を抜けられる。
 
 ### オンプレ(`docker-compose.onprem.yml`・仮)
 共有proxyが無い前提の暫定構成。**例外として接続先でのビルドを許可**し、同梱 NGINX(`deploy/nginx.conf`)を前段に置く。

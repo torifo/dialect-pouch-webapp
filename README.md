@@ -18,11 +18,11 @@
 各データは**出典・素性(provenance)を一級市民**として保持し、「それっぽい嘘」を出さないことを最優先とする。
 
 ## コア体験
-- **検索**: 見出し語・読み・意味・用例を対象に日本語 N-gram 部分一致で引く。
+- **検索**: 見出し語・読み・意味・用例・地域名を対象に日本語 N-gram 部分一致で引く。空白で区切ると絞り込み(「沖縄 ありがとう」)。「こわい/怖い」「ダメ/駄目」のような表記の違いは同じ語として引く。
 - **地図ブラウズ**: 国 > 都道府県 > 地域 の階層をたどって「うちの言葉」を発見する。
-- **変換**: 標準語の語/言い回しを指定地域の方言へ(逆引きも)。DB ルックアップ限定で、推測生成はしない。
-- **投稿**: ニックネームで方言を投稿し、キュレーター承認後に公開。
-- **provenance 表示**: 各エントリの由来(open_data / manual / user / llm_assisted)・出典・検証状態を明示。未検証は「要確認」表示。
+- **変換**: 標準語の語/文章を方言へ。DB ルックアップ限定で、推測生成はしない。文章は地域ごとに 1 行ずつ出し、別の地域のことばを 1 つの文に混ぜない。
+- **投稿**: 方言を投稿できる。ニックネームを書いた投稿はすぐ公開し、書かない投稿はキュレーターの承認後に公開。公開中の投稿と声は通報でき、3 か所から通報されると自動で公開を止める。
+- **provenance 表示**: 各エントリの由来(open_data / manual / user / llm_assisted)・出典・検証状態を明示。未検証は「真偽未確認」表示。
 
 ## スタック
 - **言語/フレームワーク**: Elixir 1.19.5 / OTP 27.3.4 / Phoenix 1.8 (LiveView)
@@ -56,8 +56,11 @@ mix ecto.setup     # ecto.create + ecto.migrate + seeds(priv/repo/seeds.exs)
 mix phx.server     # http://localhost:4000
 ```
 
-`mix ecto.setup` のシード投入で **31 地域・約 372 エントリ**(地域ノード 37: 国 + 29 県 + 6 エリア)が入る。
+`mix ecto.setup` のシード投入で **36 地域・740 エントリ**(地域ノード 55。47 都道府県すべてを含む)が入る。
 DB をやり直したいときは `mix ecto.reset`。
+
+- macOS で CSS の組み立てが `exited with 137` で止まるときは、配布元の Tailwind の署名が壊れている。署名し直すと動く: `codesign --force --sign - _build/tailwind-macos-arm64`
+- 運営(キュレーター)のアカウントは、公開の登録画面を持たない。手元では `mix run -e 'DialectPouch.Release.admin_login_link("you@example.com")'` でログイン用のリンクを出す(本番は [docs/deployment.md](docs/deployment.md))。
 
 ## 主要ルート
 | パス | 内容 |
@@ -68,7 +71,7 @@ DB をやり直したいときは `mix ecto.reset`。
 | `/regions` | 地域一覧 |
 | `/r/:region_path` | 地域別ページ |
 | `/convert` | 変換 |
-| `/contribute` | 投稿 |
+| `/contribute` | 投稿(`?region=jp.tokyo` で地域を選んだ状態) |
 | `/admin/moderation` | モデレーション(管理者認証) |
 | `/sitemap.xml` | サイトマップ |
 
