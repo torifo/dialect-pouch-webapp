@@ -4,7 +4,7 @@
 
 ## 現在のローカル状況
 
-- 対象ディレクトリ: `~/dev/web/dialect-pouch`
+- 対象ディレクトリ: `dialect-pouch`
 - 既存 seed: `priv/seed_data/dialect/*.json`
 - 2026-06-04 seed 反映後: 51 ファイル / 740 entries
 - `jp.kansai` を日本直下の `area` として追加し、大阪・京都・播州などで共有される関西弁の横断カテゴリを用意済み。
