@@ -11,13 +11,13 @@
     "observed_at": "2026-06-03"
   },
   "entries": [
-    {"headword": "あかん", "reading": "あかん", "meaning": "駄目・大丈夫でない", "example": ""},
-    {"headword": "いける", "reading": "いける", "meaning": "大丈夫", "example": ""},
+    {"headword": "あかん", "reading": "あかん", "meaning": "駄目・大丈夫でない", "example": "", "in_sentences": false},
+    {"headword": "いける", "reading": "いける", "meaning": "大丈夫", "example": "", "in_sentences": false},
     {"headword": "うっとい", "reading": "うっとい", "meaning": "鬱陶しい", "example": ""},
-    {"headword": "えっと", "reading": "えっと", "meaning": "長い・たくさん", "example": ""},
+    {"headword": "えっと", "reading": "えっと", "meaning": "長い・たくさん", "example": "", "in_sentences": false},
     {"headword": "おげった", "reading": "おげった", "meaning": "嘘", "example": "おげっちょこくな"},
     {"headword": "おせ", "reading": "おせ", "meaning": "大人・成人", "example": ""},
-    {"headword": "かー", "reading": "かー", "meaning": "頂戴", "example": ""},
+    {"headword": "かー", "reading": "かー", "meaning": "頂戴", "example": "", "in_sentences": false},
     {"headword": "ちゃり", "reading": "ちゃり", "meaning": "自転車", "example": ""},
     {"headword": "つべ", "reading": "つべ", "meaning": "お尻", "example": ""},
     {"headword": "なんぼ", "reading": "なんぼ", "meaning": "いくら", "example": ""},

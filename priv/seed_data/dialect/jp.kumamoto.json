@@ -12,7 +12,7 @@
   },
   "entries": [
     {"headword": "ばってん", "reading": "ばってん", "meaning": "しかし・だけれども", "example": ""},
-    {"headword": "いっちょん", "reading": "いっちょん", "meaning": "全く・全然", "example": "いっちょんわからん"},
+    {"headword": "いっちょん", "reading": "いっちょん", "meaning": "全く・全然", "example": "いっちょんわからん", "in_sentences": false},
     {"headword": "せからしか", "reading": "せからしか", "meaning": "うるさい・やかましい", "example": "せからしかったい！"},
     {"headword": "よか", "reading": "よか", "meaning": "いい・良い", "example": "今日は天気のよか"},
     {"headword": "なか", "reading": "なか", "meaning": "ない", "example": "なかとよ"},

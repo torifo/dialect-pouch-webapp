@@ -50,7 +50,7 @@
     {"headword": "およね", "reading": "およね", "meaning": "米", "example": "", "in_sentences": false},
     {"headword": "かにここ", "reading": "かにここ", "meaning": "赤子の初便・臨終の人の便・ぎりぎり", "example": ""},
     {"headword": "こーとな", "reading": "こーとな", "meaning": "地味で上品・質素", "example": "", "in_sentences": false},
-    {"headword": "えんばんと", "reading": "えんばんと", "meaning": "あいにく・折あしく", "example": ""},
+    {"headword": "えんばんと", "reading": "えんばんと", "meaning": "あいにく・折あしく", "example": "", "in_sentences": false},
     {"headword": "まったり", "reading": "まったり", "meaning": "とろんとした口当たり", "example": "", "in_sentences": false},
     {"headword": "いけのはたの ずいき", "reading": "", "meaning": "池の端の芋茎", "example": "いーけのはーたのずいき"},
     {"headword": "いよっ、まっ、おわい", "reading": "", "meaning": "まぁお入り", "example": "", "in_sentences": false},

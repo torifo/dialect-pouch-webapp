@@ -17,7 +17,7 @@
     {"headword": "うだで", "reading": "うだで", "meaning": "凄い・大変", "example": ""},
     {"headword": "うって", "reading": "うって", "meaning": "沢山", "example": ""},
     {"headword": "えへる", "reading": "えへる", "meaning": "いじける", "example": ""},
-    {"headword": "おがる", "reading": "おがる", "meaning": "伸びる・成長する", "example": ""},
+    {"headword": "おがる", "reading": "おがる", "meaning": "伸びる・成長する", "example": "", "in_sentences": false},
     {"headword": "かっちゃぐ", "reading": "かっちゃぐ", "meaning": "引っ掻く", "example": ""},
     {"headword": "くっちゃべんな", "reading": "くっちゃべんな", "meaning": "静かにしなさい", "example": ""},
     {"headword": "けっぱる", "reading": "けっぱる", "meaning": "頑張る", "example": "けっぱれ＝頑張れ"},
@@ -29,7 +29,7 @@
     {"headword": "どんず", "reading": "どんず", "meaning": "お尻", "example": ""},
     {"headword": "なげる", "reading": "なげる", "meaning": "捨てる", "example": ""},
     {"headword": "へば", "reading": "へば", "meaning": "それじゃあ・さようなら", "example": ""},
-    {"headword": "まいね", "reading": "まいね", "meaning": "駄目・いやだ", "example": ""},
+    {"headword": "まいね", "reading": "まいね", "meaning": "駄目・いやだ", "example": "", "in_sentences": false},
     {"headword": "わや", "reading": "わや", "meaning": "とても・めちゃくちゃ", "example": ""}
   ]
 }

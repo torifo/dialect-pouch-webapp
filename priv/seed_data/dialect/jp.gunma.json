@@ -19,7 +19,7 @@
     {"headword": "かたす", "reading": "かたす", "meaning": "片付ける", "example": ""},
     {"headword": "なっから", "reading": "なっから", "meaning": "すごく・随分と", "example": ""},
     {"headword": "だがね", "reading": "だがね", "meaning": "〜だよ", "example": "そうだがね"},
-    {"headword": "べえ", "reading": "べえ", "meaning": "〜だろう（推量）", "example": "だんべえ の形も"},
+    {"headword": "べえ", "reading": "べえ", "meaning": "〜だろう（推量）", "example": "だんべえ の形も", "in_sentences": false},
     {"headword": "きない", "reading": "きない", "meaning": "来ない", "example": "吾妻郡では「こない」"}
   ]
 }

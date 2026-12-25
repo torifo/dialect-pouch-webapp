@@ -24,7 +24,7 @@
     {"headword": "おめァ", "reading": "おめあ", "meaning": "君・お前", "example": ""},
     {"headword": "おら", "reading": "おら", "meaning": "私・俺", "example": ""},
     {"headword": "どご", "reading": "どご", "meaning": "どこ", "example": ""},
-    {"headword": "んめァ", "reading": "んめあ", "meaning": "甘い・おいしい", "example": ""},
+    {"headword": "んめァ", "reading": "んめあ", "meaning": "甘い・おいしい", "example": "", "in_sentences": false},
     {"headword": "さっけ", "reading": "さっけ", "meaning": "冷たい", "example": ""}
   ]
 }

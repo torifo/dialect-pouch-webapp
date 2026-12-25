@@ -16,7 +16,7 @@
     {"headword": "ずら", "reading": "ずら", "meaning": "〜だろう（推量）", "example": ""},
     {"headword": "のん", "reading": "のん", "meaning": "〜ね・〜なあ", "example": ""},
     {"headword": "ほい", "reading": "ほい", "meaning": "おい（呼びかけ）", "example": "東三河で使用"},
-    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・大変だ", "example": "こんきいわ と類似"},
+    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・大変だ", "example": "こんきいわ と類似", "in_sentences": false},
     {"headword": "けった", "reading": "けった", "meaning": "自転車", "example": "けったマシーン とも"},
     {"headword": "ぼっこ", "reading": "ぼっこ", "meaning": "ぼろ", "example": "ぼっこ集め＝廃品回収"},
     {"headword": "あんき", "reading": "あんき", "meaning": "安心・気が楽", "example": "あんきだ"},

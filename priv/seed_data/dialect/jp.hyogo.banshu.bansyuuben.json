@@ -15,18 +15,18 @@
     {"headword": "あいまこいま", "reading": "あいまこいま", "meaning": "あいだあいだ・要所要所", "example": ""},
     {"headword": "うっとこ", "reading": "うっとこ", "meaning": "私の家・我が家", "example": ""},
     {"headword": "うろがくる", "reading": "うろがくる", "meaning": "うろたえる", "example": ""},
-    {"headword": "おしたる", "reading": "おしたる", "meaning": "教える・教えてあげる", "example": ""},
+    {"headword": "おしたる", "reading": "おしたる", "meaning": "教える・教えてあげる", "example": "", "in_sentences": false},
     {"headword": "おじゃみ", "reading": "おじゃみ", "meaning": "お手玉", "example": ""},
     {"headword": "おってかー", "reading": "おってかー", "meaning": "いらっしゃいますか・在宅ですか", "example": ""},
     {"headword": "おとろし", "reading": "おとろし", "meaning": "怖い・恐ろしい", "example": ""},
     {"headword": "かえこと", "reading": "かえこと", "meaning": "交換・取り替え", "example": ""},
-    {"headword": "がさつい", "reading": "がさつい", "meaning": "あつかましい・乱雑・乱暴", "example": ""},
-    {"headword": "きづつない", "reading": "きづつない", "meaning": "気詰まり・恐縮・気が重い", "example": ""},
+    {"headword": "がさつい", "reading": "がさつい", "meaning": "あつかましい・乱雑・乱暴", "example": "", "in_sentences": false},
+    {"headword": "きづつない", "reading": "きづつない", "meaning": "気詰まり・恐縮・気が重い", "example": "", "in_sentences": false},
     {"headword": "ごーわく", "reading": "ごーわく", "meaning": "腹が立つ・むかつく", "example": ""},
     {"headword": "ごじゃ", "reading": "ごじゃ", "meaning": "無茶・無理・嘘・はったり", "example": ""},
     {"headword": "さっちょこ", "reading": "さっちょこ", "meaning": "逆立ち", "example": ""},
     {"headword": "さらっぴん", "reading": "さらっぴん", "meaning": "新品", "example": ""},
-    {"headword": "べっちょない", "reading": "べっちょない", "meaning": "大丈夫・問題ない", "example": ""},
+    {"headword": "べっちょない", "reading": "べっちょない", "meaning": "大丈夫・問題ない", "example": "", "in_sentences": false},
     {"headword": "めげる", "reading": "めげる", "meaning": "壊れる・故障する", "example": ""}
   ]
 }

@@ -21,7 +21,7 @@
     {"headword": "うーしかつ", "reading": "うーしかつ", "meaning": "適当な・大雑把な", "example": ""},
     {"headword": "うっかんがす", "reading": "うっかんがす", "meaning": "壊す・だめにする", "example": ""},
     {"headword": "うてあう", "reading": "うてあう", "meaning": "相手にする・構う", "example": ""},
-    {"headword": "うんにゃ", "reading": "うんにゃ", "meaning": "違う・いや", "example": ""},
+    {"headword": "うんにゃ", "reading": "うんにゃ", "meaning": "違う・いや", "example": "", "in_sentences": false},
     {"headword": "えすか", "reading": "えすか", "meaning": "怖い・恐ろしい", "example": ""},
     {"headword": "おいどん", "reading": "おいどん", "meaning": "俺たち", "example": ""},
     {"headword": "おふたか", "reading": "おふたか", "meaning": "重たい・重い", "example": ""},

@@ -18,7 +18,7 @@
     {"headword": "ごぼる", "reading": "ごぼる", "meaning": "雪や泥に足がはまる", "example": ""},
     {"headword": "だら", "reading": "だら", "meaning": "アホ・バカ", "example": "だらぶち（愛情込め）"},
     {"headword": "はがいしい", "reading": "はがいしい", "meaning": "悔しい・もどかしい", "example": ""},
-    {"headword": "りくつな", "reading": "りくつな", "meaning": "よくできた・巧みな", "example": "りくつなー"},
+    {"headword": "りくつな", "reading": "りくつな", "meaning": "よくできた・巧みな", "example": "りくつなー", "in_sentences": false},
     {"headword": "きのどくな", "reading": "きのどくな", "meaning": "ありがとう（恐縮です）", "example": ""},
     {"headword": "ほーや", "reading": "ほーや", "meaning": "そうだ・そうだね", "example": "あいづち"}
   ]

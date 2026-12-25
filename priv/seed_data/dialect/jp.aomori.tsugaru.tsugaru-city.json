@@ -11,8 +11,8 @@
     "observed_at": "2026-06-04"
   },
   "entries": [
-    {"headword": "か", "reading": "か", "meaning": "どうぞ・召し上がって", "example": ""},
-    {"headword": "け", "reading": "け", "meaning": "どうぞ・召し上がって", "example": ""},
+    {"headword": "か", "reading": "か", "meaning": "どうぞ・召し上がって", "example": "", "in_sentences": false},
+    {"headword": "け", "reading": "け", "meaning": "どうぞ・召し上がって", "example": "", "in_sentences": false},
     {"headword": "く", "reading": "く", "meaning": "いただきます", "example": ""},
     {"headword": "つがる", "reading": "つがる", "meaning": "空返事をする", "example": ""}
   ]

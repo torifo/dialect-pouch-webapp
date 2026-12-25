@@ -14,6 +14,6 @@
   "entries": [
     {"headword": "うちなーぐち", "reading": "うちなーぐち", "meaning": "沖縄語（沖縄の言葉の自称）", "example": ""},
     {"headword": "ちぶる", "reading": "ちぶる", "meaning": "頭", "example": ""},
-    {"headword": "たかさん", "reading": "たかさん", "meaning": "高い", "example": "形容詞の活用例"}
+    {"headword": "たかさん", "reading": "たかさん", "meaning": "高い", "example": "形容詞の活用例", "in_sentences": false}
   ]
 }

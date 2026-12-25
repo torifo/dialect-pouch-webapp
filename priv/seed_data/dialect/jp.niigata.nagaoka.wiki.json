@@ -30,7 +30,7 @@
     {"headword": "かんじん", "reading": "かんじん", "meaning": "卑しい・卑しい人", "example": "", "in_sentences": false},
     {"headword": "げっぽ", "reading": "げっぽ", "meaning": "ビリ・最下位", "example": ""},
     {"headword": "ぐゎちゃぐゎちゃ", "reading": "ぐゎちゃぐゎちゃ", "meaning": "びしゃびしゃ", "example": ""},
-    {"headword": "豪儀", "reading": "ごうぎ", "meaning": "大変・すごい・堅牢な", "example": ""},
+    {"headword": "豪儀", "reading": "ごうぎ", "meaning": "大変・すごい・堅牢な", "example": "", "in_sentences": false},
     {"headword": "こって", "reading": "こって", "meaning": "すごく", "example": ""},
     {"headword": "しかも", "reading": "しかも", "meaning": "すごく", "example": ""},
     {"headword": "しゃぐ", "reading": "しゃぐ", "meaning": "なぐる・たたく", "example": ""},

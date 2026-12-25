@@ -79,7 +79,7 @@
     {"headword": "っち", "reading": "っち", "meaning": "ということ", "example": "", "in_sentences": false},
     {"headword": "つやつける", "reading": "つやつける", "meaning": "格好つける", "example": ""},
     {"headword": "でたん", "reading": "でたん", "meaning": "とても", "example": ""},
-    {"headword": "てれっと", "reading": "てれっと", "meaning": "だらだら", "example": ""},
+    {"headword": "てれっと", "reading": "てれっと", "meaning": "だらだら", "example": "", "in_sentences": false},
     {"headword": "どげん", "reading": "どげん", "meaning": "どう", "example": ""},
     {"headword": "どべ", "reading": "どべ", "meaning": "最下位", "example": ""},
     {"headword": "とよ", "reading": "とよ", "meaning": "なんだよ", "example": "", "in_sentences": false},
@@ -134,6 +134,6 @@
     {"headword": "笑わかす", "reading": "", "meaning": "笑わせる", "example": ""},
     {"headword": "わらかす", "reading": "わらかす", "meaning": "割ってしまう", "example": ""},
     {"headword": "わやくちゃ", "reading": "わやくちゃ", "meaning": "めちゃくちゃ", "example": ""},
-    {"headword": "わるそう", "reading": "わるそう", "meaning": "ワンパク・いたずら者", "example": ""}
+    {"headword": "わるそう", "reading": "わるそう", "meaning": "ワンパク・いたずら者", "example": "", "in_sentences": false}
   ]
 }

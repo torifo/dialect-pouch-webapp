@@ -17,7 +17,7 @@
     {"headword": "ごっつい", "reading": "ごっつい", "meaning": "とても・すごい", "example": "ごっついのう"},
     {"headword": "さんこ", "reading": "さんこ", "meaning": "散らかっている状態", "example": "さんこにしとらんとなおしよ"},
     {"headword": "じっき", "reading": "じっき", "meaning": "すぐ", "example": "じっきに帰ってくっさかい"},
-    {"headword": "しんどい", "reading": "しんどい", "meaning": "疲れた", "example": "今日はしんどかったのう"},
+    {"headword": "しんどい", "reading": "しんどい", "meaning": "疲れた", "example": "今日はしんどかったのう", "in_sentences": false},
     {"headword": "よーけ", "reading": "よーけ", "meaning": "沢山・いっぱい", "example": ""},
     {"headword": "ぬかす", "reading": "ぬかす", "meaning": "言う", "example": "誰にものぬかしよんなら"},
     {"headword": "わや", "reading": "わや", "meaning": "無茶苦茶", "example": "わやにしくさりおって"}

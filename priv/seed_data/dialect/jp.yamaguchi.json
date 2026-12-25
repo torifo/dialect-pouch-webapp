@@ -12,7 +12,7 @@
   },
   "entries": [
     {"headword": "いけん", "reading": "いけん", "meaning": "いけない・駄目だ", "example": "そねえことしちゃいけん"},
-    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた", "example": ""},
+    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた", "example": "", "in_sentences": false},
     {"headword": "よーけ", "reading": "よーけ", "meaning": "たくさん", "example": "ミカンよーけもろうたでよ"},
     {"headword": "こわい", "reading": "こわい", "meaning": "固い", "example": "この昆布はちいとこわい"},
     {"headword": "たう", "reading": "たう", "meaning": "届く", "example": "このひも、たうか？"},

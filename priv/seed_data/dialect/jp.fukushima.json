@@ -11,11 +11,11 @@
     "observed_at": "2026-06-03"
   },
   "entries": [
-    {"headword": "べ", "reading": "べ", "meaning": "〜しよう・〜だろう", "example": "いこうべ"},
+    {"headword": "べ", "reading": "べ", "meaning": "〜しよう・〜だろう", "example": "いこうべ", "in_sentences": false},
     {"headword": "さ", "reading": "さ", "meaning": "〜へ・〜に（方向）", "example": "町さえぐ"},
     {"headword": "あんべぇわりー", "reading": "あんべぇわりー", "meaning": "具合が悪い・病気", "example": "あんべぇわりーなぁ"},
     {"headword": "めんこい", "reading": "めんこい", "meaning": "かわいい", "example": "めんこい子どもだね"},
-    {"headword": "なじょうだ", "reading": "なじょうだ", "meaning": "どうした", "example": "なじょうしたんだい"},
+    {"headword": "なじょうだ", "reading": "なじょうだ", "meaning": "どうした", "example": "なじょうしたんだい", "in_sentences": false},
     {"headword": "べこ", "reading": "べこ", "meaning": "牛", "example": ""},
     {"headword": "したっけ", "reading": "したっけ", "meaning": "そしたら", "example": "したっけバイバイ"},
     {"headword": "くらすける", "reading": "くらすける", "meaning": "殴る・叩く", "example": "くらつけられっつぉ"},

@@ -102,7 +102,7 @@
     {"headword": "ようけ", "reading": "ようけ", "meaning": "たくさん", "example": ""},
     {"headword": "よばれる", "reading": "よばれる", "meaning": "ご馳走になる", "example": ""},
     {"headword": "よさり", "reading": "よさり", "meaning": "夜", "example": "", "in_sentences": false},
-    {"headword": "よぼる", "reading": "よぼる", "meaning": "叫ぶ・離れた人を声を出して呼ぶ", "example": ""},
+    {"headword": "よぼる", "reading": "よぼる", "meaning": "叫ぶ・離れた人を声を出して呼ぶ", "example": "", "in_sentences": false},
     {"headword": "わがと", "reading": "わがと", "meaning": "自分で（～する）", "example": "", "in_sentences": false},
     {"headword": "わや", "reading": "わや", "meaning": "めちゃくちゃ", "example": ""}
   ]

@@ -15,7 +15,7 @@
     {"headword": "がや", "reading": "がや", "meaning": "のだ", "example": "こーてきたがや"},
     {"headword": "黄ない", "reading": "", "meaning": "黄色", "example": "うちの車、黄ないげん", "in_sentences": false},
     {"headword": "あいそない", "reading": "あいそない", "meaning": "物足りない・さびしい", "example": ""},
-    {"headword": "あたる", "reading": "あたる", "meaning": "もらえる", "example": "ボーナスがあたる"},
+    {"headword": "あたる", "reading": "あたる", "meaning": "もらえる", "example": "ボーナスがあたる", "in_sentences": false},
     {"headword": "いじくらしい", "reading": "いじくらしい", "meaning": "しつこい・うっとうしい・ウザイ", "example": ""},
     {"headword": "いんぎらーと", "reading": "いんぎらーと", "meaning": "身体を楽にして、ゆったりとくつろぐ様", "example": "", "in_sentences": false},
     {"headword": "おんぼらーと", "reading": "おんぼらーと", "meaning": "ゆったりと存分に", "example": ""},

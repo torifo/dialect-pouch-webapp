@@ -13,7 +13,7 @@
   "entries": [
     {"headword": "しゃっこい", "reading": "しゃっこい", "meaning": "冷たい", "example": ""},
     {"headword": "うるかす", "reading": "うるかす", "meaning": "水に浸してふやかす", "example": ""},
-    {"headword": "おっちゃんこ", "reading": "おっちゃんこ", "meaning": "座る", "example": ""},
+    {"headword": "おっちゃんこ", "reading": "おっちゃんこ", "meaning": "座る", "example": "", "in_sentences": false},
     {"headword": "げっぱ", "reading": "げっぱ", "meaning": "最下位・ビリ", "example": ""},
     {"headword": "じょっぴんかる", "reading": "じょっぴんかる", "meaning": "鍵をかける・戸締まりする", "example": ""},
     {"headword": "つっぺ", "reading": "つっぺ", "meaning": "栓", "example": ""},

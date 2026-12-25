@@ -70,7 +70,7 @@
     {"headword": "ごとある", "reading": "ごとある", "meaning": "みたいだ・ようだ", "example": "中村さんは事情をよう知らんごとある", "in_sentences": false},
     {"headword": "げな", "reading": "げな", "meaning": "なんて・なんだって", "example": "今時チョッキげな言いよったら笑われるよ", "in_sentences": false},
     {"headword": "よる", "reading": "よる", "meaning": "ている・つつある", "example": "そっちに行きよる", "in_sentences": false},
-    {"headword": "ありよる", "reading": "ありよる", "meaning": "やっている・行われている", "example": "東区で起業祭がありようらしいよ"},
+    {"headword": "ありよる", "reading": "ありよる", "meaning": "やっている・行われている", "example": "東区で起業祭がありようらしいよ", "in_sentences": false},
     {"headword": "とる", "reading": "とる", "meaning": "ている・終わっている", "example": "こっちに着いとる", "in_sentences": false},
     {"headword": "きる", "reading": "きる", "meaning": "出来る・能力がある", "example": "計算しきる", "in_sentences": false},
     {"headword": "きらん", "reading": "きらん", "meaning": "出来ない・能力がない", "example": "マニュアル車で坂道発進しきらん", "in_sentences": false},

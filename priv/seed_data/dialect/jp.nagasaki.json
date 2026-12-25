@@ -15,7 +15,7 @@
     {"headword": "たい", "reading": "たい", "meaning": "〜だ（文末詞）", "example": ""},
     {"headword": "ばってん", "reading": "ばってん", "meaning": "けれども", "example": "逆接の接続助詞"},
     {"headword": "ん", "reading": "ん", "meaning": "〜ない（否定）", "example": "行かん＝行かない"},
-    {"headword": "よる", "reading": "よる", "meaning": "〜ている（進行）", "example": "降りよる＝降っている最中"},
+    {"headword": "よる", "reading": "よる", "meaning": "〜ている（進行）", "example": "降りよる＝降っている最中", "in_sentences": false},
     {"headword": "とる", "reading": "とる", "meaning": "〜ている（完了）", "example": "降っとる"},
     {"headword": "か", "reading": "か", "meaning": "〜い（形容詞語尾）", "example": "赤か＝赤い"},
     {"headword": "けん", "reading": "けん", "meaning": "〜から（理由）", "example": "けー・け とも"},

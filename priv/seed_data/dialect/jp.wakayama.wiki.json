@@ -25,7 +25,7 @@
     {"headword": "もて", "reading": "もて", "meaning": "しながら", "example": "", "in_sentences": false},
     {"headword": "ほや", "reading": "ほや", "meaning": "それなら・ほなら", "example": ""},
     {"headword": "やな", "reading": "やな", "meaning": "ないと", "example": "", "in_sentences": false},
-    {"headword": "去んでくる", "reading": "", "meaning": "帰る", "example": "ほな、去んでくるわ"},
+    {"headword": "去んでくる", "reading": "", "meaning": "帰る", "example": "ほな、去んでくるわ", "in_sentences": false},
     {"headword": "ジテコ", "reading": "ジテコ", "meaning": "自転車", "example": ""},
     {"headword": "きいそば", "reading": "きいそば", "meaning": "ラーメン", "example": ""},
     {"headword": "水雪履", "reading": "", "meaning": "ビーチサンダル", "example": ""},

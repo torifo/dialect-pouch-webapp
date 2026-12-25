@@ -24,7 +24,7 @@
     {"headword": "ごす", "reading": "ごす", "meaning": "くれる", "example": ""},
     {"headword": "ぞんぞがさばる", "reading": "ぞんぞがさばる", "meaning": "寒気がする", "example": ""},
     {"headword": "ぞんぞ", "reading": "ぞんぞ", "meaning": "寒気", "example": ""},
-    {"headword": "さばる", "reading": "さばる", "meaning": "つかまる・触る", "example": ""},
+    {"headword": "さばる", "reading": "さばる", "meaning": "つかまる・触る", "example": "", "in_sentences": false},
     {"headword": "たいぎい", "reading": "たいぎい", "meaning": "面倒", "example": "", "in_sentences": false},
     {"headword": "ただもの", "reading": "ただもの", "meaning": "度々・毎度", "example": ""},
     {"headword": "だんだん", "reading": "だんだん", "meaning": "ありがとう・どうも", "example": ""},

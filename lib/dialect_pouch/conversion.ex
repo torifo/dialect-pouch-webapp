@@ -30,12 +30,13 @@ defmodule DialectPouch.Conversion do
   @whole ~w(ありがとうございます ごめんなさい 面倒くさい かわいい 蒸し暑い 違いない いくらい
             ですから いらっしゃいま 入り口 口をき お父さん お母さん 間に合 上手にな つ目
             ください そんなに 本当に もったいない おはようございます なんでも 出かける
-            おなかがいっぱい お腹がいっぱい)
+            おなかがいっぱい お腹がいっぱい なんだか なんとなく ごちそうさまでした 母の日 父の日
+            焼き魚)
   # Only right at the start of a clause (「しかし」, but not in 「もしかして」).
   @opening ~w(そうだ しかし しまった ちゃんと まったく いただきます)
   # The dialect word is used in another way than the standard one it stands for,
   # or the standard one has two readings (「辛い」).
-  @unfit ~w(しよう もらう どうした わかった よくできた めんどう いい加減 辛い 歌 ください 遅い かえる)
+  @unfit ~w(しよう もらう どうした わかった よくできた めんどう いい加減 辛い 歌 ください 遅い かえる カエル)
   @unfit_pairs [
     {"そうだ", "げな"},
     {"違う", "うんにゃ"},
@@ -276,7 +277,9 @@ defmodule DialectPouch.Conversion do
   defp add_plain(acc, char), do: [{:plain, char} | acc]
 
   # 「好きだから」 needs a word that brings its own 「だ」: 「好きじゃけえ」, not 「好きけん」.
-  defp fits_sentences?("だから", headword), do: headword =~ ~r/^(だ|じゃ|や)/u
+  # 「ばってん」 follows the word as it is: 「雨ばってん」.
+  defp fits_sentences?(lemma, headword) when lemma in ~w(だから だけど),
+    do: headword =~ ~r/^(だ|じゃ|や|ばってん)/u
 
   defp fits_sentences?(lemma, headword),
     do: lemma not in @unfit and {lemma, headword} not in @unfit_pairs
@@ -292,7 +295,9 @@ defmodule DialectPouch.Conversion do
   defp fits?(before, rest, form) do
     next = rest |> String.replace_prefix(form, "") |> String.first()
 
+    # 「強くて」 is a form of 「強い」, not the adverb 「強く」.
     String.starts_with?(rest, form) and
+      not (String.ends_with?(form, "く") and next == "て") and
       (form in @whole or
          (not joined?(before, String.first(form)) and not joined?(String.last(form), next))) and
       (form not in @opening or before =~ ~r/^[\s、。！？!?「（(…]?$/u)

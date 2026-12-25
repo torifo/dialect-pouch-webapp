@@ -13,7 +13,7 @@
   "entries": [
     {"headword": "うちなあぐち", "reading": "うちなあぐち", "meaning": "沖縄語", "example": ""},
     {"headword": "カチュン", "reading": "カチュン", "meaning": "書く", "example": ""},
-    {"headword": "トゥイン", "reading": "トゥイン", "meaning": "取る", "example": ""},
+    {"headword": "トゥイン", "reading": "トゥイン", "meaning": "取る", "example": "", "in_sentences": false},
     {"headword": "アン", "reading": "アン", "meaning": "ある", "example": ""},
     {"headword": "ッヤー", "reading": "ッヤー", "meaning": "お前・君", "example": ""},
     {"headword": "ガマグマヤー", "reading": "ガマグマヤー", "meaning": "洞窟に引きこもるもの", "example": ""},

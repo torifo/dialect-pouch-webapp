@@ -19,7 +19,7 @@
     {"headword": "いんで", "reading": "いんで", "meaning": "帰れ・帰って", "example": ""},
     {"headword": "いんでもろて", "reading": "いんでもろて", "meaning": "追い帰せ・かえってもらって（かえっていただいて）", "example": "", "in_sentences": false},
     {"headword": "いんだ", "reading": "いんだ", "meaning": "帰った", "example": ""},
-    {"headword": "かく", "reading": "かく", "meaning": "引く・運ぶ・担ぐ", "example": ""},
+    {"headword": "かく", "reading": "かく", "meaning": "引く・運ぶ・担ぐ", "example": "", "in_sentences": false},
     {"headword": "やんなはい", "reading": "やんなはい", "meaning": "ください", "example": ""},
     {"headword": "つか", "reading": "つか", "meaning": "ちょうだい", "example": ""},
     {"headword": "がいな", "reading": "がいな", "meaning": "ものすごい", "example": "", "in_sentences": false},

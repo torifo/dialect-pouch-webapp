@@ -66,7 +66,7 @@
     {"headword": "げえ", "reading": "げえ", "meaning": "…なあ", "example": "やだげえ", "in_sentences": false},
     {"headword": "げな", "reading": "げな", "meaning": "…だそうだ", "example": "今度お隣の娘さんが結婚するげなで、うちも何かお祝いしたげにゃいかん", "in_sentences": false},
     {"headword": "けっこい", "reading": "けっこい", "meaning": "清潔だ・きれいだ・美しい", "example": "", "in_sentences": false},
-    {"headword": "結構", "reading": "けっこう", "meaning": "結局", "example": ""},
+    {"headword": "結構", "reading": "けっこう", "meaning": "結局", "example": "", "in_sentences": false},
     {"headword": "けなるい", "reading": "けなるい", "meaning": "うらやましい", "example": ""},
     {"headword": "消やす", "reading": "けやす", "meaning": "消す", "example": ""},
     {"headword": "こうこう", "reading": "こうこう", "meaning": "お新香・漬物（特に沢庵漬）", "example": ""},

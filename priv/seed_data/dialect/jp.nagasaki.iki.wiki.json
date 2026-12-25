@@ -25,7 +25,7 @@
     {"headword": "えらかす", "reading": "えらかす", "meaning": "騙す", "example": ""},
     {"headword": "おおばんげーな", "reading": "おおばんげーな", "meaning": "大それた", "example": ""},
     {"headword": "おし", "reading": "おし", "meaning": "お前", "example": ""},
-    {"headword": "おろよか", "reading": "おろよか", "meaning": "よくない・弱い・ボロだ", "example": ""},
+    {"headword": "おろよか", "reading": "おろよか", "meaning": "よくない・弱い・ボロだ", "example": "", "in_sentences": false},
     {"headword": "かくべつ", "reading": "かくべつ", "meaning": "大した事ないさま", "example": "せっかくもろうたばって、あら、格別なもんじゃった。", "in_sentences": false},
     {"headword": "かわさ", "reading": "かわさ", "meaning": "卵焼き", "example": ""},
     {"headword": "ぎゅうらしい", "reading": "ぎゅうらしい", "meaning": "騒々しい", "example": ""},

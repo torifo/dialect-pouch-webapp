@@ -63,7 +63,7 @@
     {"headword": "ウッチャラカス", "reading": "ウッチャラカス", "meaning": "ほったらかす", "example": ""},
     {"headword": "エー", "reading": "エー", "meaning": "嘔吐のこと", "example": "", "in_sentences": false},
     {"headword": "エーガナ", "reading": "エーガナ", "meaning": "よいよ", "example": "", "in_sentences": false},
-    {"headword": "エガム", "reading": "エガム", "meaning": "曲がる", "example": ""},
+    {"headword": "エガム", "reading": "エガム", "meaning": "曲がる", "example": "", "in_sentences": false},
     {"headword": "エゲチナイ", "reading": "エゲチナイ", "meaning": "人情味なし", "example": "", "in_sentences": false},
     {"headword": "エゴイ", "reading": "エゴイ", "meaning": "えらがらい", "example": ""},
     {"headword": "エベタレ", "reading": "エベタレ", "meaning": "いつでも", "example": ""},

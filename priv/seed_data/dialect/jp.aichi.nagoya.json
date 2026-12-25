@@ -13,7 +13,7 @@
   "entries": [
     {"headword": "がや", "reading": "がや", "meaning": "〜だね（感動）", "example": "雪が降っとるがや"},
     {"headword": "だで", "reading": "だで", "meaning": "〜だから", "example": "そこだでね"},
-    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・しんどい", "example": "えらかったねぇ"},
+    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・しんどい", "example": "えらかったねぇ", "in_sentences": false},
     {"headword": "ようけ", "reading": "ようけ", "meaning": "たくさん", "example": "ようけ来やぁした"},
     {"headword": "やっとかめ", "reading": "やっとかめ", "meaning": "久しぶり", "example": "やっとかめだなも"},
     {"headword": "ほかす", "reading": "ほかす", "meaning": "捨てる", "example": "ゴミをほかす"},
@@ -22,9 +22,9 @@
     {"headword": "おみゃあ", "reading": "おみゃあ", "meaning": "お前", "example": "おみゃあさん"},
     {"headword": "ぬくとい", "reading": "ぬくとい", "meaning": "温かい", "example": "ぬくとい飲み物"},
     {"headword": "こわい", "reading": "こわい", "meaning": "固い（食べ物）", "example": "ご飯がこわい"},
-    {"headword": "あやすい", "reading": "あやすい", "meaning": "簡単・容易", "example": "あやすいことだ"},
+    {"headword": "あやすい", "reading": "あやすい", "meaning": "簡単・容易", "example": "あやすいことだ", "in_sentences": false},
     {"headword": "どえらい", "reading": "どえらい", "meaning": "すごい・とても", "example": "どえらい雨だなも"},
-    {"headword": "なも", "reading": "なも", "meaning": "〜ですね（丁寧）", "example": "お丈夫だなも"},
+    {"headword": "なも", "reading": "なも", "meaning": "〜ですね（丁寧）", "example": "お丈夫だなも", "in_sentences": false},
     {"headword": "ちゃっと", "reading": "ちゃっと", "meaning": "すぐに・急いで", "example": "ちゃっと来てや"},
     {"headword": "はよ", "reading": "はよ", "meaning": "早く", "example": "はよやらな"},
     {"headword": "わや", "reading": "わや", "meaning": "めちゃくちゃ・台無し", "example": "物がわやになった"}

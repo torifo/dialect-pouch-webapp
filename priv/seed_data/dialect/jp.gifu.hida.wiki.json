@@ -22,7 +22,7 @@
     {"headword": "かに", "reading": "かに", "meaning": "ごめんなさい", "example": ""},
     {"headword": "きんさい", "reading": "きんさい", "meaning": "いらっしゃい", "example": ""},
     {"headword": "くつばかしい", "reading": "くつばかしい", "meaning": "くすぐったい", "example": ""},
-    {"headword": "来る", "reading": "", "meaning": "行く", "example": ""},
+    {"headword": "来る", "reading": "", "meaning": "行く", "example": "", "in_sentences": false},
     {"headword": "げばいた", "reading": "げばいた", "meaning": "失敗した", "example": ""},
     {"headword": "こわい", "reading": "こわい", "meaning": "恥ずかしい・心配な・嫌な", "example": "ほーれんそーで ねで こわいな。"},
     {"headword": "さがし", "reading": "さがし", "meaning": "竹馬", "example": ""},

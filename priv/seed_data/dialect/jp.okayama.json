@@ -13,10 +13,10 @@
   "entries": [
     {"headword": "でーれー", "reading": "でーれー", "meaning": "すごい・とても", "example": "でーれーでけえ＝すごく大きい"},
     {"headword": "おえん", "reading": "おえん", "meaning": "いけない・だめ", "example": "そねーなことーしちゃー、おえん"},
-    {"headword": "けん", "reading": "けん", "meaning": "〜だから（理由）", "example": "けー とも言う"},
+    {"headword": "けん", "reading": "けん", "meaning": "〜だから（理由）", "example": "けー とも言う", "in_sentences": false},
     {"headword": "じゃ", "reading": "じゃ", "meaning": "〜だ（断定）", "example": "これはえーじゃ"},
     {"headword": "ぼっけー", "reading": "ぼっけー", "meaning": "ものすごい", "example": "ぼっけー腫れもの"},
-    {"headword": "もんげー", "reading": "もんげー", "meaning": "とんでもない・ものすごい", "example": ""},
+    {"headword": "もんげー", "reading": "もんげー", "meaning": "とんでもない・ものすごい", "example": "", "in_sentences": false},
     {"headword": "わや", "reading": "わや", "meaning": "無茶苦茶", "example": "わやなことゆーたら、おえんで"},
     {"headword": "なんぼ", "reading": "なんぼ", "meaning": "いくら", "example": "なんぼ何でも"},
     {"headword": "たいぎい", "reading": "たいぎい", "meaning": "面倒くさい", "example": "明日の運動会、たいぎーのー"},

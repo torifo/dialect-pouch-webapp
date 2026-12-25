@@ -25,7 +25,7 @@
     {"headword": "おらん", "reading": "おらん", "meaning": "いない", "example": "あんなはおるかい＝あの人はいますか"},
     {"headword": "はぶてる", "reading": "はぶてる", "meaning": "すねる・腹を立てる", "example": "そがぁにはぶてんなさんなや"},
     {"headword": "わや", "reading": "わや", "meaning": "めちゃくちゃ", "example": "わやすんなや"},
-    {"headword": "ちぃたぁ", "reading": "ちぃたぁ", "meaning": "少し", "example": "ちぃたぁゆうことを聞け"},
+    {"headword": "ちぃたぁ", "reading": "ちぃたぁ", "meaning": "少し", "example": "ちぃたぁゆうことを聞け", "in_sentences": false},
     {"headword": "みやすい", "reading": "みやすい", "meaning": "簡単な", "example": "そりゃみやすいの"},
     {"headword": "こまい", "reading": "こまい", "meaning": "小さい", "example": "肝っ玉こまいのぉ"},
     {"headword": "よう", "reading": "よう", "meaning": "しばしば・たくさん", "example": "ようこの辺散歩しよる"}

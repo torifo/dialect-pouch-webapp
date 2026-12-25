@@ -11,12 +11,12 @@
     "observed_at": "2026-06-03"
   },
   "entries": [
-    {"headword": "きときと", "reading": "きときと", "meaning": "新鮮な", "example": "きときとな魚やね"},
+    {"headword": "きときと", "reading": "きときと", "meaning": "新鮮な", "example": "きときとな魚やね", "in_sentences": false},
     {"headword": "だら", "reading": "だら", "meaning": "ばか", "example": "だらないがけ"},
     {"headword": "ねね", "reading": "ねね", "meaning": "赤ちゃん・子供", "example": ""},
-    {"headword": "あたる", "reading": "あたる", "meaning": "もらう", "example": "小遣いがあたる"},
+    {"headword": "あたる", "reading": "あたる", "meaning": "もらう", "example": "小遣いがあたる", "in_sentences": false},
     {"headword": "ちんちんかく", "reading": "ちんちんかく", "meaning": "正座する", "example": "ちんちんかかれんか"},
-    {"headword": "まいけ", "reading": "まいけ", "meaning": "〜しよう（勧誘）", "example": "行こまいけ"},
+    {"headword": "まいけ", "reading": "まいけ", "meaning": "〜しよう（勧誘）", "example": "行こまいけ", "in_sentences": false},
     {"headword": "され", "reading": "され", "meaning": "〜しなさい", "example": "富山にこられ"},
     {"headword": "け", "reading": "け", "meaning": "〜ですか（疑問）", "example": "知っとっけ？"},
     {"headword": "ちゃ", "reading": "ちゃ", "meaning": "〜よ・〜ね", "example": "そんながいちゃ"},

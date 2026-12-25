@@ -11,7 +11,7 @@
     "observed_at": "2026-06-04"
   },
   "entries": [
-    {"headword": "こっせん", "reading": "こっせん", "meaning": "同意を求める表現", "example": ""},
+    {"headword": "こっせん", "reading": "こっせん", "meaning": "同意を求める表現", "example": "", "in_sentences": false},
     {"headword": "てげ", "reading": "てげ", "meaning": "とても", "example": ""},
     {"headword": "てげてげ", "reading": "てげてげ", "meaning": "そこそこ・適当に", "example": ""},
     {"headword": "よだきい", "reading": "よだきい", "meaning": "面倒くさくてだるい", "example": ""},
@@ -19,7 +19,7 @@
     {"headword": "ひん", "reading": "ひん", "meaning": "とても", "example": "接頭詞"},
     {"headword": "ほんじゃまこち", "reading": "ほんじゃまこち", "meaning": "本当に", "example": ""},
     {"headword": "じゃひか", "reading": "じゃひか", "meaning": "ですか", "example": ""},
-    {"headword": "げな", "reading": "げな", "meaning": "伝聞・推測", "example": ""},
+    {"headword": "げな", "reading": "げな", "meaning": "伝聞・推測", "example": "", "in_sentences": false},
     {"headword": "と", "reading": "と", "meaning": "〜の（疑問の終助詞）", "example": ""},
     {"headword": "け", "reading": "け", "meaning": "〜か（疑問の終助詞）", "example": ""},
     {"headword": "が", "reading": "が", "meaning": "〜よ（終助詞）", "example": ""},

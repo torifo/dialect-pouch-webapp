@@ -4,11 +4,11 @@
 #
 # Loads the region tree (regions_seed.json) then the cited default dialect
 # entries (dialect/*.json). Safe to run again: regions are skipped if their path
-# exists, entries if their slug does.
+# exists, entries if their slug does. Only `in_sentences` is brought up to date.
 
 require Logger
 
-alias DialectPouch.{Conversion, Dictionary, Regions}
+alias DialectPouch.{Conversion, Dictionary, Regions, Repo}
 
 seed_dir = Path.join(:code.priv_dir(:dialect_pouch), "seed_data")
 
@@ -61,7 +61,13 @@ Logger.info("Regions seeded: #{length(regions)} declared")
       Enum.reduce(data["entries"], acc, fn e, totals ->
         slug = Dictionary.slug("#{e["headword"]}-#{label}")
 
-        if Dictionary.get_by_slug_admin(slug) do
+        in_sentences = Map.get(e, "in_sentences", true)
+
+        if entry = Dictionary.get_by_slug_admin(slug) do
+          for %{gloss: gloss} = sense <- entry.senses, gloss == e["meaning"] do
+            sense |> Ecto.Changeset.change(in_sentences: in_sentences) |> Repo.update!()
+          end
+
           %{totals | skipped: totals.skipped + 1}
         else
           attrs = %{
@@ -73,7 +79,7 @@ Logger.info("Regions seeded: #{length(regions)} declared")
               %{
                 gloss: e["meaning"],
                 standard_lemma: Conversion.primary_lemma(e["meaning"]),
-                in_sentences: Map.get(e, "in_sentences", true)
+                in_sentences: in_sentences
               }
             ],
             examples:

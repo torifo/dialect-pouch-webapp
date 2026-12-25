@@ -12,7 +12,7 @@
   },
   "entries": [
     {"headword": "おっかね", "reading": "おっかね", "meaning": "怖い", "example": "おっかねがった＝怖かった"},
-    {"headword": "べ", "reading": "べ", "meaning": "〜だろう・〜しよう", "example": "推量・意志・勧誘"},
+    {"headword": "べ", "reading": "べ", "meaning": "〜だろう・〜しよう", "example": "推量・意志・勧誘", "in_sentences": false},
     {"headword": "っす", "reading": "っす", "meaning": "〜です（丁寧）", "example": "えく゜っす＝行きます"},
     {"headword": "ね", "reading": "ね", "meaning": "〜ない", "example": "買わんなえ＝買えない"},
     {"headword": "んだ", "reading": "んだ", "meaning": "そうだ", "example": "んだず／んだじゅー／んだっそ（地域差）"}

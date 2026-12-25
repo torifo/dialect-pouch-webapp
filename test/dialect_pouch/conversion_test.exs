@@ -110,16 +110,24 @@ defmodule DialectPouch.ConversionTest do
         {"いっき", "すぐに"},
         {"こぴっと", "ちゃんと"},
         {"さー", "茶"},
-        {"ほんなこつ", "本当"}
+        {"ほんなこつ", "本当"},
+        {"げぇに", "強く"},
+        {"どんびき", "カエル"},
+        {"ほなけんど", "だけど"},
+        {"なんや", "なんだ"}
       ]
 
       for {{word, lemma}, n} <- Enum.with_index(words), do: pub!(word, lemma, "w-#{n}", [hiro.id])
 
-      for text <- ~w(東京の家 もしかして 間違いない 高いくらい ありがとうございます まっすぐに 赤ちゃんと お茶 本当に) do
+      for text <- ~w(東京の家 もしかして 間違いない 高いくらい ありがとうございます まっすぐに 赤ちゃんと お茶 本当に
+                      風が強くて 家へ帰る 好きだけど なんだか) do
         assert Conversion.convert_sentence_by_region(text) == [], text
       end
 
       assert lines("しかし、東には誰もいない") == %{"広島県" => "ばってん、あがりには誰もおらん"}
+
+      pub!("ばってん", "だけど", "w-but", [hiro.id])
+      assert lines("雨だけど") == %{"広島県" => "雨ばってん"}
     end
 
     test "a word marked as unfit is found by meaning, but not put into sentences", %{hiro: hiro} do

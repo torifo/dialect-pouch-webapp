@@ -26,7 +26,7 @@
     {"headword": "げな", "reading": "げな", "meaning": "そうだ", "example": "明日は雨の降るげなけん、傘ば持って行っとかな（いかん）よ", "in_sentences": false},
     {"headword": "ごたー", "reading": "ごたー", "meaning": "みたいだ・たい", "example": "留め具がぱげとうごたーね", "in_sentences": false},
     {"headword": "ごと", "reading": "ごと", "meaning": "みたいに・ように", "example": "馬鹿んごと、ピーピー家で笛ば吹くな", "in_sentences": false},
-    {"headword": "かったりこうたい", "reading": "かったりこうたい", "meaning": "交互に・交代交替", "example": ""},
+    {"headword": "かったりこうたい", "reading": "かったりこうたい", "meaning": "交互に・交代交替", "example": "", "in_sentences": false},
     {"headword": "こす", "reading": "こす", "meaning": "こすいこと", "example": ""},
     {"headword": "せこ", "reading": "せこ", "meaning": "せこいこと", "example": ""},
     {"headword": "ちかちか", "reading": "ちかちか", "meaning": "チクチク", "example": ""},

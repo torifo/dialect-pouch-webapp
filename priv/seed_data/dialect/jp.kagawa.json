@@ -11,7 +11,7 @@
     "observed_at": "2026-06-03"
   },
   "entries": [
-    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・しんどい", "example": "えろうて動けんわ"},
+    {"headword": "えらい", "reading": "えらい", "meaning": "疲れた・しんどい", "example": "えろうて動けんわ", "in_sentences": false},
     {"headword": "けん", "reading": "けん", "meaning": "〜から（理由）", "example": "暑いきん、クーラーつけようで"},
     {"headword": "すかん", "reading": "すかん", "meaning": "好かない・嫌い", "example": "私納豆すかんのや"},
     {"headword": "たいぎ", "reading": "たいぎ", "meaning": "面倒", "example": "宿題するんたいぎなわ"},

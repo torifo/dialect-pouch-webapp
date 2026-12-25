@@ -20,9 +20,9 @@
     {"headword": "さっちゃ", "reading": "さっちゃ", "meaning": "強いて・無理に", "example": ""},
     {"headword": "しちくじい", "reading": "しちくじい", "meaning": "しつこい", "example": ""},
     {"headword": "しょうもねえ", "reading": "しょうもねえ", "meaning": "つまらない", "example": ""},
-    {"headword": "よだきい", "reading": "よだきい", "meaning": "めんどう・疲れた", "example": ""},
+    {"headword": "よだきい", "reading": "よだきい", "meaning": "めんどう・疲れた", "example": "", "in_sentences": false},
     {"headword": "ほかる", "reading": "ほかる", "meaning": "捨てる", "example": ""},
     {"headword": "びこ", "reading": "びこ", "meaning": "娘", "example": ""},
-    {"headword": "むげねえ", "reading": "むげねえ", "meaning": "かわいそう", "example": ""}
+    {"headword": "むげねえ", "reading": "むげねえ", "meaning": "かわいそう", "example": "", "in_sentences": false}
   ]
 }

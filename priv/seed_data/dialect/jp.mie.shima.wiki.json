@@ -29,7 +29,7 @@
     {"headword": "まめ", "reading": "まめ", "meaning": "シッタカという貝", "example": "", "in_sentences": false},
     {"headword": "もうれん", "reading": "もうれん", "meaning": "妖怪", "example": ""},
     {"headword": "やー", "reading": "やー", "meaning": "母・妻", "example": "", "in_sentences": false},
-    {"headword": "やい気", "reading": "", "meaning": "元気・やる気・威勢", "example": ""},
+    {"headword": "やい気", "reading": "", "meaning": "元気・やる気・威勢", "example": "", "in_sentences": false},
     {"headword": "わや", "reading": "わや", "meaning": "駄目", "example": "わやにする"},
     {"headword": "あばばい", "reading": "あばばい", "meaning": "まぶしい", "example": ""},
     {"headword": "おそがい", "reading": "おそがい", "meaning": "恐ろしい", "example": ""},
