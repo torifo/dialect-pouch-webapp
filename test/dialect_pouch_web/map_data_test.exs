@@ -5,12 +5,18 @@ defmodule DialectPouchWeb.MapDataTest do
 
   test "names stay readable (4.5:1) on every tile color and step" do
     for %{path: path, region: region, name: name} <- MapData.tiles(%{}),
-        count <- [1, 6, 11, 18] do
+        count <- [1, 31, 101, 201] do
       "background:" <> rest = path |> MapData.pref_color(region) |> MapData.heat_tone(count)
       [background, "color:" <> text | _] = String.split(rest, ";")
 
       assert contrast(background, text) >= 4.5, "#{name} #{count}件: #{background} / #{text}"
     end
+  end
+
+  test "every prefecture has a place of its own on the board" do
+    tiles = MapData.tiles(%{})
+    assert length(tiles) == 47
+    assert tiles |> Enum.uniq_by(&{&1.col, &1.row}) |> length() == 47
   end
 
   test "sorts regions north to south, unknown ones last" do

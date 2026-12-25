@@ -375,7 +375,7 @@ select.field {
 .jmap__board {
   display: grid; gap: 4px;
   grid-template-columns: repeat(13, minmax(0, 1fr));
-  grid-template-rows: 44px 8px repeat(9, 44px) 8px 44px; /* 2 行目と 12 行目は海 */
+  grid-template-rows: 80px 8px repeat(9, 44px) 8px 44px; /* 1 行目は北海道だけ。2 行目と 12 行目は海 */
 }
 .jtile {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -385,6 +385,7 @@ a.jtile:hover { z-index: 1; translate: 0 -2px; scale: 1.1; box-shadow: var(--sha
 .jtile--none { color: var(--ink-soft); border: 1px dashed var(--color-surface-border-strong); }
 .jtile__name { font-size: 12px; font-weight: 700; letter-spacing: -.04em; white-space: nowrap; }
 .jtile__count { font-family: var(--font-en); font-size: 12px; }
+.jtile[href$=".hokkaido"] .jtile__name { font-size: 16px; letter-spacing: 0; }
 .jmap__about { grid-area: 1 / 1 / 7 / 10; font-size: var(--fs-xs); line-height: 1.7; color: var(--ink-soft); }
 .jmap__about p { max-width: 22em; margin: 0; }
 .jmap__about .jmap__key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 10px; }
@@ -394,7 +395,7 @@ a.jtile:hover { z-index: 1; translate: 0 -2px; scale: 1.1; box-shadow: var(--sha
   /* 13 列を画面に収めるので 1 枚が細い。県名は縦書きにして 12px を保ち、件数は下の一覧で見せる */
   .jmap__board { gap: 3px 2px; margin-inline: -9px; }
   .jmap__about { padding-left: 9px; }
-  .jtile { writing-mode: vertical-rl; }
+  .jtile:not([href$=".hokkaido"]) { writing-mode: vertical-rl; }
   .jtile__name { letter-spacing: 0; }
   .jtile__count { display: none; }
 }
