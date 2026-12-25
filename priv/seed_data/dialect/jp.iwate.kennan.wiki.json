@@ -1,0 +1,26 @@
+{
+  "region_path": "jp.iwate.kennan",
+  "region_name": "県南",
+  "prefecture": "岩手県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/岩手県南部方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "なむす", "reading": "なむす", "meaning": "ですね", "example": "きょー さむいなむす", "in_sentences": false},
+    {"headword": "でござりす", "reading": "でござりす", "meaning": "でございます", "example": "", "in_sentences": false},
+    {"headword": "えす", "reading": "えす", "meaning": "ます", "example": "いぎえす"},
+    {"headword": "ござりす", "reading": "ござりす", "meaning": "おいでになる", "example": ""},
+    {"headword": "ござらっしゃい", "reading": "ござらっしゃい", "meaning": "来てください・行ってください", "example": ""},
+    {"headword": "おあがんなっしぇ", "reading": "おあがんなっしぇ", "meaning": "召し上がってください", "example": ""},
+    {"headword": "けらっしぇ", "reading": "けらっしぇ", "meaning": "下さい", "example": ""},
+    {"headword": "あげず", "reading": "あげず", "meaning": "トンボ", "example": ""},
+    {"headword": "まつぽんぐり", "reading": "まつぽんぐり", "meaning": "松かさ", "example": ""},
+    {"headword": "さぐず", "reading": "さぐず", "meaning": "糠", "example": ""},
+    {"headword": "ろーじ", "reading": "ろーじ", "meaning": "庭", "example": ""}
+  ]
+}

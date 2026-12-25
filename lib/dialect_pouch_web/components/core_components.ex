@@ -560,8 +560,15 @@ defmodule DialectPouchWeb.CoreComponents do
     if reading not in [nil, "", headword], do: reading
   end
 
-  @doc "「確定」 or 「真偽未確認」. Entries without provenance count as unconfirmed."
+  @doc """
+  「確定」, 「ユーザー投稿・未確認」 or 「真偽未確認」. Entries without provenance count as
+  unconfirmed.
+  """
   attr :provenance, :any, required: true
+
+  def reliability_badge(%{provenance: %{kind: :user}} = assigns) do
+    ~H|<span class="badge badge--user">ユーザー投稿・未確認</span>|
+  end
 
   def reliability_badge(assigns) do
     ~H"""
@@ -584,6 +591,32 @@ defmodule DialectPouchWeb.CoreComponents do
   def remark_kind_label(:reading), do: "読みが違う"
   def remark_kind_label(:region), do: "地域が違う"
   def remark_kind_label(:other), do: "その他"
+
+  @doc """
+  An invitation to teach the site a word: a line that opens the form in place. The
+  line is the button's label, so it has to make sense on its own.
+  """
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :action, :string, required: true
+  slot :inner_block, required: true
+
+  def teach(assigns) do
+    ~H"""
+    <details id={@id} class="teach" phx-mounted={JS.ignore_attributes(["open"])}>
+      <summary class="teach__ask">
+        <%!-- id に文を入れるのは、問いが替わったときに作り直して、動きを見せるため --%>
+        <span id={"#{@id}-title-#{:erlang.phash2(@title)}"} class="teach__title">{@title}</span>
+        <span class="btn btn--ghost">
+          <.icon name="hero-plus" class="teach__plus size-5" />
+          <span class="teach__open">{@action}</span>
+          <span class="teach__close">閉じる</span>
+        </span>
+      </summary>
+      <div class="teach__body">{render_slot(@inner_block)}</div>
+    </details>
+    """
+  end
 
   @doc "Search box with its icon. Sits in a `.searchbar` form next to the submit button."
   attr :id, :string, required: true
@@ -639,7 +672,9 @@ defmodule DialectPouchWeb.CoreComponents do
       <div class="jmap__board">
         <%!-- 地図の左上は海で空くので、読み方と色の見分けをそこに置く --%>
         <div class="jmap__about">
-          <p>地名を押すと、その地域の方言が見られます。色が濃いほど数が多く、点線の地域は最初のことばを待っています。</p>
+          <p>
+            地名を押すと、その地域の方言が見られます。色が濃いほど、ことばの数が多い地域です。<span :if={Enum.any?(@tiles, &(&1.count == 0))}>点線の地域は、最初のことばを待っています。</span>
+          </p>
           <p class="jmap__key">
             <span :for={r <- @regions}><i style={"background:#{r.color}"}></i>{r.region}</span>
           </p>
@@ -660,7 +695,7 @@ defmodule DialectPouchWeb.CoreComponents do
             navigate={"/contribute?region=" <> t.path}
             class="jtile jtile--none"
             style={"grid-column:#{t.col};grid-row:#{t.row}"}
-            aria-label={"#{t.name} まだ0件。ことばを投稿する"}
+            aria-label={"#{t.name} まだ0件。ことばを教える"}
           >
             <span class="jtile__name">{t.name}</span>
             <span class="jtile__count">0</span>

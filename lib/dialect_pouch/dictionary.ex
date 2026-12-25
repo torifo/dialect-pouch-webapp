@@ -153,6 +153,42 @@ defmodule DialectPouch.Dictionary do
     )
   end
 
+  @doc """
+  The published entry for `headword` in exactly this region, or nil. With `gloss`,
+  only one that has this very meaning.
+  """
+  def get_in_region(headword, region_path, gloss \\ nil) do
+    meaning = if gloss, do: dynamic([sense: s], s.gloss == ^gloss), else: true
+
+    Repo.one(
+      from e in Entry,
+        join: er in assoc(e, :entry_regions),
+        join: r in assoc(er, :region),
+        left_join: s in assoc(e, :senses),
+        as: :sense,
+        where: e.headword == ^headword and r.path == ^region_path and e.status == :published,
+        where: ^meaning,
+        order_by: e.id,
+        limit: 1,
+        preload: ^@preloads
+    )
+  end
+
+  @doc "Which of the standard words `lemmas` have a published entry in the region or beneath it."
+  def lemmas_in_subtree(lemmas, region_path) do
+    region_ids = Regions.subtree_ids(region_path)
+
+    Repo.all(
+      from e in Entry,
+        join: s in assoc(e, :senses),
+        join: er in assoc(e, :entry_regions),
+        where: s.standard_lemma in ^lemmas and er.region_id in ^region_ids,
+        where: e.status == :published,
+        distinct: true,
+        select: s.standard_lemma
+    )
+  end
+
   @doc "List unmoderated (draft) entries for curators."
   def list_pending(limit \\ 100) do
     Repo.all(
@@ -205,7 +241,7 @@ defmodule DialectPouch.Dictionary do
             on: er.entry_id == e.id,
             where: er.region_id in ^ids and e.status == :published,
             distinct: true,
-            order_by: [asc: e.headword],
+            order_by: [asc: e.headword, asc: e.id],
             limit: ^limit,
             preload: ^@preloads
         )
@@ -225,7 +261,8 @@ defmodule DialectPouch.Dictionary do
         on: er.region_id == d.id,
         join: e in assoc(er, :entry),
         where: e.status == :published,
-        group_by: r.path,
+        # By id, not by path: sorting text took most of the time.
+        group_by: r.id,
         select: {r.path, count(e.id, :distinct)}
     )
     |> Map.new()

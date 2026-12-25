@@ -70,7 +70,11 @@ Logger.info("Regions seeded: #{length(regions)} declared")
             status: :published,
             slug: slug,
             senses: [
-              %{gloss: e["meaning"], standard_lemma: Conversion.primary_lemma(e["meaning"])}
+              %{
+                gloss: e["meaning"],
+                standard_lemma: Conversion.primary_lemma(e["meaning"]),
+                in_sentences: Map.get(e, "in_sentences", true)
+              }
             ],
             examples:
               case e["example"] do

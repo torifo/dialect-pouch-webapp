@@ -1,0 +1,40 @@
+{
+  "region_path": "jp.osaka.senshu",
+  "region_name": "泉州",
+  "prefecture": "大阪府",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/泉州弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "あるがな", "reading": "あるがな", "meaning": "あるじゃないか", "example": "", "in_sentences": false},
+    {"headword": "あらし", "reading": "あらし", "meaning": "あるじゃないか", "example": "ここにあらして", "in_sentences": false},
+    {"headword": "やす", "reading": "やす", "meaning": "です", "example": "いまいたばかりやす"},
+    {"headword": "ごし", "reading": "ごし", "meaning": "ごと", "example": ""},
+    {"headword": "わして", "reading": "わして", "meaning": "じゃないか", "example": "しやないわして", "in_sentences": false},
+    {"headword": "わし", "reading": "わし", "meaning": "わい", "example": "しょーがないわし"},
+    {"headword": "やし", "reading": "やし", "meaning": "んだよ", "example": "", "in_sentences": false},
+    {"headword": "おもしゃい", "reading": "おもしゃい", "meaning": "面白い", "example": ""},
+    {"headword": "うら", "reading": "うら", "meaning": "私", "example": "", "in_sentences": false},
+    {"headword": "われ", "reading": "われ", "meaning": "あなた", "example": ""},
+    {"headword": "あらくたい", "reading": "あらくたい", "meaning": "荒っぽい", "example": ""},
+    {"headword": "がら", "reading": "がら", "meaning": "小石", "example": ""},
+    {"headword": "すがき", "reading": "すがき", "meaning": "床下", "example": ""},
+    {"headword": "てんない", "reading": "てんない", "meaning": "賄賂", "example": ""},
+    {"headword": "そこまめ", "reading": "そこまめ", "meaning": "落花生", "example": ""},
+    {"headword": "パッツン", "reading": "パッツン", "meaning": "パトカー", "example": "パッツンに追いかけられてん"},
+    {"headword": "エグい", "reading": "エグい", "meaning": "大変だ", "example": "ホンマかいな! そらエグいな", "in_sentences": false},
+    {"headword": "バリ", "reading": "バリ", "meaning": "本当に", "example": "ホンマやて! バリエグかったし"},
+    {"headword": "ちみたい", "reading": "ちみたい", "meaning": "冷たい・寒い", "example": "けや、ちみたいなあ"},
+    {"headword": "つくもろ", "reading": "つくもろ", "meaning": "暖まろう", "example": "早よ家もって風呂でつくもろ"},
+    {"headword": "かんご", "reading": "かんご", "meaning": "買い物籠", "example": "買うてきてくれんやったらよー、かんご持って行きよー"},
+    {"headword": "ツレ", "reading": "ツレ", "meaning": "友達", "example": "うち、これからツレとこ行くよっていやじょォ。"},
+    {"headword": "にくそい", "reading": "にくそい", "meaning": "かわいらしくない", "example": "そーけェ、にくそい子ォやのー。"},
+    {"headword": "あいしょ", "reading": "あいしょ", "meaning": "ええっ", "example": "あいしょ、ほんまけ?"},
+    {"headword": "かしこい", "reading": "かしこい", "meaning": "聞き分けのいい", "example": "うちでかしこいのは犬だけやしよー", "in_sentences": false}
+  ]
+}

@@ -86,6 +86,28 @@ defmodule DialectPouchWeb.EntryLiveTest do
     assert LazyHTML.text(list) =~ "「とても」の、ほかの言い方"
   end
 
+  test "the same word can be added for another region by choosing just that", %{conn: conn} do
+    {:ok, jp} = DialectPouch.Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+    attrs = %{name: "新潟県", level: :prefecture, path: "jp.niigata", parent_id: jp.id}
+    {:ok, _} = DialectPouch.Regions.create_region(attrs)
+    entry = pub!(%{headword: "なまら", senses: [%{gloss: "とても・かなり", standard_lemma: "とても"}]})
+
+    {:ok, lv, _html} = live(conn, ~p"/e/#{entry.slug}")
+
+    lv
+    |> form("#entry-same-word form", %{region_path: "jp.niigata", nickname: "えちご"})
+    |> render_submit()
+
+    assert has_element?(lv, "#entry-same-word-success")
+    added = Dictionary.get_in_region("なまら", "jp.niigata")
+    assert [%{gloss: "とても・かなり"}] = added.senses
+    assert added.provenance.kind == :user
+
+    # or another word for the same meaning
+    assert has_element?(lv, "#entry-own-word [name=headword]")
+    refute has_element?(lv, "#entry-own-word [name=meaning]")
+  end
+
   test "only user posts can be reported", %{conn: conn} do
     cited = pub!(%{})
     posted = pub!(%{slug: "posted", provenance: %{kind: :user, reliability: :community}})

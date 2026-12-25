@@ -93,6 +93,9 @@ defmodule DialectPouch.Regions do
 
   def full_name(%Region{name: name}), do: name
 
+  @doc "Every region, with its parent."
+  def list, do: Repo.all(from r in Region, preload: :parent)
+
   @doc "Top-level regions (no parent)."
   def roots do
     Repo.all(from r in Region, where: is_nil(r.parent_id), order_by: r.name)

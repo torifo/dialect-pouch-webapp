@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.tokyo",
+  "region_name": "東京都",
+  "prefecture": "東京都",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/東京方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "じゃん", "reading": "じゃん", "meaning": "じゃないか", "example": "", "in_sentences": false},
+    {"headword": "よか", "reading": "よか", "meaning": "するしか・よりも", "example": "", "in_sentences": false}
+  ]
+}

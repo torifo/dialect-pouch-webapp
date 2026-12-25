@@ -1,0 +1,27 @@
+{
+  "region_path": "jp.aomori.nanbu",
+  "region_name": "南部",
+  "prefecture": "青森県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/八戸弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だじゃ", "reading": "だじゃ", "meaning": "だ", "example": "暇だじゃ。散歩さ行って来るじゃ"},
+    {"headword": "たっきゃ", "reading": "たっきゃ", "meaning": "でしょ・したら", "example": "さっき言ったっきゃな", "in_sentences": false},
+    {"headword": "ごった", "reading": "ごった", "meaning": "だと思う・だろう", "example": "よなが、雨降るごった", "in_sentences": false},
+    {"headword": "たって", "reading": "たって", "meaning": "けれども・といっても", "example": "買い物さ行ぐったって、はぁ時間ねぇべな", "in_sentences": false},
+    {"headword": "さる", "reading": "さる", "meaning": "できる", "example": "壁に寄っかかったらスイッチ押ささった", "in_sentences": false},
+    {"headword": "やだら", "reading": "やだら", "meaning": "とても", "example": ""},
+    {"headword": "したっきゃ", "reading": "したっきゃ", "meaning": "そしたら", "example": ""},
+    {"headword": "せば", "reading": "せば", "meaning": "それじゃあ・またね", "example": ""},
+    {"headword": "やんす", "reading": "やんす", "meaning": "ございます", "example": ""},
+    {"headword": "あんせ", "reading": "あんせ", "meaning": "なさいませ", "example": ""},
+    {"headword": "わんど", "reading": "わんど", "meaning": "私たち", "example": ""},
+    {"headword": "おめだぢ", "reading": "おめだぢ", "meaning": "あなたたち", "example": ""}
+  ]
+}

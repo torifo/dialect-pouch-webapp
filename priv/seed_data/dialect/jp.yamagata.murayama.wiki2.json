@@ -1,0 +1,19 @@
+{
+  "region_path": "jp.yamagata.murayama",
+  "region_name": "村山",
+  "prefecture": "山形県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/村山弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "なして", "reading": "なして", "meaning": "なんで・なぜ", "example": ""},
+    {"headword": "うるかす", "reading": "うるかす", "meaning": "ふやかす", "example": ""},
+    {"headword": "かます", "reading": "かます", "meaning": "かき混ぜる", "example": ""},
+    {"headword": "いち・かっこ", "reading": "いち・かっこ", "meaning": "かっこ・いち", "example": "", "in_sentences": false}
+  ]
+}

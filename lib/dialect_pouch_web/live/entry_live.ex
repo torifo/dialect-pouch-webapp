@@ -4,7 +4,10 @@ defmodule DialectPouchWeb.EntryLive do
   import DialectPouchWeb.ProvenanceComponents
 
   alias DialectPouch.{Dictionary, Feedback, Regions}
-  alias DialectPouchWeb.{ClientIP, MapData}
+  alias DialectPouchWeb.{ClientIP, ContributeForm, MapData}
+
+  # 「とても」 has more than sixty: enough to fill several screens of a phone.
+  @same_meaning_shown 12
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
@@ -20,7 +23,8 @@ defmodule DialectPouchWeb.EntryLive do
      |> assign(:page_title, "「#{entry.headword}」の意味")
      |> assign(:page_description, page_description(entry))
      |> assign(:rate_key, ClientIP.from_socket(socket))
-     |> assign(:same_meaning, same_meaning(entry))
+     |> assign(:same_meaning, Enum.split(same_meaning(entry), @same_meaning_shown))
+     |> assign(:sense, List.first(entry.senses))
      |> assign(:remark_error, nil)
      |> assign(:remark_sent?, false)
      |> assign(:remarks, Feedback.list_remarks(entry.id))}
@@ -103,7 +107,7 @@ defmodule DialectPouchWeb.EntryLive do
         </section>
 
         <section
-          :if={@same_meaning != []}
+          :if={@same_meaning != {[], []}}
           id="entry-same-meaning"
           aria-labelledby="entry-same-meaning-title"
           class="dsec"
@@ -111,16 +115,50 @@ defmodule DialectPouchWeb.EntryLive do
           <h2 id="entry-same-meaning-title" class="dsec__label">
             「{hd(@entry.senses).standard_lemma}」の、ほかの言い方
           </h2>
-          <div class="regrid">
-            <.link
-              :for={{e, region} <- @same_meaning}
-              navigate={~p"/e/#{e.slug}"}
-              class="regrid__item regrid__item--word"
-            >
-              <span class="regrid__name">{e.headword}</span>
-              <span class="regrid__count">{Regions.full_name(region)}</span>
-            </.link>
-          </div>
+          <.word_grid words={elem(@same_meaning, 0)} />
+          <details
+            :if={elem(@same_meaning, 1) != []}
+            id="entry-same-meaning-more"
+            class="fold"
+            phx-mounted={JS.ignore_attributes(["open"])}
+          >
+            <summary>ほかの言い方をもっと見る（{length(elem(@same_meaning, 1))}件）</summary>
+            <.word_grid words={elem(@same_meaning, 1)} />
+          </details>
+        </section>
+
+        <section :if={@sense} id="entry-teach" aria-labelledby="entry-teach-title" class="dsec">
+          <h2 id="entry-teach-title" class="dsec__label">あなたの地域では？</h2>
+          <.teach
+            id="entry-same-word-box"
+            title={"「#{@entry.headword}」を、ほかの地域でも使いますか？"}
+            action="地域を選ぶ"
+          >
+            <.live_component
+              module={ContributeForm}
+              id="entry-same-word"
+              rate_key={@rate_key}
+              given={
+                %{
+                  "headword" => @entry.headword,
+                  "reading" => @entry.reading,
+                  "meaning" => @sense.gloss
+                }
+              }
+            />
+          </.teach>
+          <.teach
+            id="entry-own-word-box"
+            title={"「#{standard_word(@sense)}」を、あなたの地域では何と言いますか？"}
+            action="教える"
+          >
+            <.live_component
+              module={ContributeForm}
+              id="entry-own-word"
+              rate_key={@rate_key}
+              given={%{"meaning" => standard_word(@sense)}}
+            />
+          </.teach>
         </section>
 
         <section id="entry-provenance" aria-labelledby="entry-provenance-title" class="dsec">
@@ -222,6 +260,27 @@ defmodule DialectPouchWeb.EntryLive do
     </Layouts.app>
     """
   end
+
+  attr :words, :list, required: true, doc: "{entry, region} pairs"
+
+  defp word_grid(assigns) do
+    ~H"""
+    <div class="regrid">
+      <.link
+        :for={{e, region} <- @words}
+        navigate={~p"/e/#{e.slug}"}
+        class="regrid__item regrid__item--word"
+      >
+        <span class="regrid__name">{e.headword}</span>
+        <span class="regrid__count">{Regions.full_name(region)}</span>
+      </.link>
+    </div>
+    """
+  end
+
+  # Meanings such as 「（体が）火照る」 have no single standard word.
+  defp standard_word(%{standard_lemma: lemma}) when lemma not in [nil, ""], do: lemma
+  defp standard_word(%{gloss: gloss}), do: gloss
 
   @impl true
   def handle_event("submit_remark", params, socket) do

@@ -1,0 +1,33 @@
+{
+  "region_path": "jp.kochi",
+  "region_name": "高知県",
+  "prefecture": "高知県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/土佐弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ておーせ", "reading": "ておーせ", "meaning": "…してください", "example": "", "in_sentences": false},
+    {"headword": "にかーらん", "reading": "にかーらん", "meaning": "らしい・まるで…のようだ", "example": "あの店はラーメン屋に変わっちゅうにかあらん", "in_sentences": false},
+    {"headword": "んと", "reading": "んと", "meaning": "しないで…・しないまま…", "example": "", "in_sentences": false},
+    {"headword": "きに", "reading": "きに", "meaning": "から・ので", "example": "あてらぁーの時は、きーの値がしよったきに仕事があったで。"},
+    {"headword": "ちゃあ", "reading": "ちゃあ", "meaning": "も", "example": "誰っちゃあおりゃあせん"},
+    {"headword": "おとやん", "reading": "おとやん", "meaning": "おとうさん", "example": ""},
+    {"headword": "おかやん", "reading": "おかやん", "meaning": "おかあさん", "example": ""},
+    {"headword": "おんちゃん", "reading": "おんちゃん", "meaning": "おじさん", "example": ""},
+    {"headword": "じんま", "reading": "じんま", "meaning": "じじい", "example": ""},
+    {"headword": "ばんば", "reading": "ばんば", "meaning": "ばばあ", "example": ""},
+    {"headword": "ごくどう", "reading": "ごくどう", "meaning": "怠惰者", "example": ""},
+    {"headword": "こればー", "reading": "こればー", "meaning": "これぐらい", "example": ""},
+    {"headword": "そればー", "reading": "そればー", "meaning": "それぐらい", "example": ""},
+    {"headword": "あればー", "reading": "あればー", "meaning": "あれぐらい", "example": ""},
+    {"headword": "どればー", "reading": "どればー", "meaning": "どれぐらい", "example": ""},
+    {"headword": "なんぼばー", "reading": "なんぼばー", "meaning": "いくらぐらい", "example": ""},
+    {"headword": "誰ちゃあ来やせん", "reading": "", "meaning": "誰も来やしない", "example": "", "in_sentences": false},
+    {"headword": "能が悪い", "reading": "", "meaning": "使い勝手が悪い", "example": "このアプリは能が悪い。"}
+  ]
+}

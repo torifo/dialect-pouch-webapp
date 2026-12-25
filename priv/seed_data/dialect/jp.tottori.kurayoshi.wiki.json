@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.tottori.kurayoshi",
+  "region_name": "倉吉",
+  "prefecture": "鳥取県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/倉吉弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だった", "reading": "だった", "meaning": "なかった", "example": "", "in_sentences": false},
+    {"headword": "なんだ", "reading": "なんだ", "meaning": "なかった", "example": "", "in_sentences": false}
+  ]
+}

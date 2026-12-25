@@ -1,0 +1,38 @@
+{
+  "region_path": "jp.hyogo.awaji",
+  "region_name": "淡路",
+  "prefecture": "兵庫県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/淡路弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "シャナイデーカ", "reading": "シャナイデーカ", "meaning": "仕方ないではないか", "example": "", "in_sentences": false},
+    {"headword": "ナハル", "reading": "ナハル", "meaning": "なさる", "example": ""},
+    {"headword": "ツカ", "reading": "ツカ", "meaning": "してください", "example": ""},
+    {"headword": "ツカハル", "reading": "ツカハル", "meaning": "してくださる", "example": ""},
+    {"headword": "ハイリョ", "reading": "ハイリョ", "meaning": "してください", "example": ""},
+    {"headword": "アンギョ", "reading": "アンギョ", "meaning": "あげまよう", "example": "", "in_sentences": false},
+    {"headword": "タンギョ", "reading": "タンギョ", "meaning": "してあげましょう", "example": ""},
+    {"headword": "デッセ", "reading": "デッセ", "meaning": "ですよ", "example": "", "in_sentences": false},
+    {"headword": "オマス", "reading": "オマス", "meaning": "「有る」の丁寧形", "example": "", "in_sentences": false},
+    {"headword": "ンセ", "reading": "ンセ", "meaning": "しましょう", "example": ""},
+    {"headword": "アホ", "reading": "アホ", "meaning": "バカ", "example": ""},
+    {"headword": "チャゲ", "reading": "チャゲ", "meaning": "バカ", "example": ""},
+    {"headword": "ヨソワシイ", "reading": "ヨソワシイ", "meaning": "汚い", "example": ""},
+    {"headword": "センチャ", "reading": "センチャ", "meaning": "便所", "example": ""},
+    {"headword": "ハコ", "reading": "ハコ", "meaning": "便所", "example": ""},
+    {"headword": "ヨーキタノーワレ", "reading": "ヨーキタノーワレ", "meaning": "よくきたねえ、お前は", "example": "", "in_sentences": false},
+    {"headword": "ソンナコトスッカレ", "reading": "ソンナコトスッカレ", "meaning": "そんな事するかいワレ", "example": "", "in_sentences": false},
+    {"headword": "タイコガサ", "reading": "タイコガサ", "meaning": "筍笠", "example": ""},
+    {"headword": "チンチロ", "reading": "チンチロ", "meaning": "松毬", "example": ""},
+    {"headword": "ホトケノウマ", "reading": "ホトケノウマ", "meaning": "蟷螂", "example": ""},
+    {"headword": "ヒアテリアメ", "reading": "ヒアテリアメ", "meaning": "日照雨", "example": ""},
+    {"headword": "ヒダリエテ", "reading": "ヒダリエテ", "meaning": "左利き", "example": ""},
+    {"headword": "イアリ", "reading": "イアリ", "meaning": "蟻", "example": ""}
+  ]
+}

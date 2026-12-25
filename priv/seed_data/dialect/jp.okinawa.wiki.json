@@ -1,0 +1,22 @@
+{
+  "region_path": "jp.okinawa",
+  "region_name": "沖縄県",
+  "prefecture": "沖縄県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/沖縄語",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "うちなあぐち", "reading": "うちなあぐち", "meaning": "沖縄語", "example": ""},
+    {"headword": "カチュン", "reading": "カチュン", "meaning": "書く", "example": ""},
+    {"headword": "トゥイン", "reading": "トゥイン", "meaning": "取る", "example": ""},
+    {"headword": "アン", "reading": "アン", "meaning": "ある", "example": ""},
+    {"headword": "ッヤー", "reading": "ッヤー", "meaning": "お前・君", "example": ""},
+    {"headword": "ガマグマヤー", "reading": "ガマグマヤー", "meaning": "洞窟に引きこもるもの", "example": ""},
+    {"headword": "チブル", "reading": "チブル", "meaning": "頭", "example": "", "in_sentences": false}
+  ]
+}

@@ -85,9 +85,45 @@ defmodule DialectPouch.ContributionsTest do
     assert {:error, :invalid, [:region_path]} = Contributions.create_submission(attrs, "k-region")
   end
 
+  test "a public word is not added again for the same region and meaning" do
+    {:ok, first} = Contributions.create_submission(valid(), "k-same-1")
+    assert {:error, :exists, same} = Contributions.create_submission(valid(), "k-same-2")
+    assert same.id == first.id
+
+    # one that waits for a curator is nobody else's business
+    draft = valid(%{"headword" => "したっけ", "nickname" => ""})
+    {:ok, _} = Contributions.create_submission(draft, "k-same-3")
+    assert {:ok, _} = Contributions.create_submission(draft, "k-same-4")
+  end
+
+  test "a word that only repeats its meaning is not dialect" do
+    attrs = valid(%{"headword" => "とても"})
+    assert {:error, :standard} = Contributions.create_submission(attrs, "k-standard")
+  end
+
+  test "asks only for words the region does not have yet" do
+    assert "くすぐったい" in Contributions.questions("jp.hokkaido")
+
+    # 「怖い」 in the list, 「こわい」 in the entry: the same word
+    for {word, meaning} <- [{"もちょこい", "くすぐったい"}, {"おっかない", "こわい"}] do
+      attrs = valid(%{"headword" => word, "meaning" => meaning})
+      {:ok, _} = Contributions.create_submission(attrs, "k-ask-#{word}")
+    end
+
+    assert Contributions.answers?(%{senses: [%{standard_lemma: "こわい"}]}, "怖い")
+    questions = Contributions.questions("jp.hokkaido")
+    refute "くすぐったい" in questions
+    refute "怖い" in questions
+    assert "捨てる" in questions
+  end
+
   test "rate limits after the per-window maximum" do
     key = "k-rate-#{System.unique_integer([:positive])}"
-    results = for _ <- 1..6, do: Contributions.create_submission(valid(), key)
+
+    results =
+      for n <- 1..6,
+          do: Contributions.create_submission(valid(%{"headword" => "なまら#{n}"}), key)
+
     assert Enum.count(results, &match?({:ok, _}, &1)) == 5
     assert List.last(results) == {:error, :rate_limited}
   end

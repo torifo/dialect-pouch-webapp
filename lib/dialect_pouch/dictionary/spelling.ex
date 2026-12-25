@@ -63,7 +63,7 @@ defmodule DialectPouch.Dictionary.Spelling do
 
   @doc "`word` followed by its other spellings."
   def variants(word) do
-    hiragana = shift(word, ?ァ..?ヶ, -0x60)
+    hiragana = hiragana(word)
 
     listed =
       for typed <- [word, hiragana],
@@ -77,6 +77,9 @@ defmodule DialectPouch.Dictionary.Spelling do
 
     Enum.uniq([word, String.downcase(word), hiragana] ++ listed ++ katakana)
   end
+
+  @doc "`text` with its katakana as hiragana."
+  def hiragana(text), do: shift(text, ?ァ..?ヶ, -0x60)
 
   @doc "LIKE patterns for text that contains `word` in any of its spellings."
   def like_patterns(word), do: Enum.map(variants(word), &("%" <> escape_like(&1) <> "%"))

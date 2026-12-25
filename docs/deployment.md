@@ -35,7 +35,7 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d
 ```
 app は起動時に `migrate -> server` を自動実行する。デプロイ更新は push(CI が GHCR 更新)→ VPS で `pull && up -d`。
 
-初期シード(36地域/740エントリ、出典付き)を投入する場合。すでにある地域・ことばは飛ばすので、
+初期シード(105地域/9,935エントリ、出典付き)を投入する場合。すでにある地域・ことばは飛ばすので、
 `priv/seed_data/` に地域やことばを足したあとも、同じコマンドを流し直す:
 ```bash
 docker exec dialect_pouch_app_prod /app/bin/dialect_pouch eval "DialectPouch.Release.seed()"

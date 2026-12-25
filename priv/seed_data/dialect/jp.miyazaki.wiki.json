@@ -1,0 +1,35 @@
+{
+  "region_path": "jp.miyazaki",
+  "region_name": "宮崎県",
+  "prefecture": "宮崎県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/宮崎弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ぢゃす", "reading": "ぢゃす", "meaning": "です", "example": ""},
+    {"headword": "ぢゃます", "reading": "ぢゃます", "meaning": "です", "example": ""},
+    {"headword": "ござんす", "reading": "ござんす", "meaning": "ございます", "example": ""},
+    {"headword": "ごとある", "reading": "ごとある", "meaning": "…のようだ・…したい", "example": "", "in_sentences": false},
+    {"headword": "げなげな言葉は嘘やげな", "reading": "", "meaning": "推測や伝聞を連発する文言の戒め", "example": "", "in_sentences": false},
+    {"headword": "と？", "reading": "", "meaning": "の?", "example": "明日授業あると?", "in_sentences": false},
+    {"headword": "こっせん?", "reading": "", "meaning": "くない?", "example": "それ、よだきこっせん?", "in_sentences": false},
+    {"headword": "ひんだりぃ", "reading": "ひんだりぃ", "meaning": "とてもだるい", "example": ""},
+    {"headword": "ひったまがった", "reading": "ひったまがった", "meaning": "とてもびっくりした", "example": ""},
+    {"headword": "たまがる", "reading": "たまがる", "meaning": "びっくりする", "example": "ひったまがった"},
+    {"headword": "いー", "reading": "いー", "meaning": "水や泥などが体にかかったときに反射的に発する言葉", "example": "", "in_sentences": false},
+    {"headword": "じゃひか?", "reading": "", "meaning": "ですか?", "example": "", "in_sentences": false},
+    {"headword": "どんげか", "reading": "どんげか", "meaning": "どうにか", "example": ""},
+    {"headword": "こんげ", "reading": "こんげ", "meaning": "こんな", "example": ""},
+    {"headword": "そんげ", "reading": "そんげ", "meaning": "そんな", "example": ""},
+    {"headword": "あんげ", "reading": "あんげ", "meaning": "あんな", "example": ""},
+    {"headword": "どんげ", "reading": "どんげ", "meaning": "どんな", "example": ""},
+    {"headword": "しんきねー", "reading": "しんきねー", "meaning": "いらいらする", "example": "あん人はやるこつがおせぇかいしんきねー", "in_sentences": false},
+    {"headword": "おじい", "reading": "おじい", "meaning": "怖い・恐ろしい", "example": "あん人は気が短けぇかい、何言わるっか分からんからおじいがね"},
+    {"headword": "はげらしい", "reading": "はげらしい", "meaning": "忌々しい・悔しい", "example": ""}
+  ]
+}

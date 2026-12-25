@@ -1,0 +1,36 @@
+{
+  "region_path": "jp.shimane.izumo",
+  "region_name": "出雲",
+  "prefecture": "島根県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/雲伯方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だら", "reading": "だら", "meaning": "だろう", "example": "", "in_sentences": false},
+    {"headword": "さな", "reading": "さな", "meaning": "そうだ", "example": "雨ださな", "in_sentences": false},
+    {"headword": "いぬる", "reading": "いぬる", "meaning": "帰る", "example": ""},
+    {"headword": "おいでる", "reading": "おいでる", "meaning": "行く・来る・いる", "example": "", "in_sentences": false},
+    {"headword": "ござっしゃる", "reading": "ござっしゃる", "meaning": "来る・いる", "example": "", "in_sentences": false},
+    {"headword": "あのさん", "reading": "あのさん", "meaning": "あの人", "example": ""},
+    {"headword": "このさん", "reading": "このさん", "meaning": "この人", "example": ""},
+    {"headword": "おぞい", "reading": "おぞい", "meaning": "怖い・恐ろしい", "example": ""},
+    {"headword": "おちらと", "reading": "おちらと", "meaning": "ゆっくりと", "example": ""},
+    {"headword": "きょとい", "reading": "きょとい", "meaning": "怖い・恐ろしい", "example": "まあ、あの人はきょといわ"},
+    {"headword": "ごす", "reading": "ごす", "meaning": "くれる", "example": ""},
+    {"headword": "ぞんぞがさばる", "reading": "ぞんぞがさばる", "meaning": "寒気がする", "example": ""},
+    {"headword": "ぞんぞ", "reading": "ぞんぞ", "meaning": "寒気", "example": ""},
+    {"headword": "さばる", "reading": "さばる", "meaning": "つかまる・触る", "example": ""},
+    {"headword": "たいぎい", "reading": "たいぎい", "meaning": "面倒", "example": "", "in_sentences": false},
+    {"headword": "ただもの", "reading": "ただもの", "meaning": "度々・毎度", "example": ""},
+    {"headword": "だんだん", "reading": "だんだん", "meaning": "ありがとう・どうも", "example": ""},
+    {"headword": "ちょんぼす", "reading": "ちょんぼす", "meaning": "少し", "example": ""},
+    {"headword": "てご", "reading": "てご", "meaning": "手伝い", "example": ""},
+    {"headword": "にょば", "reading": "にょば", "meaning": "女性のこと", "example": "", "in_sentences": false},
+    {"headword": "めがわるい", "reading": "めがわるい", "meaning": "運が悪い", "example": ""}
+  ]
+}

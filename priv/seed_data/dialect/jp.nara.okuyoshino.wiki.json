@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.nara.okuyoshino",
+  "region_name": "奥吉野",
+  "prefecture": "奈良県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/奥吉野方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "行かんしよ", "reading": "", "meaning": "いらっしゃい", "example": ""},
+    {"headword": "はんぐ", "reading": "はんぐ", "meaning": "半日", "example": "やきどり くうて さけえ のおで はんぐ あそんでしもたちゅわれ。"}
+  ]
+}

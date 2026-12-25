@@ -48,6 +48,49 @@ defmodule DialectPouchWeb.SearchLiveTest do
     assert conn |> get("/search?q[a]=b") |> html_response(200) =~ "search-empty-prompt"
   end
 
+  describe "asking for the word someone searched for" do
+    test "a word that is not here comes filled in, a standard word as the meaning", %{conn: conn} do
+      pub!(%{
+        headword: "なまら",
+        slug: "a",
+        senses: [%{gloss: "とてもかわいい", standard_lemma: "とてもかわいい"}]
+      })
+
+      {:ok, lv, _html} = live(conn, ~p"/search?q=ふにゃもらけ")
+      assert has_element?(lv, ~s(#search-teach input[name="headword"][value="ふにゃもらけ"]))
+
+      {:ok, lv, _html} = live(conn, ~p"/search?q=とても")
+      assert has_element?(lv, "#search-teach .teach__title", "「とても」を、あなたの地域では何と言いますか？")
+      refute has_element?(lv, ~s(#search-teach input[name="meaning"]))
+    end
+
+    test "a word taught here turns up in the results at once", %{conn: conn} do
+      {:ok, jp} = DialectPouch.Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+      attrs = %{name: "岐阜県", level: :prefecture, path: "jp.gifu", parent_id: jp.id}
+      {:ok, _} = DialectPouch.Regions.create_region(attrs)
+
+      {:ok, lv, _html} = live(conn, ~p"/search?q=ふにゃもらけ")
+      word = %{meaning: "ためし", region_path: "jp.gifu", nickname: "ひだっこ"}
+      lv |> form("#search-teach form", word) |> render_submit()
+
+      assert has_element?(lv, "#search-result-list .entry", "ふにゃもらけ")
+      assert has_element?(lv, "#search-teach .note--ok", "載せました")
+    end
+
+    test "nothing is asked when the word is here", %{conn: conn} do
+      pub!(%{headword: "なまら", slug: "a"})
+      {:ok, lv, _html} = live(conn, ~p"/search?q=ナマラ")
+      refute has_element?(lv, "#search-teach")
+    end
+
+    test "searches that are no single word start with an empty form", %{conn: conn} do
+      for q <- ["ふにゃ もらけ", String.duplicate("あ", 60)] do
+        {:ok, lv, _html} = live(conn, ~p"/search?#{%{q: q}}")
+        assert has_element?(lv, ~s|#search-teach input[name="headword"]:not([value])|)
+      end
+    end
+  end
+
   test "typing in the form updates results live", %{conn: conn} do
     pub!(%{headword: "なまら", slug: "なまら-hokkaido", senses: [%{gloss: "とても"}]})
 

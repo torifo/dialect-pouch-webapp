@@ -24,6 +24,9 @@ config :dialect_pouch,
   ecto_repos: [DialectPouch.Repo],
   generators: [timestamp_type: :utc_datetime]
 
+# Compiling a query (JIT) takes longer than any of ours takes to run.
+config :dialect_pouch, DialectPouch.Repo, parameters: [jit: "off"]
+
 # Configure the endpoint
 config :dialect_pouch, DialectPouchWeb.Endpoint,
   url: [host: "localhost"],

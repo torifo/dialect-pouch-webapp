@@ -140,9 +140,9 @@ defmodule DialectPouchWeb.MapData do
   def heat_tone(color, count) do
     {bg, fg} =
       cond do
-        count <= 5 -> {mix(color, @cream, 0.80), @ink}
-        count <= 10 -> {mix(color, @cream, 0.58), @ink}
-        count <= 17 -> {mix(color, @cream, 0.42), @ink}
+        count <= 30 -> {mix(color, @cream, 0.80), @ink}
+        count <= 100 -> {mix(color, @cream, 0.58), @ink}
+        count <= 200 -> {mix(color, @cream, 0.42), @ink}
         true -> {mix(color, @ink, 0.30), "#ffffff"}
       end
 

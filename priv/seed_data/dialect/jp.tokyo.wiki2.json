@@ -1,0 +1,18 @@
+{
+  "region_path": "jp.tokyo",
+  "region_name": "東京都",
+  "prefecture": "東京都",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/山の手言葉",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ざます", "reading": "ざます", "meaning": "でございます", "example": "", "in_sentences": false},
+    {"headword": "おいであそばせ", "reading": "おいであそばせ", "meaning": "いらっしゃい", "example": "", "in_sentences": false},
+    {"headword": "ごめんあそばせ", "reading": "ごめんあそばせ", "meaning": "失礼しました・します", "example": "", "in_sentences": false}
+  ]
+}

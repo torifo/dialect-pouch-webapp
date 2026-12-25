@@ -1,0 +1,36 @@
+{
+  "region_path": "jp.iwate.kesen",
+  "region_name": "気仙",
+  "prefecture": "岩手県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/ケセン語",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "しゃでっ子", "reading": "", "meaning": "弟", "example": "オラの自慢のしゃでっ子だぁ。"},
+    {"headword": "もぉいいはぁ", "reading": "もぉいいはぁ", "meaning": "もういいよ", "example": ""},
+    {"headword": "かばねやみ", "reading": "かばねやみ", "meaning": "怠け者", "example": "まんつあのわらすかばねやみだごど。"},
+    {"headword": "そうでがんす", "reading": "そうでがんす", "meaning": "そうです", "example": ""},
+    {"headword": "んだがす", "reading": "んだがす", "meaning": "そうです", "example": ""},
+    {"headword": "んだがすぺぇ", "reading": "んだがすぺぇ", "meaning": "そうでしょう", "example": ""},
+    {"headword": "おだづなよ", "reading": "おだづなよ", "meaning": "調子のんなよ・ふざけるな", "example": ""},
+    {"headword": "おぼっこ", "reading": "おぼっこ", "meaning": "赤ん坊", "example": "おぼっこさおづっこあげろでば"},
+    {"headword": "おづっこ", "reading": "おづっこ", "meaning": "母乳", "example": "おぼっこさおづっこあげろでば"},
+    {"headword": "ほんでわがんねぇ", "reading": "ほんでわがんねぇ", "meaning": "それではだめだ", "example": ""},
+    {"headword": "こわい", "reading": "こわい", "meaning": "疲れた", "example": "", "in_sentences": false},
+    {"headword": "しゃーないな", "reading": "しゃーないな", "meaning": "しょうがない・仕方が無いな", "example": "", "in_sentences": false},
+    {"headword": "ちょんてろ", "reading": "ちょんてろ", "meaning": "黙って座っていろ", "example": ""},
+    {"headword": "しゃっけ", "reading": "しゃっけ", "meaning": "冷たい・つめたい", "example": "あいやみずさはいったなぁ、しゃっけがった。", "in_sentences": false},
+    {"headword": "あべ", "reading": "あべ", "meaning": "行こう", "example": "こんどおまじりがあるがらあべ。"},
+    {"headword": "けぇ", "reading": "けぇ", "meaning": "お食べ", "example": "りょうり、おきらい、けぇ。"},
+    {"headword": "んだぁ", "reading": "んだぁ", "meaning": "そうだね", "example": "これおめのじゃでが？んだぁ。"},
+    {"headword": "おやがだ", "reading": "おやがだ", "meaning": "兄貴・兄", "example": "これおめのおやがだが？んだぁ。"},
+    {"headword": "ほずくせがき", "reading": "ほずくせがき", "meaning": "捻くれた子供", "example": "そんなすみっこにいるど、ほずくせがきになるぞ。"},
+    {"headword": "ばっぺっこ", "reading": "ばっぺっこ", "meaning": "魚のおかず", "example": "ばんなにけの、ばっぺっこだ。"},
+    {"headword": "あがらい", "reading": "あがらい", "meaning": "家に入りなさい", "example": "ほらあがらい、さんみべがら。"}
+  ]
+}

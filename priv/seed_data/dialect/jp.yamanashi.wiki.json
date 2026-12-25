@@ -1,0 +1,22 @@
+{
+  "region_path": "jp.yamanashi",
+  "region_name": "山梨県",
+  "prefecture": "山梨県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/甲州弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ざあ", "reading": "ざあ", "meaning": "意志・勧誘（～しよう）", "example": "さあ、行かざあ", "in_sentences": false},
+    {"headword": "いく", "reading": "いく", "meaning": "何", "example": "いく時", "in_sentences": false},
+    {"headword": "こう", "reading": "こう", "meaning": "来い", "example": "こっちぃこう"},
+    {"headword": "からかう", "reading": "からかう", "meaning": "（時間）をかける・（修理などを）試してみること", "example": "パソコンの調子が悪いから、ちょっとからかってみる"},
+    {"headword": "じゃんけ", "reading": "じゃんけ", "meaning": "じゃないか", "example": "", "in_sentences": false},
+    {"headword": "ちゅうこん", "reading": "ちゅうこん", "meaning": "っていうこと", "example": "", "in_sentences": false},
+    {"headword": "てて", "reading": "てて", "meaning": "うわぁ", "example": ""}
+  ]
+}

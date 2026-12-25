@@ -1,0 +1,22 @@
+{
+  "region_path": "jp.nara",
+  "region_name": "奈良県",
+  "prefecture": "奈良県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/奈良弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "いぬる", "reading": "いぬる", "meaning": "帰る", "example": ""},
+    {"headword": "あこまい", "reading": "あこまい", "meaning": "駄目だろう", "example": ""},
+    {"headword": "おとろしい", "reading": "おとろしい", "meaning": "煩わしい・面倒臭い", "example": "おとろしい仕事や"},
+    {"headword": "まわり", "reading": "まわり", "meaning": "準備", "example": "まわりしたけ?"},
+    {"headword": "ほんで", "reading": "ほんで", "meaning": "それで・そして", "example": "・・・やった。ほんで、・・・もやった。"},
+    {"headword": "ほうせき", "reading": "ほうせき", "meaning": "菓子", "example": "ほうせきよばれた。"},
+    {"headword": "ぺちゃこい", "reading": "ぺちゃこい", "meaning": "平たい", "example": "ぺちゃこいじべた"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "region_path": "jp.osaka.kawachi",
+  "region_name": "河内",
+  "prefecture": "大阪府",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/河内弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "まする", "reading": "まする", "meaning": "ます", "example": ""},
+    {"headword": "やす", "reading": "やす", "meaning": "ます", "example": ""},
+    {"headword": "だす", "reading": "だす", "meaning": "です", "example": ""},
+    {"headword": "やんけ", "reading": "やんけ", "meaning": "ではないか", "example": "", "in_sentences": false},
+    {"headword": "よす", "reading": "よす", "meaning": "仲間に入れる", "example": "よしてえ", "in_sentences": false},
+    {"headword": "えらい", "reading": "えらい", "meaning": "大変・しんどい", "example": "仕事がえらいのう", "in_sentences": false},
+    {"headword": "ちゃありんぼ", "reading": "ちゃありんぼ", "meaning": "鬼ごっこなどで、体力が弱いために一人前に扱ってもらえない子", "example": "", "in_sentences": false},
+    {"headword": "ひろうす", "reading": "ひろうす", "meaning": "がんもどき", "example": ""}
+  ]
+}

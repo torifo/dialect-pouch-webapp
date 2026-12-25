@@ -1,0 +1,24 @@
+{
+  "region_path": "jp.okinawa.daito",
+  "region_name": "大東諸島",
+  "prefecture": "沖縄県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/大東諸島方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "えずい", "reading": "えずい", "meaning": "着心地が悪い", "example": "その服はえずくて着られんよ"},
+    {"headword": "おじゃりやれ", "reading": "おじゃりやれ", "meaning": "いらっしゃい", "example": ""},
+    {"headword": "砂糖てんぷら", "reading": "", "meaning": "サーターアンダーギー", "example": ""},
+    {"headword": "たらがる", "reading": "たらがる", "meaning": "地べたにべたっと座る", "example": ""},
+    {"headword": "どんごめ", "reading": "どんごめ", "meaning": "ばか", "example": ""},
+    {"headword": "のもる", "reading": "のもる", "meaning": "泥に沈む・沼地で足がずぶっと入る", "example": "そこは柔らかいからのもるよ", "in_sentences": false},
+    {"headword": "ぶっちゃる", "reading": "ぶっちゃる", "meaning": "ゴミを捨てる", "example": ""},
+    {"headword": "ほげちらかす", "reading": "ほげちらかす", "meaning": "散らかす", "example": ""},
+    {"headword": "まぐれる", "reading": "まぐれる", "meaning": "猛烈に痛む", "example": ""}
+  ]
+}

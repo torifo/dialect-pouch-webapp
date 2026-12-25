@@ -1,0 +1,27 @@
+{
+  "region_path": "jp.kyoto.maizuru",
+  "region_name": "舞鶴",
+  "prefecture": "京都府",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/舞鶴弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ちゃった", "reading": "ちゃった", "meaning": "られた", "example": "買い物に出かけちゃった", "in_sentences": false},
+    {"headword": "とって", "reading": "とって", "meaning": "ておられる", "example": "言うとってやで", "in_sentences": false},
+    {"headword": "うら", "reading": "うら", "meaning": "後ろ・奥", "example": "○○のうらに乗る"},
+    {"headword": "ないな", "reading": "ないな", "meaning": "しなよ", "example": "しないな", "in_sentences": false},
+    {"headword": "よった", "reading": "よった", "meaning": "しそうになった", "example": "", "in_sentences": false},
+    {"headword": "えらい", "reading": "えらい", "meaning": "しんどい", "example": ""},
+    {"headword": "がら", "reading": "がら", "meaning": "肉類・魚甲殻類等の食べた後の残渣", "example": "", "in_sentences": false},
+    {"headword": "がら入れ", "reading": "", "meaning": "がらを入れる入れ物", "example": "", "in_sentences": false},
+    {"headword": "しんけん", "reading": "しんけん", "meaning": "とても", "example": "しんけん痛い"},
+    {"headword": "ねしくる", "reading": "ねしくる", "meaning": "なすりつける・こすりつける", "example": ""},
+    {"headword": "ほかす", "reading": "ほかす", "meaning": "捨てる", "example": ""},
+    {"headword": "わや", "reading": "わや", "meaning": "滅茶苦茶", "example": ""}
+  ]
+}

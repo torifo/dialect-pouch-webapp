@@ -65,7 +65,7 @@ defmodule DialectPouchWeb.Layouts do
                   {:search, ~p"/search", "検索"},
                   {:regions, ~p"/regions", "地域から探す"},
                   {:convert, ~p"/convert", "変換"},
-                  {:contribute, ~p"/contribute", "投稿"}
+                  {:contribute, ~p"/contribute", "教える"}
                 ]
               }
               navigate={path}
@@ -78,9 +78,6 @@ defmodule DialectPouchWeb.Layouts do
           <div class="nav__icons sp-only">
             <.link navigate={~p"/search"} class="nav__icon" aria-label="方言を検索">
               <.icon name="hero-magnifying-glass" class="size-5" />
-            </.link>
-            <.link navigate={~p"/contribute"} class="nav__icon" aria-label="方言を投稿">
-              <.icon name="hero-pencil-square" class="size-5" />
             </.link>
           </div>
         </div>
@@ -102,7 +99,8 @@ defmodule DialectPouchWeb.Layouts do
             {tab, path, icon, label} <- [
               {:search, ~p"/search", "hero-magnifying-glass", "検索"},
               {:regions, ~p"/regions", "hero-map", "地域"},
-              {:convert, ~p"/convert", "hero-arrows-right-left", "変換"}
+              {:convert, ~p"/convert", "hero-arrows-right-left", "変換"},
+              {:contribute, ~p"/contribute", "hero-pencil-square", "教える"}
             ]
           }
           navigate={path}
@@ -184,7 +182,7 @@ defmodule DialectPouchWeb.Layouts do
         <nav aria-labelledby="footer-join">
           <h2 id="footer-join">参加する</h2>
           <ul>
-            <li><.link navigate={~p"/contribute"}>方言を投稿</.link></li>
+            <li><.link navigate={~p"/contribute"}>方言を教える</.link></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-staff">

@@ -1,0 +1,32 @@
+{
+  "region_path": "jp.hyogo.tajima",
+  "region_name": "但馬",
+  "prefecture": "兵庫県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/但馬弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だらあ", "reading": "だらあ", "meaning": "だろう", "example": "", "in_sentences": false},
+    {"headword": "なんだ", "reading": "なんだ", "meaning": "しなかった", "example": "", "in_sentences": false},
+    {"headword": "きんさる", "reading": "きんさる", "meaning": "お越しになる", "example": ""},
+    {"headword": "よる", "reading": "よる", "meaning": "している", "example": "", "in_sentences": false},
+    {"headword": "とる", "reading": "とる", "meaning": "している", "example": "", "in_sentences": false},
+    {"headword": "さげな", "reading": "さげな", "meaning": "なようだ", "example": "", "in_sentences": false},
+    {"headword": "えらそおげに", "reading": "えらそおげに", "meaning": "つらそうに", "example": ""},
+    {"headword": "ちゃ", "reading": "ちゃ", "meaning": "てば", "example": "それでええっちゃ"},
+    {"headword": "かせる", "reading": "かせる", "meaning": "貸す", "example": ""},
+    {"headword": "かれる", "reading": "かれる", "meaning": "借りる", "example": ""},
+    {"headword": "なつべる", "reading": "なつべる", "meaning": "片付ける・整理する", "example": ""},
+    {"headword": "こぎゃん", "reading": "こぎゃん", "meaning": "こんなに", "example": ""},
+    {"headword": "そぎゃん", "reading": "そぎゃん", "meaning": "そんなに", "example": ""},
+    {"headword": "あぎゃん", "reading": "あぎゃん", "meaning": "あんなに", "example": ""},
+    {"headword": "どぎゃん", "reading": "どぎゃん", "meaning": "どんなに", "example": ""},
+    {"headword": "たいぎい", "reading": "たいぎい", "meaning": "（精神的に）疲れた・面倒臭い", "example": ""},
+    {"headword": "ながたん", "reading": "ながたん", "meaning": "包丁", "example": ""}
+  ]
+}

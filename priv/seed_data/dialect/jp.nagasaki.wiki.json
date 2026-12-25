@@ -1,0 +1,23 @@
+{
+  "region_path": "jp.nagasaki",
+  "region_name": "長崎県",
+  "prefecture": "長崎県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/長崎弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "うれっしゃする", "reading": "うれっしゃする", "meaning": "嬉しがる", "example": ""},
+    {"headword": "おとろっしゃする", "reading": "おとろっしゃする", "meaning": "恐ろしがる", "example": ""},
+    {"headword": "へんなか", "reading": "へんなか", "meaning": "変だ", "example": "", "in_sentences": false},
+    {"headword": "こまか", "reading": "こまか", "meaning": "小さい", "example": "まだこもーして　じてんしゃに　のりきらん"},
+    {"headword": "はいさー", "reading": "はいさー", "meaning": "そうよね", "example": "", "in_sentences": false},
+    {"headword": "そりけん", "reading": "そりけん", "meaning": "そうだから", "example": "", "in_sentences": false},
+    {"headword": "そっじょん", "reading": "そっじょん", "meaning": "そうだけれども", "example": "", "in_sentences": false},
+    {"headword": "あいば", "reading": "あいば", "meaning": "それなら", "example": ""}
+  ]
+}

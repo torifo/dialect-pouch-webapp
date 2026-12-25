@@ -1,0 +1,16 @@
+{
+  "region_path": "jp.kagoshima.kikai",
+  "region_name": "喜界島",
+  "prefecture": "鹿児島県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/喜界島方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "シマユミタ", "reading": "シマユミタ", "meaning": "喜界島方言", "example": ""}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "region_path": "jp.iwate.morioka",
+  "region_name": "盛岡",
+  "prefecture": "岩手県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/盛岡弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "あのなはん", "reading": "あのなはん", "meaning": "あのね", "example": ""},
+    {"headword": "ござんす", "reading": "ござんす", "meaning": "そうです", "example": ""},
+    {"headword": "そうでがんすか", "reading": "そうでがんすか", "meaning": "そうですか", "example": ""},
+    {"headword": "そうでがんすなす", "reading": "そうでがんすなす", "meaning": "そうですよね", "example": ""},
+    {"headword": "そうでがんすえん？", "reading": "", "meaning": "そうでしょう？", "example": "", "in_sentences": false},
+    {"headword": "そうでながんす", "reading": "そうでながんす", "meaning": "そうではありません", "example": ""},
+    {"headword": "おでれ", "reading": "おでれ", "meaning": "おいで", "example": ""},
+    {"headword": "おでんせ", "reading": "おでんせ", "meaning": "おいでください", "example": ""},
+    {"headword": "おでってくなんせ", "reading": "おでってくなんせ", "meaning": "おいでくださいませ", "example": ""},
+    {"headword": "おあげ", "reading": "おあげ", "meaning": "お上がり", "example": ""},
+    {"headword": "おあげんせ", "reading": "おあげんせ", "meaning": "お召し上がりください", "example": ""},
+    {"headword": "おあげってくなんせ", "reading": "おあげってくなんせ", "meaning": "お召し上がりくださいませ", "example": ""},
+    {"headword": "おへれ", "reading": "おへれ", "meaning": "お入り", "example": ""},
+    {"headword": "おへれんせ", "reading": "おへれんせ", "meaning": "お入りください", "example": ""},
+    {"headword": "おへれってくなんせ", "reading": "おへれってくなんせ", "meaning": "お入りくださいませ", "example": ""},
+    {"headword": "もっし", "reading": "もっし", "meaning": "ご免ください", "example": ""},
+    {"headword": "お静かに", "reading": "", "meaning": "さようなら", "example": ""},
+    {"headword": "ご油断なく", "reading": "", "meaning": "お気をつけてお帰りくださいませ", "example": ""},
+    {"headword": "しばれるなはん", "reading": "しばれるなはん", "meaning": "冷えますね", "example": ""},
+    {"headword": "んだなはん", "reading": "んだなはん", "meaning": "そうですね", "example": ""},
+    {"headword": "そでがんす", "reading": "そでがんす", "meaning": "そうです", "example": ""}
+  ]
+}

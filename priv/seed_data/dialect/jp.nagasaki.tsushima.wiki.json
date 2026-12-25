@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.nagasaki.tsushima",
+  "region_name": "対馬",
+  "prefecture": "長崎県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/対馬方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ちんぐ", "reading": "ちんぐ", "meaning": "友達", "example": ""},
+    {"headword": "ぱっち", "reading": "ぱっち", "meaning": "ズボン", "example": "", "in_sentences": false}
+  ]
+}

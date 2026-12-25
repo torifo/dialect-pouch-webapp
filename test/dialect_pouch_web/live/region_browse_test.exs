@@ -96,6 +96,69 @@ defmodule DialectPouchWeb.RegionBrowseTest do
       assert html =~ "region-entries-empty"
     end
 
+    test "asks for one word at a time, and shows the answer at once", %{conn: conn} do
+      jp = region!("jp", "日本", :country)
+      gifu = region!("jp.gifu", "岐阜県", :prefecture, jp.id)
+      _hida = region!("jp.gifu.hida", "飛騨", :area, gifu.id)
+
+      {:ok, lv, _html} = live(conn, ~p"/r/jp.gifu.hida")
+      [skipped, first, second | _] = DialectPouch.Contributions.questions("jp.gifu.hida")
+      asked = &has_element?(lv, "#region-teach .teach__title", "「#{&1}」を、飛騨では何と言いますか？")
+      assert asked.(skipped)
+
+      # what was typed belongs to the question that is left behind
+      typed = %{headword: "なまら", reading: "なまら", example: "なまら寒い", nickname: "ひだっこ"}
+      lv |> form("#region-add form", typed) |> render_change()
+      lv |> element("#region-next-question") |> render_click()
+      assert asked.(first)
+      assert has_element?(lv, ~s(#region-add-nickname[value="ひだっこ"]))
+
+      for name <- ~w(headword reading example),
+          do: refute(has_element?(lv, "#region-add-#{name}[value]"))
+
+      # the page knows the meaning and the region
+      refute has_element?(lv, "#region-teach [name=meaning], #region-teach [name=region_path]")
+
+      lv
+      |> form("#region-add form", %{headword: "ほげる", nickname: "ひだっこ"})
+      |> render_submit()
+
+      assert has_element?(lv, "#region-add-success", "「ほげる」を見る")
+      assert has_element?(lv, "#region-entries-list .entry", "ほげる")
+      assert asked.(second)
+
+      entry = Dictionary.get_in_region("ほげる", "jp.gifu.hida")
+      assert [%{gloss: ^first}] = entry.senses
+    end
+
+    test "other words can be taught as well", %{conn: conn} do
+      jp = region!("jp", "日本", :country)
+      _hiro = region!("jp.hiroshima", "広島県", :prefecture, jp.id)
+      {:ok, lv, _html} = live(conn, ~p"/r/jp.hiroshima")
+
+      lv |> element("#region-next-question") |> render_click()
+      lv |> element("#region-switch-form") |> render_click()
+      assert has_element?(lv, "#region-teach [name=meaning]")
+
+      lv
+      |> form("#region-add form", %{headword: "ぶち", meaning: "とても", nickname: "ひろしま"})
+      |> render_submit()
+
+      assert has_element?(lv, "#region-entries-list .entry", "ぶち")
+    end
+
+    test "long lists open step by step", %{conn: conn} do
+      jp = region!("jp", "日本", :country)
+      hiro = region!("jp.hiroshima", "広島県", :prefecture, jp.id)
+      for n <- 1..201, do: pub!("ことば#{n}", "w-#{n}", [hiro.id])
+
+      {:ok, lv, _html} = live(conn, ~p"/r/jp.hiroshima")
+      assert has_element?(lv, "#region-more", "残り1件")
+      html = lv |> element("#region-more") |> render_click()
+      assert length(String.split(html, ~s(class="entry"))) == 202
+      refute has_element?(lv, "#region-more")
+    end
+
     test "unknown region path returns 404", %{conn: conn} do
       assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/r/jp.nowhere") end
     end

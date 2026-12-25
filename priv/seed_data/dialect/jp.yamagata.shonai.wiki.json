@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.yamagata.shonai",
+  "region_name": "庄内",
+  "prefecture": "山形県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/庄内方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ボンボ", "reading": "ボンボ", "meaning": "赤ん坊", "example": ""},
+    {"headword": "サゲ", "reading": "サゲ", "meaning": "から", "example": ""}
+  ]
+}

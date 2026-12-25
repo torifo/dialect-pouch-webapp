@@ -1,0 +1,16 @@
+{
+  "region_path": "jp.kagoshima.yoron",
+  "region_name": "与論島",
+  "prefecture": "鹿児島県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/与論島方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ユンヌフトゥバ", "reading": "ユンヌフトゥバ", "meaning": "与論島方言", "example": ""}
+  ]
+}

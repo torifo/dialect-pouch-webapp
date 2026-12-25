@@ -1,0 +1,24 @@
+{
+  "region_path": "jp.mie",
+  "region_name": "三重県",
+  "prefecture": "三重県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/三重弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "てだーこ", "reading": "てだーこ", "meaning": "てください", "example": "", "in_sentences": false},
+    {"headword": "なして", "reading": "なして", "meaning": "なさってください", "example": "", "in_sentences": false},
+    {"headword": "てたもれ", "reading": "てたもれ", "meaning": "てください", "example": "", "in_sentences": false},
+    {"headword": "やないか", "reading": "やないか", "meaning": "じゃないか", "example": "", "in_sentences": false},
+    {"headword": "やんか", "reading": "やんか", "meaning": "じゃないか", "example": "", "in_sentences": false},
+    {"headword": "がれ", "reading": "がれ", "meaning": "じゃないか", "example": "", "in_sentences": false},
+    {"headword": "やして", "reading": "やして", "meaning": "だよ", "example": ""},
+    {"headword": "じゃれ", "reading": "じゃれ", "meaning": "だよ", "example": ""},
+    {"headword": "かれ", "reading": "かれ", "meaning": "かい", "example": ""}
+  ]
+}

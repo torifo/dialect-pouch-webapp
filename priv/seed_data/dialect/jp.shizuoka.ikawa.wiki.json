@@ -1,0 +1,26 @@
+{
+  "region_path": "jp.shizuoka.ikawa",
+  "region_name": "井川",
+  "prefecture": "静岡県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/井川方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "どんびき", "reading": "どんびき", "meaning": "ひきがえる", "example": ""},
+    {"headword": "おらんど", "reading": "おらんど", "meaning": "じゃがいも", "example": ""},
+    {"headword": "いちもんどり", "reading": "いちもんどり", "meaning": "片足跳び", "example": ""},
+    {"headword": "とっかご", "reading": "とっかご", "meaning": "とかげ", "example": ""},
+    {"headword": "めめよし", "reading": "めめよし", "meaning": "なめくじ", "example": ""},
+    {"headword": "ほっちょくぼー", "reading": "ほっちょくぼー", "meaning": "つくし", "example": ""},
+    {"headword": "かさんどー", "reading": "かさんどー", "meaning": "かたつむり", "example": ""},
+    {"headword": "くそへび", "reading": "くそへび", "meaning": "まむし", "example": ""},
+    {"headword": "まつぼんぼ", "reading": "まつぼんぼ", "meaning": "まつぼっくり", "example": ""},
+    {"headword": "パシル", "reading": "パシル", "meaning": "人が向こうへ行く", "example": "", "in_sentences": false},
+    {"headword": "しょんない", "reading": "しょんない", "meaning": "しようがない", "example": "[そりゃ]ー しょんないだな やっぱ]し……、ふ[つ]ーの ことばっ[だ]な"}
+  ]
+}

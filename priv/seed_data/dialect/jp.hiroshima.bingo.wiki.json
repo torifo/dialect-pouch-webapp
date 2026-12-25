@@ -1,0 +1,16 @@
+{
+  "region_path": "jp.hiroshima.bingo",
+  "region_name": "備後",
+  "prefecture": "広島県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/備後弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ばあ", "reading": "ばあ", "meaning": "ばかり", "example": ""}
+  ]
+}

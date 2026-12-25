@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.tochigi.ashikaga",
+  "region_name": "足利",
+  "prefecture": "栃木県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/足利弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だがね", "reading": "だがね", "meaning": "だろう（でしょう）?・ではないか?・だよね?", "example": "ここは足利だがね", "in_sentences": false},
+    {"headword": "おっかく", "reading": "おっかく", "meaning": "折る・（物理的に）欠ける", "example": ""}
+  ]
+}

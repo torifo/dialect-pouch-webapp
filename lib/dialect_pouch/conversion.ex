@@ -28,13 +28,26 @@ defmodule DialectPouch.Conversion do
   #
   # Never cut these: a shorter word would match inside (「いくら」 in 「高いくらい」).
   @whole ~w(ありがとうございます ごめんなさい 面倒くさい かわいい 蒸し暑い 違いない いくらい
-            ですから いらっしゃいま 入り口 口をき お父さん お母さん 間に合 上手にな つ目)
+            ですから いらっしゃいま 入り口 口をき お父さん お母さん 間に合 上手にな つ目
+            ください そんなに 本当に もったいない おはようございます なんでも 出かける
+            おなかがいっぱい お腹がいっぱい)
   # Only right at the start of a clause (「しかし」, but not in 「もしかして」).
   @opening ~w(そうだ しかし しまった ちゃんと まったく いただきます)
   # The dialect word is used in another way than the standard one it stands for,
   # or the standard one has two readings (「辛い」).
-  @unfit ~w(しよう もらう どうした わかった よくできた めんどう いい加減 辛い 歌)
-  @unfit_pairs [{"そうだ", "げな"}, {"違う", "うんにゃ"}, {"面倒", "よだきい"}]
+  @unfit ~w(しよう もらう どうした わかった よくできた めんどう いい加減 辛い 歌 ください 遅い かえる)
+  @unfit_pairs [
+    {"そうだ", "げな"},
+    {"違う", "うんにゃ"},
+    {"面倒", "よだきい"},
+    {"行く", "来る"},
+    {"行く", "くる"},
+    {"とても", "めったに"},
+    {"そんなに", "あんなに"},
+    {"そんなに", "ほんに"}
+  ]
+
+  @katakana List.to_string(Enum.to_list(?ァ..?ヶ))
 
   @typedoc "A dialect candidate for a standard word."
   @type candidate :: %{
@@ -193,19 +206,30 @@ defmodule DialectPouch.Conversion do
   def convert_sentence_by_region(text) do
     regions = Map.new(Repo.all(from r in Region, preload: :parent), &{&1.id, &1})
 
-    for {id, pairs} <- Enum.group_by(word_pairs(), &elem(&1, 0), &Tuple.delete_at(&1, 0)),
+    for {id, pairs} <- Enum.group_by(word_pairs(text), &elem(&1, 0), &Tuple.delete_at(&1, 0)),
         segments = replace(text, pairs),
         Enum.any?(segments, &match?({:match, _}, &1)),
         do: {regions[id], segments}
   end
 
-  # {region id, standard lemma, headword}
-  defp word_pairs do
+  # {region id, standard lemma, headword}, for the words that turn up in `text` in
+  # some spelling. Trying all of them at every position takes most of a second.
+  defp word_pairs(text) do
+    spellings = text |> Spelling.variants() |> Enum.join("\n") |> Spelling.hiragana()
+
     Repo.all(
       from e in Dictionary.cited(),
         join: s in assoc(e, :senses),
         join: er in assoc(e, :entry_regions),
-        where: s.standard_lemma != "",
+        where: s.standard_lemma != "" and s.in_sentences,
+        where:
+          fragment(
+            "strpos(?, translate(?, ?, ?)) > 0",
+            ^spellings,
+            s.standard_lemma,
+            ^@katakana,
+            ^Spelling.hiragana(@katakana)
+          ),
         order_by: e.headword,
         select: {er.region_id, s.standard_lemma, e.headword}
     )
@@ -275,8 +299,9 @@ defmodule DialectPouch.Conversion do
   end
 
   # Kanji next to kanji, or katakana next to katakana, is one word: 「東」 is not a
-  # word in 「東京」. Nor does a word start after 「っ」 (「すぐに」 in 「まっすぐに」).
-  defp joined?(left, right), do: "#{left}#{right}" =~ ~r/^(\p{Han}{2}|[ァ-ヶー]{2}|っ.)$/u
+  # word in 「東京」. Nor does a word start after 「っ」 (「すぐに」 in 「まっすぐに」), or
+  # with the kanji after a polite 「お」 (「茶」 in 「お茶」).
+  defp joined?(left, right), do: "#{left}#{right}" =~ ~r/^(\p{Han}{2}|[ァ-ヶー]{2}|っ.|[おご]\p{Han})$/u
 
   # nil path → no region restriction; otherwise resolve the subtree ids.
   defp region_filter(nil), do: :no_filter

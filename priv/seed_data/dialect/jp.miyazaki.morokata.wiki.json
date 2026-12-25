@@ -1,0 +1,20 @@
+{
+  "region_path": "jp.miyazaki.morokata",
+  "region_name": "諸県",
+  "prefecture": "宮崎県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/諸県弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ぬきもぬき", "reading": "ぬきもぬき", "meaning": "温かい", "example": "", "in_sentences": false},
+    {"headword": "さみもさみ", "reading": "さみもさみ", "meaning": "寒い", "example": "", "in_sentences": false},
+    {"headword": "オジ", "reading": "オジ", "meaning": "怖い", "example": ""},
+    {"headword": "どげんか", "reading": "どげんか", "meaning": "どうにか", "example": "どげんかせんないかん"},
+    {"headword": "くいまらん", "reading": "くいまらん", "meaning": "その気になれなかったりで、手をつけずにいる", "example": "", "in_sentences": false}
+  ]
+}

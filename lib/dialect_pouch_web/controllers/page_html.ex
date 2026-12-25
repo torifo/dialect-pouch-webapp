@@ -7,4 +7,8 @@ defmodule DialectPouchWeb.PageHTML do
   use DialectPouchWeb, :html
 
   embed_templates "page_html/*"
+
+  # 9754 → 「9,754」
+  defp with_commas(number),
+    do: number |> to_string() |> String.replace(~r/\d(?=(\d{3})+$)/, "\\0,")
 end

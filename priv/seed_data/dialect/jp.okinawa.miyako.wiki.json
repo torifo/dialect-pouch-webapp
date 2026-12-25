@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.okinawa.miyako",
+  "region_name": "宮古",
+  "prefecture": "沖縄県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/宮古語",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ミャークフツ", "reading": "ミャークフツ", "meaning": "宮古口", "example": ""},
+    {"headword": "ンキャフ", "reading": "ンキャフ", "meaning": "海ぶどう", "example": ""}
+  ]
+}

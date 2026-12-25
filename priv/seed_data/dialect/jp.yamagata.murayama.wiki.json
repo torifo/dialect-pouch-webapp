@@ -1,0 +1,26 @@
+{
+  "region_path": "jp.yamagata.murayama",
+  "region_name": "村山",
+  "prefecture": "山形県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/山形弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "おかしゃれ", "reading": "おかしゃれ", "meaning": "どころか", "example": "一俵おがしゃれ、一斗も買わんなえ", "in_sentences": false},
+    {"headword": "ばり", "reading": "ばり", "meaning": "ばかり", "example": "", "in_sentences": false},
+    {"headword": "けんど", "reading": "けんど", "meaning": "けれども", "example": ""},
+    {"headword": "たて", "reading": "たて", "meaning": "ても", "example": ""},
+    {"headword": "ねや", "reading": "ねや", "meaning": "よ・〜ね", "example": ""},
+    {"headword": "こで", "reading": "こで", "meaning": "当然だという判断を示す", "example": "", "in_sentences": false},
+    {"headword": "ほだなっす", "reading": "ほだなっす", "meaning": "そうですね", "example": "", "in_sentences": false},
+    {"headword": "んだず", "reading": "んだず", "meaning": "そうだ", "example": "", "in_sentences": false},
+    {"headword": "んだじゅー", "reading": "んだじゅー", "meaning": "そうだ", "example": "", "in_sentences": false},
+    {"headword": "んだっそ", "reading": "んだっそ", "meaning": "そうだ", "example": "", "in_sentences": false},
+    {"headword": "んだのー", "reading": "んだのー", "meaning": "そうだ", "example": "", "in_sentences": false}
+  ]
+}

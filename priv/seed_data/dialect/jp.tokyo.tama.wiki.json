@@ -1,0 +1,32 @@
+{
+  "region_path": "jp.tokyo.tama",
+  "region_name": "多摩",
+  "prefecture": "東京都",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/多摩弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "うざったい", "reading": "うざったい", "meaning": "植物などが茂って邪魔だ・不快だ・気持ち悪い", "example": "", "in_sentences": false},
+    {"headword": "えんでる", "reading": "えんでる", "meaning": "茶碗などにヒビが入っている", "example": "この茶碗、えんでるから茶が漏るよ", "in_sentences": false},
+    {"headword": "おかっこま", "reading": "おかっこま", "meaning": "正座", "example": ""},
+    {"headword": "おこじゅー", "reading": "おこじゅー", "meaning": "おやつ・午後3時頃の間食", "example": "", "in_sentences": false},
+    {"headword": "おっぺす", "reading": "おっぺす", "meaning": "押す", "example": ""},
+    {"headword": "かがみっちょ", "reading": "かがみっちょ", "meaning": "トカゲ", "example": ""},
+    {"headword": "こわい", "reading": "こわい", "meaning": "硬い", "example": "メシがこわいじゃんか"},
+    {"headword": "じゃん", "reading": "じゃん", "meaning": "ではないか", "example": "", "in_sentences": false},
+    {"headword": "だぁよ", "reading": "だぁよ", "meaning": "である・だよ", "example": "", "in_sentences": false},
+    {"headword": "ちっとんべ", "reading": "ちっとんべ", "meaning": "少しだけ", "example": "ちっとんべしか出ねえ", "in_sentences": false},
+    {"headword": "ちゃける", "reading": "ちゃける", "meaning": "壊れる", "example": ""},
+    {"headword": "どどめ", "reading": "どどめ", "meaning": "桑の実", "example": ""},
+    {"headword": "のめっこい", "reading": "のめっこい", "meaning": "手触りや食感がなめらかである・きめが細かい", "example": "話は早めにしておかないと、のめっこくいかない", "in_sentences": false},
+    {"headword": "はけ", "reading": "はけ", "meaning": "崖（がけ）", "example": "", "in_sentences": false},
+    {"headword": "パチ", "reading": "パチ", "meaning": "嘘っぱち", "example": "おめぇ、パチこいてんべ？"},
+    {"headword": "まっかちん", "reading": "まっかちん", "meaning": "アメリカザリガニ", "example": ""},
+    {"headword": "がめる", "reading": "がめる", "meaning": "疲れる", "example": "穴掘り仕事は、がめるなあ"}
+  ]
+}

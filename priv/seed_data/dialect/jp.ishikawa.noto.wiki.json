@@ -1,0 +1,26 @@
+{
+  "region_path": "jp.ishikawa.noto",
+  "region_name": "能登",
+  "prefecture": "石川県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/能登弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "ちゃ", "reading": "ちゃ", "meaning": "よ", "example": "そうやちゃ"},
+    {"headword": "せぇんて", "reading": "せぇんて", "meaning": "なんだって", "example": ""},
+    {"headword": "もーご", "reading": "もーご", "meaning": "つらら", "example": ""},
+    {"headword": "くるぶく", "reading": "くるぶく", "meaning": "うつむく", "example": ""},
+    {"headword": "ねずむ", "reading": "ねずむ", "meaning": "つめる", "example": ""},
+    {"headword": "ほめく", "reading": "ほめく", "meaning": "火照る", "example": ""},
+    {"headword": "なおす", "reading": "なおす", "meaning": "片づける", "example": ""},
+    {"headword": "ふとい", "reading": "ふとい", "meaning": "大きい", "example": ""},
+    {"headword": "すくれる", "reading": "すくれる", "meaning": "水中で寒くなる", "example": ""},
+    {"headword": "ほがす", "reading": "ほがす", "meaning": "穴をあける", "example": ""},
+    {"headword": "くろずみ", "reading": "くろずみ", "meaning": "打ち身のあざ", "example": ""}
+  ]
+}

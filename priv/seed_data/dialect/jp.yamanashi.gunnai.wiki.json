@@ -1,0 +1,19 @@
+{
+  "region_path": "jp.yamanashi.gunnai",
+  "region_name": "郡内",
+  "prefecture": "山梨県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/郡内弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "にゃー", "reading": "にゃー", "meaning": "ない", "example": ""},
+    {"headword": "お寒うがす", "reading": "", "meaning": "お寒うございます", "example": "", "in_sentences": false},
+    {"headword": "ばんべー", "reading": "ばんべー", "meaning": "ばかり", "example": "それっきりばんべーのこんであんだ", "in_sentences": false},
+    {"headword": "ほーかー", "reading": "ほーかー", "meaning": "そうか", "example": "", "in_sentences": false}
+  ]
+}

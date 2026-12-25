@@ -108,16 +108,45 @@ defmodule DialectPouch.ConversionTest do
         {"なんぼ", "いくら"},
         {"おおきに", "ありがとう"},
         {"いっき", "すぐに"},
-        {"こぴっと", "ちゃんと"}
+        {"こぴっと", "ちゃんと"},
+        {"さー", "茶"},
+        {"ほんなこつ", "本当"}
       ]
 
       for {{word, lemma}, n} <- Enum.with_index(words), do: pub!(word, lemma, "w-#{n}", [hiro.id])
 
-      for text <- ~w(東京の家 もしかして 間違いない 高いくらい ありがとうございます まっすぐに 赤ちゃんと) do
+      for text <- ~w(東京の家 もしかして 間違いない 高いくらい ありがとうございます まっすぐに 赤ちゃんと お茶 本当に) do
         assert Conversion.convert_sentence_by_region(text) == [], text
       end
 
       assert lines("しかし、東には誰もいない") == %{"広島県" => "ばってん、あがりには誰もおらん"}
+    end
+
+    test "a word marked as unfit is found by meaning, but not put into sentences", %{hiro: hiro} do
+      {:ok, _} =
+        Dictionary.create_entry(
+          %{
+            headword: "えらい",
+            status: :published,
+            senses: [%{gloss: "大変", standard_lemma: "大変", in_sentences: false}],
+            provenance: %{kind: :community, reliability: :unverified}
+          },
+          [hiro.id]
+        )
+
+      assert Conversion.convert_sentence_by_region("仕事が大変だ") == []
+      assert [%{headword: "えらい"}] = Conversion.convert_word("大変")
+    end
+
+    test "words are found in the sentence however either is written", %{hiro: hiro} do
+      pub!("おとろしい", "こわい", "w-1", [hiro.id])
+      pub!("ごもく", "ゴミ", "w-2", [hiro.id])
+      assert lines("こわい犬") == %{"広島県" => "おとろしい犬"}
+      assert lines("怖い犬") == %{"広島県" => "おとろしい犬"}
+      assert lines("ゴミを出す") == %{"広島県" => "ごもくを出す"}
+
+      pub!("なげる", "ゴミを捨てる", "w-3", [hiro.id])
+      assert lines("ごみを捨てる。") == %{"広島県" => "なげる。"}
     end
 
     test "user posts are not used: a sentence cannot show where a word is from", %{hiro: hiro} do

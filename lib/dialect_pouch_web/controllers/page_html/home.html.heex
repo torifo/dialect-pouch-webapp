@@ -17,7 +17,7 @@
         <.sample_searches />
 
         <div class="hero__stats">
-          <p><strong>{@entry_count}</strong>登録したことば</p>
+          <p><strong>{with_commas(@entry_count)}</strong>登録したことば</p>
           <p><strong>{Enum.count(@tiles, &(&1.count > 0))}</strong>都道府県</p>
           <p><strong class="hero__stats-ja">出典付き</strong>すべてのデータ</p>
         </div>
@@ -130,10 +130,10 @@
           <p class="contrib-prompt__title">
             <.icon name="hero-users" class="size-5" /><strong>みんなで育てる方言コレクション</strong>
           </p>
-          <p class="help">地元の言葉を知っていたら、ニックネームで気軽に投稿できます。</p>
+          <p class="help">地元のことばを知っていたら、1 つから教えてください。会員登録はいりません。</p>
         </div>
         <.link id="home-link-contribute" navigate={~p"/contribute"} class="btn btn--ghost">
-          <.icon name="hero-pencil-square" class="size-5" />方言を投稿する
+          <.icon name="hero-pencil-square" class="size-5" />方言を教える
         </.link>
       </div>
     </div>

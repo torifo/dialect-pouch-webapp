@@ -1,0 +1,32 @@
+{
+  "region_path": "jp.yamagata.shinjo",
+  "region_name": "新庄",
+  "prefecture": "山形県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/新庄弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "んだじゅ", "reading": "んだじゅ", "meaning": "そうですよ", "example": "", "in_sentences": false},
+    {"headword": "ちゃ", "reading": "ちゃ", "meaning": "じゃん", "example": "してっちゃ！", "in_sentences": false},
+    {"headword": "にゃ", "reading": "にゃ", "meaning": "同意を求める", "example": "今日、さみにゃー。", "in_sentences": false},
+    {"headword": "けろ", "reading": "けろ", "meaning": "（して）下さい", "example": "来てけろ。"},
+    {"headword": "おはよさん", "reading": "おはよさん", "meaning": "おはよう", "example": ""},
+    {"headword": "おばんです", "reading": "おばんです", "meaning": "こんばんは", "example": ""},
+    {"headword": "おせわさま", "reading": "おせわさま", "meaning": "お世話になる", "example": "いつもおせわさまなー", "in_sentences": false},
+    {"headword": "はいっとー", "reading": "はいっとー", "meaning": "ごめんください・こんにちは", "example": ""},
+    {"headword": "やんだ", "reading": "やんだ", "meaning": "嫌だ", "example": ""},
+    {"headword": "あべ", "reading": "あべ", "meaning": "行こう", "example": ""},
+    {"headword": "さすけね", "reading": "さすけね", "meaning": "大丈夫・差し支えない", "example": "", "in_sentences": false},
+    {"headword": "んだ", "reading": "んだ", "meaning": "そうです", "example": "", "in_sentences": false},
+    {"headword": "んね", "reading": "んね", "meaning": "違います", "example": "", "in_sentences": false},
+    {"headword": "なして", "reading": "なして", "meaning": "なんで", "example": ""},
+    {"headword": "んだがした", "reading": "んだがした", "meaning": "ああそうですか", "example": ""},
+    {"headword": "なげる", "reading": "なげる", "meaning": "捨てる", "example": ""},
+    {"headword": "めんごい", "reading": "めんごい", "meaning": "かわいらしい", "example": ""}
+  ]
+}

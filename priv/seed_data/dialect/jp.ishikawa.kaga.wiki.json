@@ -1,0 +1,17 @@
+{
+  "region_path": "jp.ishikawa.kaga",
+  "region_name": "加賀",
+  "prefecture": "石川県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/加賀弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "がや", "reading": "がや", "meaning": "のだ", "example": ""},
+    {"headword": "うまそうな", "reading": "うまそうな", "meaning": "子どもの小さくて丸っこいの", "example": "", "in_sentences": false}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "region_path": "jp.kanagawa",
+  "region_name": "神奈川県",
+  "prefecture": "神奈川県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/神奈川県方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "くんろ", "reading": "くんろ", "meaning": "ください", "example": ""},
+    {"headword": "けーろ", "reading": "けーろ", "meaning": "ください", "example": ""},
+    {"headword": "くんな", "reading": "くんな", "meaning": "ください", "example": ""},
+    {"headword": "せぇ", "reading": "せぇ", "meaning": "ください", "example": ""},
+    {"headword": "べー", "reading": "べー", "meaning": "ばかり", "example": "酒べー飲んじゃダメだべー"},
+    {"headword": "うっちゃる", "reading": "うっちゃる", "meaning": "捨てる", "example": ""},
+    {"headword": "うねう", "reading": "うねう", "meaning": "耕す", "example": ""},
+    {"headword": "うんねっかる", "reading": "うんねっかる", "meaning": "寄りかかる", "example": ""},
+    {"headword": "おっぺがす", "reading": "おっぺがす", "meaning": "はがす", "example": ""},
+    {"headword": "おっぺす", "reading": "おっぺす", "meaning": "押す", "example": ""},
+    {"headword": "つっとす", "reading": "つっとす", "meaning": "突き刺す", "example": ""},
+    {"headword": "こぐ", "reading": "こぐ", "meaning": "抜く", "example": ""},
+    {"headword": "かったりぃ", "reading": "かったりぃ", "meaning": "面倒と疲れる・疲れた・不足や足らないこと", "example": "", "in_sentences": false},
+    {"headword": "かっぺらう", "reading": "かっぺらう", "meaning": "盗み取る", "example": ""},
+    {"headword": "かんます", "reading": "かんます", "meaning": "かきまわす", "example": ""},
+    {"headword": "きける", "reading": "きける", "meaning": "載せる", "example": ""},
+    {"headword": "せぇる", "reading": "せぇる", "meaning": "言う", "example": ""},
+    {"headword": "くっちゃべる", "reading": "くっちゃべる", "meaning": "しゃべる", "example": ""},
+    {"headword": "けっさらう", "reading": "けっさらう", "meaning": "蹴り飛ばす", "example": ""},
+    {"headword": "しゃっこい", "reading": "しゃっこい", "meaning": "冷たい", "example": ""},
+    {"headword": "すばしっけえ", "reading": "すばしっけえ", "meaning": "動きが機敏", "example": "", "in_sentences": false},
+    {"headword": "のうのうさん", "reading": "のうのうさん", "meaning": "仏様", "example": ""},
+    {"headword": "ほかる", "reading": "ほかる", "meaning": "捨てる", "example": ""},
+    {"headword": "ぼこす", "reading": "ぼこす", "meaning": "ひどい目に合わす", "example": ""},
+    {"headword": "ぼっこす", "reading": "ぼっこす", "meaning": "ぶっ壊す", "example": ""},
+    {"headword": "よこはいり", "reading": "よこはいり", "meaning": "割り込み", "example": ""},
+    {"headword": "ヘランカ", "reading": "ヘランカ", "meaning": "ブルマー", "example": ""}
+  ]
+}

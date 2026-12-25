@@ -1,0 +1,41 @@
+{
+  "region_path": "jp.ehime",
+  "region_name": "愛媛県",
+  "prefecture": "愛媛県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/伊予弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "せつかんしい", "reading": "せつかんしい", "meaning": "あつかましい", "example": ""},
+    {"headword": "んよ", "reading": "んよ", "meaning": "なのですよ", "example": "", "in_sentences": false},
+    {"headword": "おいでる", "reading": "おいでる", "meaning": "いらっしゃる", "example": ""},
+    {"headword": "おいでますか", "reading": "おいでますか", "meaning": "いらっしゃいますか", "example": "", "in_sentences": false},
+    {"headword": "いんでこーわい", "reading": "いんでこーわい", "meaning": "帰宅させていただきます・かえります", "example": "", "in_sentences": false},
+    {"headword": "いんで", "reading": "いんで", "meaning": "帰れ・帰って", "example": ""},
+    {"headword": "いんでもろて", "reading": "いんでもろて", "meaning": "追い帰せ・かえってもらって（かえっていただいて）", "example": "", "in_sentences": false},
+    {"headword": "いんだ", "reading": "いんだ", "meaning": "帰った", "example": ""},
+    {"headword": "かく", "reading": "かく", "meaning": "引く・運ぶ・担ぐ", "example": ""},
+    {"headword": "やんなはい", "reading": "やんなはい", "meaning": "ください", "example": ""},
+    {"headword": "つか", "reading": "つか", "meaning": "ちょうだい", "example": ""},
+    {"headword": "がいな", "reading": "がいな", "meaning": "ものすごい", "example": "", "in_sentences": false},
+    {"headword": "失さす", "reading": "", "meaning": "無くす（紛失する）", "example": ""},
+    {"headword": "まぞう", "reading": "まぞう", "meaning": "償う・弁償する", "example": ""},
+    {"headword": "いろう", "reading": "いろう", "meaning": "触る（触れる）", "example": ""},
+    {"headword": "せられん", "reading": "せられん", "meaning": "するな・しないでください", "example": "", "in_sentences": false},
+    {"headword": "おしな", "reading": "おしな", "meaning": "やってみたらどうですか・やってみなさい", "example": "", "in_sentences": false},
+    {"headword": "ほうしこ", "reading": "ほうしこ", "meaning": "土筆（つくし）", "example": ""},
+    {"headword": "とりのこ用紙", "reading": "", "meaning": "模造紙", "example": ""},
+    {"headword": "なんしょん？", "reading": "", "meaning": "何してるの？", "example": "", "in_sentences": false},
+    {"headword": "おどれ！", "reading": "", "meaning": "貴様！・てめえ！", "example": "おどれなんしょんぞ！", "in_sentences": false},
+    {"headword": "こなぁ！", "reading": "", "meaning": "この野郎！", "example": "", "in_sentences": false},
+    {"headword": "こなくそ！", "reading": "", "meaning": "ちくしょう！", "example": "", "in_sentences": false},
+    {"headword": "なんぞ！", "reading": "", "meaning": "何だよ！", "example": "", "in_sentences": false},
+    {"headword": "たごる", "reading": "たごる", "meaning": "せきをする事", "example": "", "in_sentences": false},
+    {"headword": "やっはーい", "reading": "やっはーい", "meaning": "やーい・ざまーみろ", "example": ""}
+  ]
+}

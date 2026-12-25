@@ -1,0 +1,39 @@
+{
+  "region_path": "jp.niigata",
+  "region_name": "新潟県",
+  "prefecture": "新潟県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/新潟弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "コト", "reading": "コト", "meaning": "を", "example": "ミズコト ノンダ"},
+    {"headword": "ガン", "reading": "ガン", "meaning": "もの・こと・の", "example": "ワカラネ ガンガ アッタラ キキニ キナセ。"},
+    {"headword": "クンナサル", "reading": "クンナサル", "meaning": "くださる", "example": "コレ クンナセヤ。"},
+    {"headword": "ミテラ", "reading": "ミテラ", "meaning": "みたいだ", "example": "ヘー イッタミテラ／ミテダガ。", "in_sentences": false},
+    {"headword": "ゲラ", "reading": "ゲラ", "meaning": "っぽい・そうだ", "example": "サーメゲナ カッコ シテルネー。", "in_sentences": false},
+    {"headword": "スケ", "reading": "スケ", "meaning": "から", "example": "スグ イグスケ／イクッケ マッテレヤ。"},
+    {"headword": "ロモ", "reading": "ロモ", "meaning": "けれども", "example": "ソノ エーガ ミタロモ オモッショネカッタ。", "in_sentences": false},
+    {"headword": "カケル", "reading": "カケル", "meaning": "当てる", "example": ""},
+    {"headword": "カカル", "reading": "カカル", "meaning": "当たる", "example": "エーゴノ ジカンニ カカッタ。"},
+    {"headword": "ズル", "reading": "ズル", "meaning": "動く", "example": "バスガ ズッタ。"},
+    {"headword": "シカモ", "reading": "シカモ", "meaning": "かなり", "example": "ユキガ シカモ フッタネー。"},
+    {"headword": "バカ", "reading": "バカ", "meaning": "ひどく・すごく", "example": "バーカ タノシソゲラネー。"},
+    {"headword": "アンニャ", "reading": "アンニャ", "meaning": "長男", "example": ""},
+    {"headword": "アネサ", "reading": "アネサ", "meaning": "長女", "example": ""},
+    {"headword": "オジ", "reading": "オジ", "meaning": "次男以下", "example": ""},
+    {"headword": "オバ", "reading": "オバ", "meaning": "次女以下", "example": ""},
+    {"headword": "シャッコイ", "reading": "シャッコイ", "meaning": "冷たい", "example": ""},
+    {"headword": "ゴメンクダサイ", "reading": "ゴメンクダサイ", "meaning": "こんにちは", "example": ""},
+    {"headword": "ジョンノビ", "reading": "ジョンノビ", "meaning": "休む", "example": "", "in_sentences": false},
+    {"headword": "大洋紙", "reading": "", "meaning": "模造紙", "example": ""},
+    {"headword": "生ずし", "reading": "", "meaning": "握りずし", "example": ""},
+    {"headword": "クレル", "reading": "クレル", "meaning": "やる・あげる・くれる", "example": "コレ アンタニ クレルワネ。"},
+    {"headword": "アッパ", "reading": "アッパ", "meaning": "糞・大便", "example": "", "in_sentences": false},
+    {"headword": "のうのさん", "reading": "のうのさん", "meaning": "月", "example": "", "in_sentences": false}
+  ]
+}

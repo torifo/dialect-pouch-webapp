@@ -1,0 +1,35 @@
+{
+  "region_path": "jp.fukuoka.chikugo",
+  "region_name": "筑後",
+  "prefecture": "福岡県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/大牟田弁",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "あげんか", "reading": "あげんか", "meaning": "あんな", "example": ""},
+    {"headword": "あゆる", "reading": "あゆる", "meaning": "落ちる", "example": ""},
+    {"headword": "かってくる", "reading": "かってくる", "meaning": "借りてくる", "example": ""},
+    {"headword": "ぎゃん", "reading": "ぎゃん", "meaning": "とても", "example": ""},
+    {"headword": "くー", "reading": "くー", "meaning": "とても", "example": ""},
+    {"headword": "こんちょか", "reading": "こんちょか", "meaning": "小さい", "example": ""},
+    {"headword": "さばく", "reading": "さばく", "meaning": "髪をとかす", "example": "", "in_sentences": false},
+    {"headword": "しなはる", "reading": "しなはる", "meaning": "される", "example": "", "in_sentences": false},
+    {"headword": "じょる", "reading": "じょる", "meaning": "（魚を）さばく", "example": ""},
+    {"headword": "するです", "reading": "するです", "meaning": "します", "example": ""},
+    {"headword": "たーだ", "reading": "たーだ", "meaning": "適当（に）", "example": "", "in_sentences": false},
+    {"headword": "たぐる", "reading": "たぐる", "meaning": "花札を切る・トランプをシャッフルする", "example": "", "in_sentences": false},
+    {"headword": "どっきりした", "reading": "どっきりした", "meaning": "（主に脂っこいものを食べて）満腹になった", "example": ""},
+    {"headword": "なんなっとん", "reading": "なんなっとん", "meaning": "どれでも・何でも", "example": ""},
+    {"headword": "なんばしよっとかー", "reading": "なんばしよっとかー", "meaning": "何をしてるんだー", "example": "", "in_sentences": false},
+    {"headword": "ねんかかる", "reading": "ねんかかる", "meaning": "寄りかかる", "example": ""},
+    {"headword": "ひゅうなか", "reading": "ひゅうなか", "meaning": "古い・ぼろい・粗悪な", "example": ""},
+    {"headword": "みためなか", "reading": "みためなか", "meaning": "醜い・不恰好な", "example": ""},
+    {"headword": "もえん", "reading": "もえん", "meaning": "（歯ごたえ）噛み切れない", "example": ""},
+    {"headword": "よーら", "reading": "よーら", "meaning": "適当", "example": ""}
+  ]
+}

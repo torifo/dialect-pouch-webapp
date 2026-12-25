@@ -1,0 +1,16 @@
+{
+  "region_path": "jp.shimane.izumo",
+  "region_name": "出雲",
+  "prefecture": "島根県",
+  "source": {
+    "platform": "wikipedia",
+    "url": "https://ja.wikipedia.org/wiki/出雲方言",
+    "license": "CC BY-SA 4.0",
+    "kind": "community",
+    "reliability": "unverified",
+    "observed_at": "2026-12-25"
+  },
+  "entries": [
+    {"headword": "だらじ", "reading": "だらじ", "meaning": "だろう", "example": "", "in_sentences": false}
+  ]
+}
