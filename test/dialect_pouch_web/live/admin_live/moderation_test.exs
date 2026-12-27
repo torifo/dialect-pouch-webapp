@@ -60,6 +60,74 @@ defmodule DialectPouchWeb.AdminLive.ModerationTest do
       refute render(lv) =~ "pending-#{e.id}"
     end
 
+    test "duplicate approval keeps the draft and refreshes the public list", %{conn: conn} do
+      draft = draft!()
+      {:ok, lv, _} = live(conn, ~p"/admin/moderation")
+      region = Regions.get_region_by_path("jp.hokkaido")
+
+      {:ok, other} =
+        Dictionary.create_entry(
+          %{
+            headword: draft.headword,
+            status: :published,
+            senses: [%{gloss: "とても"}],
+            provenance: %{kind: :user, reliability: :community}
+          },
+          [region.id]
+        )
+
+      lv |> element("#approve-#{draft.id}") |> render_click()
+
+      assert has_element?(lv, "#flash-error", "もう同じことばが載っています")
+      assert has_element?(lv, "#pending-#{draft.id}")
+      assert has_element?(lv, "#post-#{other.id}")
+    end
+
+    test "approval from an old page leaves a rejection intact", %{conn: conn} do
+      draft = draft!()
+      {:ok, lv, _} = live(conn, ~p"/admin/moderation")
+      {:ok, _} = Dictionary.reject_entry(draft)
+
+      lv |> element("#approve-#{draft.id}") |> render_click()
+
+      assert has_element?(lv, "#flash-error", "この投稿は、ほかの画面で処理されています")
+      assert has_element?(lv, "#moderation-empty")
+      assert Dictionary.get_entry!(draft.id).status == :rejected
+    end
+
+    test "rejection from an old page leaves an approval intact", %{conn: conn} do
+      draft = draft!()
+      {:ok, lv, _} = live(conn, ~p"/admin/moderation")
+      {:ok, _} = Dictionary.publish_entry(draft)
+
+      lv |> element("#reject-#{draft.id}") |> render_click()
+
+      assert has_element?(lv, "#flash-error", "この投稿は、ほかの画面で処理されています")
+      refute has_element?(lv, "#pending-#{draft.id}")
+      assert has_element?(lv, "#post-#{draft.id}")
+    end
+
+    test "area names include the prefecture", %{conn: conn} do
+      {:ok, aichi} = Regions.create_region(%{name: "愛知県", level: :prefecture, path: "jp.aichi"})
+
+      {:ok, mikawa} =
+        Regions.create_region(%{
+          name: "三河",
+          level: :area,
+          path: "jp.aichi.mikawa",
+          parent_id: aichi.id
+        })
+
+      {:ok, draft} =
+        Dictionary.create_entry(
+          %{headword: "じゃん", provenance: %{kind: :user, reliability: :community}},
+          [mikawa.id]
+        )
+
+      {:ok, lv, _} = live(conn, ~p"/admin/moderation")
+      assert has_element?(lv, "#pending-#{draft.id}", "愛知県 三河")
+    end
+
     test "rejects a submission (kept non-public)", %{conn: conn} do
       e = draft!()
       {:ok, lv, _html} = live(conn, ~p"/admin/moderation")

@@ -10,22 +10,50 @@ defmodule DialectPouchWeb.ConvertLive do
   @word_samples ~w(とても かわいい ありがとう だめ)
   @sentence_samples ~w(とてもかわいい 本当にありがとう 疲れたから帰ろう)
   @max_sentence 200
+  @page 30
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      socket
      |> assign(:page_title, "標準語を方言に変換")
-     |> assign(:mode, :word)
-     |> assign(:region_path, nil)
+     |> assign(:page, @page)
      |> assign(:region_options, region_options())
      |> assign(:word_samples, @word_samples)
      |> assign(:sentence_samples, @sentence_samples)
      |> assign(:word, "")
-     |> assign(:candidates, [])
      |> assign(:sentence, "")
      |> assign(:max_sentence, @max_sentence)
      |> assign(:converted, [])}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    mode = parse_mode(params["mode"])
+    region = region_path(params["region"], socket.assigns.region_options)
+    socket = assign(socket, mode: mode, region_path: region)
+
+    case mode do
+      :word ->
+        word = params["word"] |> text() |> String.trim()
+        limit = page_limit(params, @page)
+        candidates = Conversion.convert_word(word, region)
+
+        {:noreply,
+         socket
+         |> assign(
+           word: word,
+           limit: limit,
+           total: length(candidates),
+           form: to_form(%{"word" => word, "region_path" => region || ""})
+         )
+         |> stream_entries(Enum.take(candidates, limit))}
+
+      :sentence ->
+        sentence = params["text"] |> text() |> String.slice(0, @max_sentence)
+        form = to_form(%{"sentence" => sentence, "region_path" => region || ""})
+        {:noreply, socket |> assign(sentence: sentence, form: form) |> convert_sentence()}
+    end
   end
 
   @impl true
@@ -34,7 +62,7 @@ defmodule DialectPouchWeb.ConvertLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} active_tab={:convert}>
       <div id="convert-page" class="wrap wrap-narrow page">
         <h1 class="page-title">標準語を方言に変換</h1>
-        <p class="help">登録済みの方言だけを出します。見つからないときは、推測せずに「データなし」と出します。</p>
+        <p class="help">登録済みの方言だけを出します。</p>
 
         <div id="convert-tabs" class="tabs" role="group" aria-label="変換するもの">
           <button
@@ -52,29 +80,31 @@ defmodule DialectPouchWeb.ConvertLive do
 
         <%!-- ことば --%>
         <section :if={@mode == :word} id="convert-word" aria-label="ことばの変換">
-          <form
+          <.form
+            for={@form}
             id="convert-word-form"
             phx-change="convert_word"
             phx-submit="convert_word"
             class="form-2col form-2col--keep"
           >
-            <div class="fieldset">
-              <label class="label" for="convert-word-input">標準語</label>
-              <input
-                id="convert-word-input"
-                type="text"
-                name="word"
-                value={@word}
-                phx-debounce="300"
-                placeholder="例: とても"
-                autocomplete="off"
-                class="field"
-              />
-            </div>
-            <.region_select id="convert-word-region" value={@region_path} options={@region_options} />
-          </form>
+            <.input
+              field={@form[:word]}
+              id="convert-word-input"
+              label="標準語"
+              phx-debounce="300"
+              placeholder="例: とても"
+              autocomplete="off"
+            />
+            <.input
+              field={@form[:region_path]}
+              id="convert-word-region"
+              type="select"
+              label="地域"
+              options={@region_options}
+            />
+          </.form>
 
-          <p class="result-status" role="status">{word_status(@word, @candidates)}</p>
+          <p class="result-status" role="status">{word_status(@word, @total)}</p>
 
           <div id="convert-word-results" data-word={@word}>
             <%= cond do %>
@@ -90,14 +120,30 @@ defmodule DialectPouchWeb.ConvertLive do
                     {sample}
                   </button>
                 </div>
-              <% @candidates == [] -> %>
+              <% @total == 0 -> %>
                 <div id="convert-word-none" class="empty">
-                  <p>登録済みの方言だけを出すため、推測した方言は出しません。</p>
                   <p :if={@region_path}>地域を「全国」にすると、見つかることがあります。</p>
+                  <div class="row">
+                    <.link
+                      id="convert-search"
+                      navigate={~p"/search?q=#{@word}"}
+                      class="btn btn--ghost"
+                    >
+                      検索で探す
+                    </.link>
+                    <.link
+                      id="convert-teach"
+                      navigate={~p"/contribute?meaning=#{@word}"}
+                      class="btn btn--ghost"
+                    >
+                      この意味の方言を教える
+                    </.link>
+                  </div>
                 </div>
               <% true -> %>
-                <ul id="convert-word-list" class="card-grid">
-                  <li :for={c <- @candidates}>
+                <.list_note :if={@has_sources?} />
+                <ul id="convert-word-list" class="card-grid" phx-update="stream">
+                  <li :for={{id, c} <- @streams.entries} id={id}>
                     <.entry_card
                       id={"convert-candidate-#{c.slug}"}
                       entry={c}
@@ -105,36 +151,44 @@ defmodule DialectPouchWeb.ConvertLive do
                     />
                   </li>
                 </ul>
+                <.more
+                  id="convert-more"
+                  limit={@limit}
+                  step={@page}
+                  remaining={@total - @shown}
+                  path={&convert_url(:word, @word, @region_path, &1)}
+                />
             <% end %>
           </div>
         </section>
 
         <%!-- 文章 --%>
         <section :if={@mode == :sentence} id="convert-sentence" aria-label="文章の変換">
-          <form
+          <.form
+            for={@form}
             id="convert-sentence-form"
             phx-change="convert_sentence"
             phx-submit="convert_sentence"
             class="form-stack"
           >
-            <div class="fieldset">
-              <label class="label" for="convert-sentence-input">標準語の文章</label>
-              <textarea
-                id="convert-sentence-input"
-                name="sentence"
-                rows="3"
-                maxlength={@max_sentence}
-                phx-debounce="400"
-                placeholder="例: とてもかわいい"
-                class="field"
-              >{Phoenix.HTML.Form.normalize_value("textarea", @sentence)}</textarea>
-            </div>
-            <.region_select
+            <.input
+              field={@form[:sentence]}
+              id="convert-sentence-input"
+              type="textarea"
+              label="標準語の文章"
+              rows="3"
+              maxlength={@max_sentence}
+              phx-debounce="400"
+              placeholder="例: とてもかわいい"
+            />
+            <.input
+              field={@form[:region_path]}
               id="convert-sentence-region"
-              value={@region_path}
+              type="select"
+              label="地域"
               options={@region_options}
             />
-          </form>
+          </.form>
 
           <p class="result-status" role="status">{sentence_status(@sentence, @converted)}</p>
 
@@ -155,7 +209,10 @@ defmodule DialectPouchWeb.ConvertLive do
                 <.link navigate={~p"/r/#{region.path}"} class="link-arrow">
                   <.icon name="hero-map-pin" class="size-4" />{Regions.full_name(region)}
                 </.link>
-                <p class="convert-out" phx-no-format><.segment
+                <p
+                  class={["convert-out", short_clauses?(@sentence) && "convert-out--clauses"]}
+                  phx-no-format
+                ><.segment
                     :for={{segment, idx} <- Enum.with_index(segments)} segment={segment} id={"#{region.path}-#{idx}"} /></p>
               </li>
             </ul>
@@ -166,23 +223,6 @@ defmodule DialectPouchWeb.ConvertLive do
         </section>
       </div>
     </Layouts.app>
-    """
-  end
-
-  attr :id, :string, required: true
-  attr :value, :string, required: true
-  attr :options, :list, required: true
-
-  defp region_select(assigns) do
-    ~H"""
-    <div class="fieldset">
-      <label class="label" for={@id}>地域</label>
-      <select id={@id} name="region_path" class="field">
-        <option :for={{label, path} <- @options} value={path} selected={@value == nilify(path)}>
-          {label}
-        </option>
-      </select>
-    </div>
     """
   end
 
@@ -209,35 +249,50 @@ defmodule DialectPouchWeb.ConvertLive do
   end
 
   @impl true
-  def handle_event("set_mode", %{"mode" => mode}, socket) do
-    {:noreply, socket |> assign(:mode, parse_mode(mode)) |> convert()}
+  def handle_event("set_mode", %{"mode" => value}, socket) do
+    mode = parse_mode(value)
+    input = if mode == :sentence, do: socket.assigns.sentence, else: socket.assigns.word
+    patch_conversion(socket, mode, input, socket.assigns.region_path)
   end
 
   def handle_event("convert_word", params, socket) do
-    word = params |> Map.get("word", "") |> String.trim()
-
-    {:noreply,
-     socket |> assign(word: word, region_path: region_path(params, socket)) |> convert()}
+    patch_conversion(
+      socket,
+      :word,
+      String.trim(text(params["word"])),
+      selected_region(params, socket)
+    )
   end
 
   def handle_event("convert_sentence", params, socket) do
-    sentence = params |> Map.get("sentence", "") |> String.slice(0, @max_sentence)
-
-    {:noreply,
-     socket |> assign(sentence: sentence, region_path: region_path(params, socket)) |> convert()}
+    sentence = String.slice(text(params["sentence"]), 0, @max_sentence)
+    patch_conversion(socket, :sentence, sentence, selected_region(params, socket))
   end
 
-  # ---------------------------------------------------------------------------
-  # Helpers
-  # ---------------------------------------------------------------------------
+  defp patch_conversion(socket, mode, input, region) do
+    # 再接続で同じ入力が届いても、開いた件数を戻さない。
+    a = socket.assigns
+    current = if a.mode == :sentence, do: a.sentence, else: a.word
 
-  # The two modes share the region, so whichever is shown is worked out anew.
-  defp convert(%{assigns: %{mode: :word} = assigns} = socket) do
-    assign(socket, :candidates, Conversion.convert_word(assigns.word, assigns.region_path))
+    if {mode, input, region} == {a.mode, current, a.region_path} do
+      {:noreply, socket}
+    else
+      {:noreply, push_patch(socket, to: convert_url(mode, input, region), replace: true)}
+    end
   end
 
-  # One line per region that has a word for something in the sentence.
-  defp convert(%{assigns: %{sentence: sentence, region_path: path}} = socket) do
+  defp convert_url(mode, input, region, limit \\ nil) do
+    fields = if mode == :sentence, do: [mode: "sentence", text: input], else: [word: input]
+    query = Enum.reject(fields ++ [region: region, n: limit], fn {_, v} -> v in [nil, ""] end)
+    if query == [], do: ~p"/convert", else: ~p"/convert" <> "?" <> URI.encode_query(query)
+  end
+
+  defp text(value) when is_binary(value), do: String.replace(value, <<0>>, "")
+  defp text(_), do: ""
+
+  defp convert_sentence(%{assigns: %{sentence: ""}} = socket), do: assign(socket, :converted, [])
+
+  defp convert_sentence(%{assigns: %{sentence: sentence, region_path: path}} = socket) do
     converted =
       sentence
       |> Conversion.convert_sentence_by_region()
@@ -251,8 +306,14 @@ defmodule DialectPouchWeb.ConvertLive do
   defp parse_mode(_), do: :word
 
   # The sample buttons send no region: keep the one already chosen.
-  defp region_path(%{"region_path" => path}, _socket), do: nilify(path)
-  defp region_path(_params, socket), do: socket.assigns.region_path
+  defp selected_region(params, socket) do
+    path = Map.get(params, "region_path", socket.assigns.region_path)
+    region_path(path, socket.assigns.region_options)
+  end
+
+  defp region_path(path, options) do
+    if path != "" and List.keymember?(options, path, 1), do: path
+  end
 
   # Region <select> options: "全国" (no filter) + each prefecture, north to south.
   defp region_options do
@@ -262,20 +323,20 @@ defmodule DialectPouchWeb.ConvertLive do
     [{"全国", ""}] ++ Enum.map(prefectures, &{&1.name, &1.path})
   end
 
-  defp nilify(""), do: nil
-  defp nilify(nil), do: nil
-  defp nilify(value) when is_binary(value), do: value
+  defp word_status("", _total), do: "標準語を入れるか、例を押してください。"
+  defp word_status(word, 0), do: "「#{word}」にあたる方言は、まだ載っていません。"
+  defp word_status(word, total), do: "「#{word}」にあたる方言 #{total}件"
 
-  defp word_status("", _candidates), do: "標準語を入れるか、例を押してください。"
-  defp word_status(word, []), do: "「#{word}」はデータなしです。"
-  defp word_status(word, candidates), do: "「#{word}」にあたる方言 #{length(candidates)}件"
+  # A clause has to fit on one line of a phone to be kept whole.
+  defp short_clauses?(sentence),
+    do: sentence |> String.split(~r/[、。！？\s]+/u) |> Enum.all?(&(String.length(&1) <= 12))
 
   defp sentence_status("", _converted), do: "文章を入れるか、例を押してください。"
   defp sentence_status(_sentence, []), do: "この文には、方言に置きかえられることばがありませんでした。"
   defp sentence_status(_sentence, _converted), do: "色の付いた所が方言です。上の小さな字が、もとの標準語です。"
 
-  defp dialects_hint(%{dialects: [_, _ | _] = dialects}),
-    do: "ほかの言い方: " <> Enum.join(dialects, "、")
+  defp dialects_hint(%{dialects: [_chosen | others]}) when others != [],
+    do: "ほかの言い方: " <> Enum.join(others, "、")
 
   defp dialects_hint(_), do: nil
 end

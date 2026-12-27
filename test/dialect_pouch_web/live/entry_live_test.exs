@@ -28,7 +28,9 @@ defmodule DialectPouchWeb.EntryLiveTest do
 
   test "renders a published entry with meaning, example and JSON-LD", %{conn: conn} do
     e = pub!(%{})
-    {:ok, _lv, html} = live(conn, ~p"/e/#{e.slug}")
+    {:ok, lv, html} = live(conn, ~p"/e/#{e.slug}")
+    refute has_element?(lv, "#entry-senses .sense__num")
+    assert has_element?(lv, "#entry-reliability", "出典はありますが、正しいかは、まだ確かめていません。")
 
     assert html =~ "あずましい"
     assert html =~ "気持ち良い"
@@ -36,6 +38,12 @@ defmodule DialectPouchWeb.EntryLiveTest do
     assert html =~ "DefinedTerm"
     # unverified provenance must surface the badge text
     assert html =~ "真偽未確認"
+  end
+
+  test "multiple meanings are numbered", %{conn: conn} do
+    entry = pub!(%{senses: [%{gloss: "とても"}, %{gloss: "かなり"}]})
+    {:ok, lv, _} = live(conn, ~p"/e/#{entry.slug}")
+    assert has_element?(lv, "#entry-sense-2 .sense__num", "2")
   end
 
   test "posted text cannot break out of the JSON-LD script tag", %{conn: conn} do
@@ -117,6 +125,7 @@ defmodule DialectPouchWeb.EntryLiveTest do
 
     {:ok, lv, html} = live(conn, ~p"/e/#{posted.slug}")
     assert html =~ "ユーザー投稿"
+    assert has_element?(lv, "#entry-reliability", "使っている人から教わったことばです。")
     assert lv |> element("#report-entry") |> render_click() =~ "通報しました"
     assert %{reporters: [_]} = Dictionary.get_published_by_slug(posted.slug)
 
@@ -160,6 +169,10 @@ defmodule DialectPouchWeb.EntryLiveTest do
     |> render_submit()
 
     assert has_element?(lv, "#remark-sent")
+    refute has_element?(lv, "#entry-reliability")
+    refute has_element?(lv, "#remark-body", "今はあまり使いません")
+    refute has_element?(lv, ~s(#remark-nickname[value="どさんこ"]))
+    refute has_element?(lv, ~s(#remark-kind option[value=obsolete][selected]))
     assert render(lv) =~ "今はあまり使いません"
     assert render(lv) =~ "どさんこ"
     assert [%{body: "今はあまり使いません"}] = Feedback.list_remarks(entry.id)
@@ -169,12 +182,15 @@ defmodule DialectPouchWeb.EntryLiveTest do
     entry = published_entry_fixture()
     {:ok, lv, _html} = live(conn, ~p"/e/#{entry.slug}")
 
-    html =
-      lv
-      |> form("#remark-form", %{"kind" => "meaning", "body" => "違う", "nickname" => ""})
-      |> render_submit()
-
-    assert html =~ "ニックネーム"
+    draft = %{"kind" => "meaning", "body" => "違う", "nickname" => "みかん"}
+    lv |> form("#remark-form", draft) |> render_change()
+    assert has_element?(lv, ~s(#remark-nickname[value="みかん"]))
+    assert has_element?(lv, "#remark-body", "違う")
+    lv |> form("#remark-form", %{draft | "nickname" => "", "body" => "意味が違う"}) |> render_submit()
+    assert has_element?(lv, "#remark-error", "ニックネーム")
+    assert has_element?(lv, "#remark-body", "意味が違う")
+    assert has_element?(lv, "#remark-kind option[value=meaning][selected]")
+    assert has_element?(lv, "#remark-form button", "声を送る")
     assert Feedback.list_remarks(entry.id) == []
   end
 

@@ -1,6 +1,6 @@
 defmodule DialectPouch.Feedback.Remark do
   @moduledoc """
-  A user's remark ("物申す") on an existing entry — a correction or note such as
+  A user's remark ("声") on an existing entry — a correction or note such as
   「意味が違う」「今はこう言う」. Identity is the safeguard: a remark must carry a
   nickname (`author_kind: :nickname`) unless backed by an account
   (`author_kind: :google`, future). Remarks are published immediately

@@ -29,15 +29,15 @@ defmodule DialectPouchWeb.Router do
     plug :fetch_current_scope_for_admin
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
+  # Outside :browser, which turns away crawlers that only accept XML.
+  scope "/", DialectPouchWeb do
+    get "/sitemap.xml", SitemapController, :index
   end
 
   scope "/", DialectPouchWeb do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/sitemap.xml", SitemapController, :index
 
     live_session :public,
       on_mount: [{DialectPouchWeb.AdminAuth, :mount_current_scope}] do
@@ -50,18 +50,7 @@ defmodule DialectPouchWeb.Router do
     end
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", DialectPouchWeb do
-  #   pipe_through :api
-  # end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:dialect_pouch, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     # These two pages bring their own inline scripts.
@@ -76,8 +65,6 @@ defmodule DialectPouchWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
-
-  ## Authentication routes
 
   scope "/", DialectPouchWeb do
     pipe_through [:browser, :require_authenticated_admin]

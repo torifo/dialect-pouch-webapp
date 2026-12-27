@@ -25,6 +25,38 @@ defmodule DialectPouchWeb.SearchLiveTest do
     assert html =~ "search-result-list"
   end
 
+  test "exactly 50 results are complete, a 51st result enables expansion", %{conn: conn} do
+    for i <- 1..50, do: pub!(%{headword: "ことば#{i}", slug: "w-#{i}"})
+    q = "ことば"
+    {:ok, lv, _} = live(conn, ~p"/search?q=#{q}")
+    assert has_element?(lv, "#search-status", "50件見つかりました")
+    refute has_element?(lv, "#search-more")
+    assert has_element?(lv, "#search-results .list-note")
+    refute has_element?(lv, "#search-result-list .badge--unverified")
+
+    pub!(%{
+      headword: "ことば追加",
+      slug: "extra",
+      senses: [%{gloss: "ことばを足すこと"}],
+      provenance: %{kind: :manual, reliability: :verified}
+    })
+
+    render_patch(lv, ~p"/search?q=#{q}&n=99999999999")
+    assert has_element?(lv, "#search-status", "はじめの50件を出しています。ことばを足すと絞れます。")
+    refute has_element?(lv, "#search-result-list li:nth-child(51)")
+    lv |> form("#search-teach form", %{meaning: "書きかけ"}) |> render_change()
+    lv |> element("#search-more") |> render_click()
+    assert_patched(lv, ~p"/search?q=#{q}&n=100")
+    assert has_element?(lv, ~s(#search-teach [name=meaning][value="書きかけ"]))
+    assert has_element?(lv, "#search-status", "51件見つかりました")
+    assert has_element?(lv, "#entry-extra .badge--verified")
+    lv |> form("#search-form") |> render_change()
+    assert has_element?(lv, "#search-result-list li:nth-child(51)")
+    refute has_element?(lv, "#search-more")
+    lv |> form("#search-form", %{q: "追加"}) |> render_change()
+    assert_patched(lv, ~p"/search?q=#{"追加"}")
+  end
+
   test "blank query shows the input prompt", %{conn: conn} do
     {:ok, _lv, html} = live(conn, ~p"/search")
     assert html =~ "search-empty-prompt"
@@ -75,6 +107,8 @@ defmodule DialectPouchWeb.SearchLiveTest do
 
       assert has_element?(lv, "#search-result-list .entry", "ふにゃもらけ")
       assert has_element?(lv, "#search-teach .note--ok", "載せました")
+      refute has_element?(lv, "#search-results .list-note")
+      refute has_element?(lv, "#search-teach form")
     end
 
     test "nothing is asked when the word is here", %{conn: conn} do

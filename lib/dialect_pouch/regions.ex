@@ -57,9 +57,6 @@ defmodule DialectPouch.Regions do
     end
   end
 
-  @doc "Fetch a region by id (raises if missing)."
-  def get_region!(id), do: Repo.get!(Region, id)
-
   @doc """
   Fetch a region by its materialized path. Returns `nil` for structurally
   invalid paths (guards against wildcard/garbage input from request params).

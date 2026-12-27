@@ -10,10 +10,8 @@ defmodule DialectPouch.Dictionary.Search do
 
   import Ecto.Query, warn: false
 
-  alias DialectPouch.{Regions, Repo}
+  alias DialectPouch.{Dictionary, Regions, Repo}
   alias DialectPouch.Dictionary.{Entry, Spelling}
-
-  @preloads [:senses, :examples, :provenance, entry_regions: [region: :parent]]
 
   @doc """
   Published entries matching every word of `query`, best matches first (see
@@ -39,7 +37,7 @@ defmodule DialectPouch.Dictionary.Search do
             where: ^all_match,
             order_by: ^[asc: total_rank, asc: dynamic([e], e.headword)],
             limit: ^Keyword.get(opts, :limit, 50),
-            preload: ^@preloads
+            preload: ^Dictionary.preloads()
         )
     end
   end

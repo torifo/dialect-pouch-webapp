@@ -1,6 +1,6 @@
 defmodule DialectPouch.Feedback do
   @moduledoc """
-  User remarks ("物申す") on existing entries.
+  User remarks ("声") on existing entries.
 
   A remark publishes immediately (`status: :visible`); identity (nickname or a
   future account) is the safeguard, not pre-moderation. Spam/abuse detection is

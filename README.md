@@ -27,7 +27,6 @@
 ## スタック
 - **言語/フレームワーク**: Elixir 1.19.5 / OTP 27.3.4 / Phoenix 1.8 (LiveView)
 - **DB**: PostgreSQL 16 + PostGIS / pg_bigm(日本語 N-gram 全文検索)/ ltree(地域ツリー)
-- **ジョブ**: Oban(取り込み・LLM 補完バッチ)
 - **UI**: Tailwind CSS + daisyUI
 - **Web サーバ**: Bandit
 

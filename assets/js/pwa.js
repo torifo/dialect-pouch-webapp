@@ -68,7 +68,12 @@ let updateRequested = false;
 function showUpdateToast(worker) {
   showNote("pwa-update", "新しい版があります", [
     ["あとで", () => dismissNote("pwa-update")],
-    ["更新", () => { updateRequested = true; worker.postMessage({ type: "SKIP_WAITING" }); }, true],
+    ["更新", () => {
+      // ほかのタブで先に「更新」が押されていると、もう切り替わっていて知らせは来ない。
+      if (worker.state === "activated") return window.location.reload();
+      updateRequested = true;
+      worker.postMessage({ type: "SKIP_WAITING" });
+    }, true],
   ]);
 }
 

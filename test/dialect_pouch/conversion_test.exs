@@ -78,6 +78,13 @@ defmodule DialectPouch.ConversionTest do
       assert ["あかん", "いたむ"] = "ダメ" |> Conversion.convert_word() |> Enum.map(& &1.headword)
     end
 
+    test "preserves uppercase lemmas and returns the source struct", %{hok: hok} do
+      pub!("汽車", "JR", "kisha", [hok.id])
+
+      assert [%{headword: "汽車", provenance: %Dictionary.Provenance{kind: :community}}] =
+               Conversion.convert_word(" 〜JR ")
+    end
+
     test "normalizes a leading 〜", %{hiro: hiro} do
       pub!("じゃけえ", "だから", "じゃけえ-hiroshima", [hiro.id])
       assert [%{headword: "じゃけえ"}] = Conversion.convert_word("〜だから")

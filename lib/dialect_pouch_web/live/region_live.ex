@@ -4,7 +4,8 @@ defmodule DialectPouchWeb.RegionLive do
   alias DialectPouch.{Contributions, Dictionary, Regions}
   alias DialectPouchWeb.{ClientIP, ContributeForm, MapData}
 
-  @page 200
+  @page 50
+  @rows ~w(あ か さ た な は ま や ら わ その他)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -12,70 +13,112 @@ defmodule DialectPouchWeb.RegionLive do
   end
 
   @impl true
-  def handle_params(%{"region_path" => path}, _uri, socket) do
-    region = Regions.get_region_by_path(path)
-
-    if is_nil(region) do
-      raise Ecto.NoResultsError, queryable: DialectPouch.Regions.Region
-    end
+  def handle_params(%{"region_path" => path} = params, _uri, socket) do
+    socket = load_region(socket, path)
+    questions = turn_to(socket.assigns.questions, params["ask"])
+    question = if params["ask"] != "free", do: List.first(questions)
+    row = if Map.has_key?(socket.assigns.row_counts, params["row"]), do: params["row"]
+    limit = page_limit(params, @page)
 
     {:noreply,
-     socket
-     |> assign(:region, region)
-     |> assign(:limit, @page)
-     |> assign(:asking?, true)
-     |> assign(:questions, questions(region))
-     |> assign(:breadcrumbs, build_breadcrumbs(path))
-     |> assign(:page_title, "#{region.name}の方言")
-     |> load()}
+     socket |> assign(questions: questions, question: question) |> load_entries(row, limit)}
   end
 
-  @impl true
-  def handle_event("more", _params, socket) do
-    {:noreply, socket |> update(:limit, &(&1 + @page)) |> load()}
+  # The question being asked, or asked last, comes first.
+  defp turn_to(questions, asked) do
+    {before, rest} = Enum.split_while(questions, &(&1 != asked))
+    rest ++ before
   end
 
-  def handle_event("next_question", _params, socket) do
-    {:noreply, update(socket, :questions, fn [asked | rest] -> rest ++ [asked] end)}
+  defp load_region(%{assigns: %{region: %{path: path}}} = socket, path), do: socket
+
+  defp load_region(socket, path) do
+    region =
+      Regions.get_region_by_path(path) ||
+        raise(Ecto.NoResultsError, queryable: DialectPouch.Regions.Region)
+
+    socket
+    |> assign(
+      region: region,
+      questions: questions(region),
+      breadcrumbs: build_breadcrumbs(path),
+      page_title: "#{region.name}の方言",
+      page: @page
+    )
+    |> load_counts()
   end
 
-  def handle_event("set_asking", %{"to" => to}, socket) do
-    {:noreply, assign(socket, :asking?, to == "question")}
-  end
-
-  # Someone taught a word here: show it, and go on to the next question.
-  @impl true
-  def handle_info({:contributed, entry}, socket) do
-    open = Enum.reject(socket.assigns.questions, &Contributions.answers?(entry, &1))
-    {:noreply, socket |> assign(:questions, open) |> load()}
-  end
-
-  defp load(%{assigns: %{region: region, limit: limit}} = socket) do
-    path = region.path
+  defp load_counts(%{assigns: %{region: region}} = socket) do
     counts = Dictionary.counts_by_region()
-    # The list is capped, so its length is not the total for 日本 as a whole.
-    total = Map.get(counts, path, 0)
+    total = Map.get(counts, region.path, 0)
 
-    # A child that holds everything here narrows nothing (青森県 → 津軽).
-    children_with_counts =
+    rows =
+      if total > @page,
+        do: Dictionary.count_by_row(region.path),
+        else: %{}
+
+    children =
       for child <- region |> Regions.children() |> MapData.north_to_south(),
           count = counts[child.path],
           count < total,
           do: {child, count}
 
+    assign(socket,
+      total: total,
+      limit: nil,
+      row_counts: rows,
+      rows: Enum.filter(@rows, &Map.has_key?(rows, &1)),
+      children_with_counts: children,
+      page_description: "#{region.name}の方言を、意味と出典つきで紹介しています（#{total}件）。"
+    )
+  end
+
+  defp load_entries(%{assigns: %{row: row, limit: limit}} = socket, row, limit), do: socket
+
+  defp load_entries(%{assigns: assigns} = socket, row, limit) do
+    entries = Dictionary.list_published_in_subtree(assigns.region.path, limit, row)
+
     socket
-    |> assign(:entries, Dictionary.list_published_in_subtree(path, limit))
-    |> assign(:total, total)
-    |> assign(:children_with_counts, children_with_counts)
-    |> assign(:page_description, "#{region.name}の方言を、意味と出典つきで紹介しています（#{total}件）。")
+    |> assign(row: row, limit: limit, count: Map.get(assigns.row_counts, row, assigns.total))
+    |> stream_entries(entries)
+  end
+
+  @impl true
+  def handle_event("next_question", _params, socket) do
+    {:noreply, ask(socket, Enum.at(socket.assigns.questions, 1))}
+  end
+
+  def handle_event("set_asking", %{"to" => to}, socket) do
+    question = if to == "question", do: List.first(socket.assigns.questions)
+    {:noreply, ask(socket, question)}
+  end
+
+  # The question stays above the thanks, so that it is clear what was answered.
+  @impl true
+  def handle_info({:contributed, entry}, socket) do
+    %{questions: questions, question: question, row: row, limit: limit} = socket.assigns
+    open = Enum.reject(questions, &(&1 != question and Contributions.answers?(entry, &1)))
+    {:noreply, socket |> assign(:questions, open) |> load_counts() |> load_entries(row, limit)}
+  end
+
+  def handle_info(:answered, socket) do
+    open = List.delete(socket.assigns.questions, socket.assigns.question)
+    {:noreply, socket |> assign(:questions, open) |> ask(List.first(open))}
+  end
+
+  defp ask(%{assigns: a} = socket, question) do
+    push_patch(socket, to: region_url(a.region.path, question, a.row, a.limit), replace: true)
+  end
+
+  defp region_url(path, question, row, limit) do
+    query = [ask: question || "free", row: row, n: if(limit > @page, do: limit)]
+    params = Enum.reject(query, fn {_, value} -> is_nil(value) end)
+    ~p"/r/#{path}" <> "?" <> URI.encode_query(params)
   end
 
   # Nobody speaks for the whole country.
   defp questions(%{level: :country}), do: []
   defp questions(region), do: Contributions.questions(region.path)
-
-  defp question(%{asking?: true, questions: [word | _]}), do: word
-  defp question(_assigns), do: nil
 
   # What the form does not have to ask.
   defp given(%{level: :country}, _question), do: %{}
@@ -88,8 +131,6 @@ defmodule DialectPouchWeb.RegionLive do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, :question, question(assigns))
-
     ~H"""
     <Layouts.app
       flash={@flash}
@@ -158,17 +199,18 @@ defmodule DialectPouchWeb.RegionLive do
                 id="region-next-question"
                 type="button"
                 phx-click="next_question"
-                class="btn btn--quiet"
+                class="link-arrow"
               >
-                別の質問にする
+                <.icon name="hero-arrow-path" class="size-4" />別の質問にする
               </button>
               <button
                 id="region-switch-form"
                 type="button"
                 phx-click="set_asking"
                 phx-value-to={if(@question, do: "free", else: "question")}
-                class="btn btn--quiet"
+                class="link-arrow"
               >
+                <.icon name="hero-pencil-square" class="size-4" />
                 {if(@question, do: "ほかのことばを教える", else: "質問に答える")}
               </button>
             </div>
@@ -176,23 +218,37 @@ defmodule DialectPouchWeb.RegionLive do
         </section>
 
         <section id="region-entries" aria-label="この地域の方言">
-          <p :if={@entries == []} id="region-entries-empty" class="empty">
+          <nav :if={@rows != []} id="region-rows" class="picks" aria-label="五十音の行">
+            <.link
+              :for={row <- [nil | @rows]}
+              id={"region-row-#{row || "all"}"}
+              patch={region_url(@region.path, @question, row, @page)}
+              replace
+              class="pick"
+              aria-current={@row == row && "true"}
+            >
+              {row || "すべて"}
+            </.link>
+          </nav>
+          <p :if={@row} id="region-row-count" class="result-status" role="status">
+            {@row}{if @row != "その他", do: "行"} {@count}件
+          </p>
+          <p :if={@shown == 0} id="region-entries-empty" class="empty">
             この地域の登録はまだありません。
           </p>
-          <ul :if={@entries != []} id="region-entries-list" class="card-grid">
-            <li :for={entry <- @entries}>
-              <.entry_card id={"entry-#{entry.slug}"} entry={entry} />
+          <.list_note :if={@has_sources?} />
+          <ul :if={@shown > 0} id="region-entries-list" class="card-grid" phx-update="stream">
+            <li :for={{id, entry} <- @streams.entries} id={id}>
+              <.entry_card id={"entry-#{entry.slug}"} entry={entry} current_region={@region} />
             </li>
           </ul>
-          <button
-            :if={length(@entries) < @total}
+          <.more
             id="region-more"
-            type="button"
-            phx-click="more"
-            class="btn btn--ghost more"
-          >
-            もっと見る（残り{@total - length(@entries)}件）
-          </button>
+            limit={@limit}
+            step={@page}
+            remaining={@count - @shown}
+            path={&region_url(@region.path, @question, @row, &1)}
+          />
         </section>
       </div>
     </Layouts.app>

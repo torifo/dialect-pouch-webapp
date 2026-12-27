@@ -5,7 +5,7 @@ defmodule DialectPouchWeb.SearchLive do
   alias DialectPouch.Regions
   alias DialectPouchWeb.{ClientIP, ContributeForm}
 
-  @limit 50
+  @page 50
 
   @impl true
   def render(assigns) do
@@ -15,7 +15,8 @@ defmodule DialectPouchWeb.SearchLive do
         <h1 class="page-title">方言を検索</h1>
         <p class="help">ことば・読み・意味・用例・地域の、どれからでも探せます。「沖縄 ありがとう」のように空白で区切ると、絞り込めます。</p>
 
-        <form
+        <.form
+          for={@form}
           id="search-form"
           phx-change="search"
           phx-submit="search"
@@ -24,14 +25,14 @@ defmodule DialectPouchWeb.SearchLive do
         >
           <.search_field
             id="search-input"
-            value={@q}
+            value={@form[:q].value}
             phx-debounce="300"
             phx-mounted={JS.dispatch("pouch:focus")}
           />
           <button type="submit" class="btn btn--primary">検索</button>
-        </form>
+        </.form>
 
-        <p id="search-status" class="result-status" role="status">{status(@q, @results)}</p>
+        <p id="search-status" class="result-status" role="status">{status(@q, @shown, @more?)}</p>
 
         <p :if={@regions != []} id="search-regions" class="row">
           <.link :for={r <- @regions} navigate={~p"/r/#{r.path}"} class="link-arrow">
@@ -40,7 +41,7 @@ defmodule DialectPouchWeb.SearchLive do
         </p>
 
         <%!-- 一覧が長いので、下の枠へ飛べるようにする --%>
-        <p :if={@teach && @results != []} class="row search-jump">
+        <p :if={@teach && @shown > 0} class="row search-jump">
           <a href="#search-teach" class="link-arrow">
             <.icon name="hero-pencil-square" class="size-4" />ほかの言い方を教える
           </a>
@@ -52,17 +53,25 @@ defmodule DialectPouchWeb.SearchLive do
               <div id="search-empty-prompt">
                 <.sample_searches />
               </div>
-            <% @results == [] -> %>
+            <% @shown == 0 -> %>
               <div id="search-no-results" class="empty">
                 <p>別の言い方や、もっと短いことばでお試しください。</p>
                 <.sample_searches />
               </div>
             <% true -> %>
-              <ul id="search-result-list" class="card-grid">
-                <li :for={entry <- @results}>
+              <.list_note :if={@has_sources?} />
+              <ul id="search-result-list" class="card-grid" phx-update="stream">
+                <li :for={{id, entry} <- @streams.entries} id={id}>
                   <.entry_card id={"entry-#{entry.slug}"} entry={entry} />
                 </li>
               </ul>
+              <.more
+                :if={@more?}
+                id="search-more"
+                limit={@limit}
+                step={@page}
+                path={fn n -> ~p"/search?q=#{@q}&n=#{n}" end}
+              />
           <% end %>
         </div>
 
@@ -90,24 +99,49 @@ defmodule DialectPouchWeb.SearchLive do
   @impl true
   def handle_params(params, _uri, socket) do
     q = query(params)
-    results = Search.search(q, limit: @limit)
+    limit = page_limit(params, @page)
     regions = q |> String.split() |> Enum.flat_map(&Regions.named/1)
+    {results, more?} = results(q, limit)
 
     {:noreply,
-     assign(socket, q: q, results: results, regions: regions, teach: teach(q, results, regions))}
+     socket
+     |> assign(
+       q: q,
+       form: to_form(%{"q" => q}),
+       limit: limit,
+       page: @page,
+       more?: more?,
+       regions: regions,
+       # More results of the same search leave what is being typed alone.
+       teach:
+         if(q == socket.assigns[:q], do: socket.assigns.teach, else: teach(q, results, regions))
+     )
+     |> stream_entries(results)}
   end
 
-  # Someone taught the word they had searched for: show it. The form stays, with its thanks.
+  defp results(q, limit) do
+    {shown, rest} = Search.search(q, limit: limit + 1) |> Enum.split(limit)
+    {shown, rest != []}
+  end
+
+  # The form stays, with its thanks.
   @impl true
   def handle_info({:contributed, _entry}, socket) do
-    {:noreply, assign(socket, :results, Search.search(socket.assigns.q, limit: @limit))}
+    {results, more?} = results(socket.assigns.q, socket.assigns.limit)
+    {:noreply, socket |> assign(:more?, more?) |> stream_entries(results)}
   end
 
   # Replaces the history entry: typing 「なまら」 letter by letter should take
   # one press of the back button to leave, not three.
   @impl true
   def handle_event("search", params, socket) do
-    {:noreply, push_patch(socket, to: ~p"/search?q=#{query(params)}", replace: true)}
+    q = query(params)
+
+    if q == socket.assigns.q do
+      {:noreply, socket}
+    else
+      {:noreply, push_patch(socket, to: ~p"/search?q=#{q}", replace: true)}
+    end
   end
 
   # What to ask of someone who searched for `q`: nothing if the word itself is here;
@@ -137,16 +171,15 @@ defmodule DialectPouchWeb.SearchLive do
 
   defp teach_title(%{kind: :any}), do: "知っていることばを教える"
   defp teach_title(%{kind: :meaning, q: q}), do: "「#{q}」を、あなたの地域では何と言いますか？"
-  defp teach_title(%{kind: :word, q: q}), do: "「#{q}」を知っていたら、教えてください"
+  defp teach_title(%{kind: :word, q: q}), do: "「#{q}」を、知っていたら教えてください"
 
-  defp query(%{"q" => q}) when is_binary(q), do: q |> String.trim() |> String.slice(0, 100)
+  defp query(%{"q" => q}) when is_binary(q),
+    do: q |> String.replace(<<0>>, "") |> String.trim() |> String.slice(0, 100)
+
   defp query(_params), do: ""
 
-  defp status("", _results), do: "ことばを入れると、ここに結果が出ます。"
-  defp status(q, []), do: "「#{q}」は見つかりませんでした。"
-
-  defp status(_q, results) when length(results) == @limit,
-    do: "はじめの#{@limit}件を出しています。ことばを足すと絞れます。"
-
-  defp status(_q, results), do: "#{length(results)}件見つかりました"
+  defp status("", _, _), do: "ことばを入れると、ここに結果が出ます。"
+  defp status(q, 0, _), do: "「#{q}」は見つかりませんでした。"
+  defp status(_, shown, true), do: "はじめの#{shown}件を出しています。ことばを足すと絞れます。"
+  defp status(_, shown, false), do: "#{shown}件見つかりました"
 end

@@ -1,31 +1,5 @@
 defmodule DialectPouchWeb.CoreComponents do
-  @moduledoc """
-  Provides core UI components.
-
-  At first glance, this module may seem daunting, but its goal is to provide
-  core building blocks for your application, such as tables, forms, and
-  inputs. The components consist mostly of markup and are well-documented
-  with doc strings and declarative assigns. You may customize and style
-  them in any way you want, based on your application growth and needs.
-
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
-
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
-
-    * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
-      we build on. You will use it for layout, sizing, flexbox, grid, and
-      spacing.
-
-    * [Heroicons](https://heroicons.com) - see `icon/1` for usage.
-
-    * [Phoenix.Component](https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html) -
-      the component system used by Phoenix. Some components, such as `<.link>`
-      and `<.form>`, are defined there.
-
-  """
+  @moduledoc "Shared UI components."
   use Phoenix.Component
   use Gettext, backend: DialectPouchWeb.Gettext
 
@@ -82,21 +56,12 @@ defmodule DialectPouchWeb.CoreComponents do
     """
   end
 
-  @doc """
-  Renders a button with navigation support.
-
-  ## Examples
-
-      <.button>Send!</.button>
-      <.button phx-click="go" variant="primary">Send!</.button>
-      <.button navigate={~p"/"}>Home</.button>
-  """
-  attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
+  attr :rest, :global, include: ~w(name value disabled)
   attr :class, :any
   attr :variant, :string, values: ~w(primary)
   slot :inner_block, required: true
 
-  def button(%{rest: rest} = assigns) do
+  def button(assigns) do
     variants = %{"primary" => "btn--primary", nil => "btn--ghost"}
 
     assigns =
@@ -104,201 +69,59 @@ defmodule DialectPouchWeb.CoreComponents do
         ["btn", Map.fetch!(variants, assigns[:variant])]
       end)
 
-    if rest[:href] || rest[:navigate] || rest[:patch] do
-      ~H"""
-      <.link class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </.link>
-      """
-    else
-      ~H"""
-      <button class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </button>
-      """
-    end
+    ~H"""
+    <button class={@class} {@rest}>
+      {render_slot(@inner_block)}
+    </button>
+    """
   end
 
-  @doc """
-  Renders an input with label and error messages.
+  @doc "A labelled form field with its error messages. `options` are for `type=\"select\"`."
+  attr :id, :string, default: nil
+  attr :field, Phoenix.HTML.FormField, required: true
+  attr :label, :string, required: true
+  attr :type, :string, default: "text", values: ~w(text email password select textarea)
+  attr :options, :list, default: []
 
-  A `Phoenix.HTML.FormField` may be passed as argument,
-  which is used to retrieve the input name, id, and values.
-  Otherwise all attributes may be passed explicitly.
+  attr :rest, :global, include: ~w(autocomplete maxlength placeholder readonly required rows)
 
-  ## Types
-
-  This function accepts all HTML input types, considering that:
-
-    * You may also set `type="select"` to render a `<select>` tag
-
-    * `type="checkbox"` is used exclusively to render boolean values
-
-    * For live file uploads, see `Phoenix.Component.live_file_input/1`
-
-  See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input
-  for more information. Unsupported types, such as radio, are best
-  written directly in your templates.
-
-  ## Examples
-
-  ```heex
-  <.input field={@form[:email]} type="email" />
-  <.input name="my-input" errors={["oh no!"]} />
-  ```
-
-  ## Select type
-
-  When using `type="select"`, you must pass the `options` and optionally
-  a `value` to mark which option should be preselected.
-
-  ```heex
-  <.input field={@form[:user_type]} type="select" options={["Admin": "admin", "User": "user"]} />
-  ```
-
-  For more information on what kind of data can be passed to `options` see
-  [`options_for_select`](https://hexdocs.pm/phoenix_html/Phoenix.HTML.Form.html#options_for_select/2).
-  """
-  attr :id, :any, default: nil
-  attr :name, :any
-  attr :label, :string, default: nil
-  attr :value, :any
-
-  attr :type, :string,
-    default: "text",
-    values: ~w(checkbox color date datetime-local email file month number password
-               search select tel text textarea time url week hidden)
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "a form field struct retrieved from the form, for example: @form[:email]"
-
-  attr :errors, :list, default: []
-  attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
-  attr :prompt, :string, default: nil, doc: "the prompt for select inputs"
-  attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
-  attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
-  attr :class, :any, default: nil, doc: "the input class to use over defaults"
-  attr :error_class, :any, default: nil, doc: "the input error class to use over defaults"
-
-  attr :rest, :global,
-    include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
-                multiple pattern placeholder readonly required rows size step)
-
-  def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+  def input(%{field: field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
 
-    assigns
-    |> assign(field: nil, id: assigns.id || field.id)
-    |> assign(:errors, Enum.map(errors, &translate_error(&1)))
-    |> assign_new(:name, fn -> if assigns.multiple, do: field.name <> "[]", else: field.name end)
-    |> assign_new(:value, fn -> field.value end)
-    |> input()
-  end
-
-  def input(%{type: "hidden"} = assigns) do
-    ~H"""
-    <input type="hidden" id={@id} name={@name} value={@value} {@rest} />
-    """
-  end
-
-  def input(%{type: "checkbox"} = assigns) do
     assigns =
-      assign_new(assigns, :checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
-      end)
+      assign(assigns,
+        id: assigns.id || field.id,
+        errors: Enum.map(errors, &translate_error/1),
+        class: ["field", errors != [] && "field--err"]
+      )
 
     ~H"""
     <div class="fieldset">
       <label for={@id}>
-        <input
-          type="hidden"
-          name={@name}
-          value="false"
-          disabled={@rest[:disabled]}
-          form={@rest[:form]}
-        />
-        <span class="label">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
-            {@rest}
-          />{@label}
-        </span>
+        <span class="label">{@label}</span>
+        <%= case @type do %>
+          <% "select" -> %>
+            <select id={@id} name={@field.name} class={@class} {@rest}>
+              {Phoenix.HTML.Form.options_for_select(@options, @field.value)}
+            </select>
+          <% "textarea" -> %>
+            <textarea id={@id} name={@field.name} class={@class} {@rest}>{Phoenix.HTML.Form.normalize_value("textarea", @field.value)}</textarea>
+          <% type -> %>
+            <input
+              type={type}
+              name={@field.name}
+              id={@id}
+              value={Phoenix.HTML.Form.normalize_value(type, @field.value)}
+              class={@class}
+              {@rest}
+            />
+        <% end %>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
   end
 
-  def input(%{type: "select"} = assigns) do
-    ~H"""
-    <div class="fieldset">
-      <label for={@id}>
-        <span :if={@label} class="label">{@label}</span>
-        <select
-          id={@id}
-          name={@name}
-          class={[@class || "field", @errors != [] && (@error_class || "field--err")]}
-          multiple={@multiple}
-          {@rest}
-        >
-          <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
-        </select>
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
-    </div>
-    """
-  end
-
-  def input(%{type: "textarea"} = assigns) do
-    ~H"""
-    <div class="fieldset">
-      <label for={@id}>
-        <span :if={@label} class="label">{@label}</span>
-        <textarea
-          id={@id}
-          name={@name}
-          class={[
-            @class || "field",
-            @errors != [] && (@error_class || "field--err")
-          ]}
-          {@rest}
-        >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
-    </div>
-    """
-  end
-
-  # All other inputs text, datetime-local, url, password, etc. are handled here...
-  def input(assigns) do
-    ~H"""
-    <div class="fieldset">
-      <label for={@id}>
-        <span :if={@label} class="label">{@label}</span>
-        <input
-          type={@type}
-          name={@name}
-          id={@id}
-          value={Phoenix.HTML.Form.normalize_value(@type, @value)}
-          class={[
-            @class || "field",
-            @errors != [] && (@error_class || "field--err")
-          ]}
-          {@rest}
-        />
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
-    </div>
-    """
-  end
-
-  # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
     <p class="field-error">
@@ -308,116 +131,15 @@ defmodule DialectPouchWeb.CoreComponents do
     """
   end
 
-  @doc """
-  Renders a header with title.
-  """
   slot :inner_block, required: true
   slot :subtitle
-  slot :actions
 
   def header(assigns) do
     ~H"""
-    <div class={[@actions != [] && "flex items-center justify-between gap-6"]}>
-      <div>
-        <h1 class="page-title">
-          {render_slot(@inner_block)}
-        </h1>
-        <p :if={@subtitle != []} class="help">
-          {render_slot(@subtitle)}
-        </p>
-      </div>
-      <div class="flex-none">{render_slot(@actions)}</div>
+    <div>
+      <h1 class="page-title">{render_slot(@inner_block)}</h1>
+      <p :if={@subtitle != []} class="help">{render_slot(@subtitle)}</p>
     </div>
-    """
-  end
-
-  @doc """
-  Renders a table with generic styling.
-
-  ## Examples
-
-      <.table id="users" rows={@users}>
-        <:col :let={user} label="id">{user.id}</:col>
-        <:col :let={user} label="username">{user.username}</:col>
-      </.table>
-  """
-  attr :id, :string, required: true
-  attr :rows, :list, required: true
-  attr :row_id, :any, default: nil, doc: "the function for generating the row id"
-  attr :row_click, :any, default: nil, doc: "the function for handling phx-click on each row"
-
-  attr :row_item, :any,
-    default: &Function.identity/1,
-    doc: "the function for mapping each row before calling the :col and :action slots"
-
-  slot :col, required: true do
-    attr :label, :string
-  end
-
-  slot :action, doc: "the slot for showing user actions in the last table column"
-
-  def table(assigns) do
-    assigns =
-      with %{rows: %Phoenix.LiveView.LiveStream{}} <- assigns do
-        assign(assigns, row_id: assigns.row_id || fn {id, _item} -> id end)
-      end
-
-    ~H"""
-    <table class="table table-zebra">
-      <thead>
-        <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
-          <th :if={@action != []}>
-            <span class="sr-only">{gettext("Actions")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-        <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
-          <td
-            :for={col <- @col}
-            phx-click={@row_click && @row_click.(row)}
-            class={@row_click && "hover:cursor-pointer"}
-          >
-            {render_slot(col, @row_item.(row))}
-          </td>
-          <td :if={@action != []} class="w-0 font-semibold">
-            <div class="flex gap-4">
-              <%= for action <- @action do %>
-                {render_slot(action, @row_item.(row))}
-              <% end %>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    """
-  end
-
-  @doc """
-  Renders a data list.
-
-  ## Examples
-
-      <.list>
-        <:item title="Title">{@post.title}</:item>
-        <:item title="Views">{@post.views}</:item>
-      </.list>
-  """
-  slot :item, required: true do
-    attr :title, :string, required: true
-  end
-
-  def list(assigns) do
-    ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
-        </div>
-      </li>
-    </ul>
     """
   end
 
@@ -449,8 +171,6 @@ defmodule DialectPouchWeb.CoreComponents do
     """
   end
 
-  ## JS Commands
-
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -476,28 +196,11 @@ defmodule DialectPouchWeb.CoreComponents do
   Translates an error message using gettext.
   """
   def translate_error({msg, opts}) do
-    # When using gettext, we typically pass the strings we want
-    # to translate as a static argument:
-    #
-    #     # Translate the number of files with plural rules
-    #     dngettext("errors", "1 file", "%{count} files", count)
-    #
-    # However the error messages in our forms and APIs are generated
-    # dynamically, so we need to translate them by calling Gettext
-    # with our gettext backend as first argument. Translations are
-    # available in the errors.po file (as we use the "errors" domain).
     if count = opts[:count] do
       Gettext.dngettext(DialectPouchWeb.Gettext, "errors", msg, msg, count, opts)
     else
       Gettext.dgettext(DialectPouchWeb.Gettext, "errors", msg, opts)
     end
-  end
-
-  @doc """
-  Translates the errors for a field from a keyword list of errors.
-  """
-  def translate_errors(errors, field) when is_list(errors) do
-    for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end
 
   @doc """
@@ -508,13 +211,14 @@ defmodule DialectPouchWeb.CoreComponents do
   """
   attr :id, :string, default: nil
   attr :entry, :map, required: true
+  attr :current_region, :map, default: nil
   attr :source, :string, default: nil, doc: "source name, shown when given"
 
   def entry_card(assigns) do
     assigns =
       assign(assigns,
         gloss: card_gloss(assigns.entry),
-        regions: card_regions(assigns.entry),
+        regions: card_regions(assigns.entry, assigns.current_region),
         example: card_example(assigns.entry)
       )
 
@@ -528,7 +232,7 @@ defmodule DialectPouchWeb.CoreComponents do
       <span class="entry__top">
         <span class="entry__word">{@entry.headword}</span>
         <span :if={reading = distinct_reading(@entry)} class="entry__reading">【{reading}】</span>
-        <.reliability_badge provenance={@entry.provenance} />
+        <.reliability_badge provenance={@entry.provenance} compact />
       </span>
       <span class="entry__foot">
         <span class="entry__gloss">{@gloss}</span>
@@ -547,10 +251,16 @@ defmodule DialectPouchWeb.CoreComponents do
   defp card_gloss(%{gloss: gloss}), do: gloss
   defp card_gloss(%{senses: senses}), do: List.first(senses) && hd(senses).gloss
 
-  defp card_regions(%{regions: names}), do: Enum.join(names, "・")
+  defp card_regions(%{regions: names}, _current), do: Enum.join(names, "・")
 
-  defp card_regions(%{entry_regions: links}),
-    do: Enum.map_join(links, "・", &Regions.full_name(&1.region))
+  defp card_regions(%{entry_regions: links}, current) do
+    for %{region: region} <- links, is_nil(current) or region.id != current.id do
+      if current && region.parent_id == current.id,
+        do: region.name,
+        else: Regions.full_name(region)
+    end
+    |> Enum.join("・")
+  end
 
   defp card_example(%{examples: [example | _]}), do: example.text
   defp card_example(_entry), do: nil
@@ -565,6 +275,7 @@ defmodule DialectPouchWeb.CoreComponents do
   unconfirmed.
   """
   attr :provenance, :any, required: true
+  attr :compact, :boolean, default: false
 
   def reliability_badge(%{provenance: %{kind: :user}} = assigns) do
     ~H|<span class="badge badge--user">ユーザー投稿・未確認</span>|
@@ -576,11 +287,63 @@ defmodule DialectPouchWeb.CoreComponents do
       <.icon name="hero-check" class="size-3" />確定
     </span>
     <span
-      :if={!@provenance || @provenance.reliability != :verified}
+      :if={!@compact && (!@provenance || @provenance.reliability != :verified)}
       class="badge badge--unverified"
     >
       真偽未確認
     </span>
+    """
+  end
+
+  @doc "Puts the entries of a list page into the `:entries` stream, with what `list_note/1` and `more/1` need."
+  def stream_entries(socket, entries) do
+    socket
+    |> assign(:shown, length(entries))
+    |> assign(:has_sources?, Enum.any?(entries, &(&1.provenance && &1.provenance.kind != :user)))
+    |> Phoenix.LiveView.stream(:entries, entries, reset: true, dom_id: &"entry-row-#{&1.slug}")
+  end
+
+  @doc "Said once above a list, instead of a badge on every card."
+  def list_note(assigns) do
+    ~H"""
+    <p class="help list-note">どれも出典のあることばです。正しいかは、まだ確かめていません。</p>
+    """
+  end
+
+  @max_entries 10_000
+
+  @doc "How many entries to show: `?n=` in steps of `step`, so that going back finds the list as it was."
+  def page_limit(%{"n" => n}, step) when is_binary(n) and byte_size(n) <= 5 do
+    case Integer.parse(n) do
+      {limit, ""} when limit in 1..@max_entries and rem(limit, step) == 0 -> limit
+      _ -> step
+    end
+  end
+
+  def page_limit(_, step), do: step
+
+  @doc "Link that shows the next `step` entries."
+  attr :id, :string, required: true
+  attr :limit, :integer, required: true
+  attr :step, :integer, required: true
+  attr :remaining, :integer, default: nil
+  attr :path, :any, required: true
+
+  def more(assigns) do
+    next = assigns.limit + assigns.step
+    show? = next <= @max_entries and (is_nil(assigns.remaining) or assigns.remaining > 0)
+    assigns = assign(assigns, :next, if(show?, do: assigns.path.(next)))
+
+    ~H"""
+    <.link
+      :if={@next}
+      id={@id}
+      patch={@next}
+      replace
+      class="btn btn--ghost more"
+    >
+      もっと見る{if @remaining, do: "（残り#{@remaining}件）"}
+    </.link>
     """
   end
 
@@ -610,7 +373,7 @@ defmodule DialectPouchWeb.CoreComponents do
         <span class="btn btn--ghost">
           <.icon name="hero-plus" class="teach__plus size-5" />
           <span class="teach__open">{@action}</span>
-          <span class="teach__close">閉じる</span>
+          <span class="teach__close max-md:sr-only">閉じる</span>
         </span>
       </summary>
       <div class="teach__body">{render_slot(@inner_block)}</div>

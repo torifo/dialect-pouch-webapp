@@ -69,7 +69,7 @@ defmodule DialectPouch.Contributions do
       |> Enum.filter(fn {_k, v} -> blank?(v) end)
       |> Enum.map(&elem(&1, 0))
 
-    region = if blank?(region_path), do: nil, else: Regions.get_region_by_path(region_path)
+    region = Regions.get_region_by_path(region_path)
 
     cond do
       missing != [] ->

@@ -10,7 +10,9 @@ defmodule DialectPouchWeb.ContributeForm do
       `"region_path"`). These are not asked for.
     * `prefill`  – values the form starts with. The visitor can change them.
 
-  Once a word is public, the LiveView around it is sent `{:contributed, entry}`.
+  Once a word is public, the LiveView around it is sent `{:contributed, entry}`. A
+  page that asks one question after another is sent `:answered` when the visitor
+  goes on to the next.
   """
   use DialectPouchWeb, :live_component
 
@@ -32,23 +34,23 @@ defmodule DialectPouchWeb.ContributeForm do
      # Text typed before a lost connection goes back into the form with the same
      # id: never into one that asks about something else.
      |> assign(:form_id, "#{assigns.id}-form-#{:erlang.phash2(given)}")
-     |> assign_new(:form, fn -> Map.get(assigns, :prefill, %{}) end)
+     |> assign_new(:form, fn -> to_form(Map.get(assigns, :prefill, %{})) end)
      |> assign_new(:region_groups, fn ->
        if given["region_path"], do: [], else: region_groups()
      end)
      |> assign_new(:result, fn -> nil end)
+     |> assign_new(:again?, fn -> false end)
      |> assign_new(:known, fn -> nil end)}
   end
 
-  # Another question: what was typed belongs to the one before. The nickname stays,
-  # and so does the thanks for the last word.
+  # Another question: what was typed belongs to the one before. The nickname stays.
   defp start_over_unless(%{assigns: %{given: given}} = socket, given), do: socket
 
   defp start_over_unless(%{assigns: %{given: _other} = assigns} = socket, _given) do
     assign(socket,
-      form: Map.take(assigns.form, ["nickname"]),
+      form: to_form(Map.take(assigns.form.params, ["nickname"])),
       known: nil,
-      result: if(match?({:ok, _}, assigns.result), do: assigns.result)
+      result: nil
     )
   end
 
@@ -58,8 +60,45 @@ defmodule DialectPouchWeb.ContributeForm do
   def render(assigns) do
     ~H"""
     <div id={@id}>
-      <form
+      <div :if={match?({:ok, _}, @result)} id={"#{@id}-success"} class="form-stack">
+        <p
+          id={"#{@id}-thanks"}
+          class="note note--ok"
+          role="status"
+          tabindex="-1"
+          phx-mounted={JS.focus()}
+        >
+          <.icon name="hero-check-circle" class="size-5 shrink-0" />
+          <%= if elem(@result, 1).status == :published do %>
+            ありがとうございます。載せました。
+          <% else %>
+            ありがとうございます。受け取りました。内容を確かめてから載せます。
+          <% end %>
+        </p>
+        <div class="row">
+          <.link
+            :if={elem(@result, 1).status == :published}
+            navigate={~p"/e/#{elem(@result, 1).slug}"}
+            class="btn btn--primary"
+          >
+            「{elem(@result, 1).headword}」を見る
+          </.link>
+          <button
+            id={"#{@id}-again"}
+            type="button"
+            phx-click="again"
+            phx-target={@myself}
+            class="btn btn--ghost"
+          >
+            {if @given["region_path"] && @given["meaning"], do: "次の質問に答える", else: "もう 1 つ教える"}
+          </button>
+        </div>
+      </div>
+      <.form
+        :if={!match?({:ok, _}, @result)}
+        for={@form}
         id={@form_id}
+        phx-mounted={@again? && JS.focus_first()}
         phx-change="change"
         phx-submit="submit"
         phx-target={@myself}
@@ -67,37 +106,35 @@ defmodule DialectPouchWeb.ContributeForm do
       >
         <.text_field
           :if={!@given["headword"]}
-          id={@id}
-          name="headword"
+          id={@form_id}
+          field={@form[:headword]}
           label="ことば（方言）"
-          form={@form}
-          placeholder="例: なまら"
+          placeholder={if @given["meaning"], do: "地元での言い方", else: "例: なまら"}
           maxlength="50"
           autocomplete="off"
           required
         />
         <.text_field
           :if={!@given["meaning"]}
-          id={@id}
-          name="meaning"
+          id={@form_id}
+          field={@form[:meaning]}
           label="意味（標準語）"
-          form={@form}
           placeholder="例: とても"
           maxlength="200"
           autocomplete="off"
           required
         />
         <div :if={!@given["region_path"]} class="fieldset">
-          <label class="label" for={"#{@id}-region_path"}>
+          <label class="label" for={"#{@form_id}-region_path"}>
             どこのことば<span class="req">（必須）</span>
           </label>
-          <select id={"#{@id}-region_path"} name="region_path" class="field" required>
+          <select id={"#{@form_id}-region_path"} name="region_path" class="field" required>
             <option value="">選んでください</option>
-            {Phoenix.HTML.Form.options_for_select(@region_groups, @form["region_path"])}
+            {Phoenix.HTML.Form.options_for_select(@region_groups, @form[:region_path].value)}
           </select>
         </div>
 
-        <p :if={@known} id={"#{@id}-known"} class="note note--info" role="status">
+        <p :if={@known && !@result} id={"#{@id}-known"} class="note note--info" role="status">
           <.icon name="hero-information-circle" class="size-5 shrink-0" />
           <span>
             この地域の「{@known.headword}」は、もう載っています（意味：{hd(@known.senses).gloss}）。<.link
@@ -110,39 +147,36 @@ defmodule DialectPouchWeb.ContributeForm do
         </p>
 
         <.text_field
-          id={@id}
-          name="nickname"
+          id={@form_id}
+          field={@form[:nickname]}
           label="ニックネーム"
-          form={@form}
-          placeholder="例: どさんこ"
+          placeholder="例: みかん"
           autocomplete="nickname"
           maxlength="30"
         >
-          書くと、教えたことばがすぐに載ります（名前も出ます）。書かないときは、内容を確かめてから載せます。
+          書くと、名前つきですぐ載ります。<br />書かないと、確かめてから載せます。
         </.text_field>
 
         <details
           :if={!@given["headword"]}
-          id={"#{@id}-more"}
+          id={"#{@form_id}-more"}
           class="fold"
           phx-mounted={JS.ignore_attributes(["open"])}
         >
           <summary>読みかたと例文も書く</summary>
           <div class="form-stack">
             <.text_field
-              id={@id}
-              name="reading"
+              id={@form_id}
+              field={@form[:reading]}
               label="読みかた（かな）"
-              form={@form}
               placeholder="漢字があるときだけ"
               maxlength="50"
               autocomplete="off"
             />
             <.text_field
-              id={@id}
-              name="example"
+              id={@form_id}
+              field={@form[:example]}
               label="例文"
-              form={@form}
               placeholder="例: 今日はなまら寒い"
               maxlength="200"
               autocomplete="off"
@@ -155,44 +189,43 @@ defmodule DialectPouchWeb.ContributeForm do
         <.result :if={@result} id={@id} result={@result} />
 
         <div class="form-foot">
-          <button type="submit" class="btn btn--primary">
+          <button id={"#{@form_id}-submit"} type="submit" class="btn btn--primary">
             <.icon name="hero-pencil-square" class="size-5" />
             <span class="idle">教える</span>
             <span class="busy">送っています…</span>
           </button>
         </div>
-      </form>
+      </.form>
     </div>
     """
   end
 
   attr :id, :string, required: true
-  attr :name, :string, required: true
+  attr :field, Phoenix.HTML.FormField, required: true
   attr :label, :string, required: true
-  attr :form, :map, required: true
   attr :required, :boolean, default: false
   attr :rest, :global, include: ~w(placeholder autocomplete maxlength)
-  slot :inner_block, doc: "a line of help under the field"
+  slot :inner_block
 
   defp text_field(assigns) do
     ~H"""
     <div class="fieldset">
-      <label class="label" for={"#{@id}-#{@name}"}>
+      <label class="label" for={"#{@id}-#{@field.name}"}>
         {@label}<span :if={@required} class="req">（必須）</span>
       </label>
+      <p :if={@inner_block != []} id={"#{@id}-#{@field.name}-help"} class="help">
+        {render_slot(@inner_block)}
+      </p>
       <input
-        id={"#{@id}-#{@name}"}
-        name={@name}
-        value={@form[@name]}
+        id={"#{@id}-#{@field.name}"}
+        name={@field.name}
+        value={@field.value}
         class="field"
         required={@required}
         phx-debounce="400"
-        aria-describedby={@inner_block != [] && "#{@id}-#{@name}-help"}
+        aria-describedby={@inner_block != [] && "#{@id}-#{@field.name}-help"}
         {@rest}
       />
-      <p :if={@inner_block != []} id={"#{@id}-#{@name}-help"} class="help">
-        {render_slot(@inner_block)}
-      </p>
     </div>
     """
   end
@@ -200,25 +233,23 @@ defmodule DialectPouchWeb.ContributeForm do
   attr :id, :string, required: true
   attr :result, :any, required: true
 
-  defp result(%{result: {:ok, _entry}} = assigns) do
+  # Not a mistake: the word is on the site, which is what they wanted.
+  defp result(%{result: {:error, :exists, _entry}} = assigns) do
     ~H"""
     <p
-      id={"#{@id}-success"}
-      class="note note--ok"
+      id={"#{@id}-exists"}
+      class="note note--info"
       role="status"
       tabindex="-1"
       phx-mounted={JS.focus()}
     >
-      <.icon name="hero-check-circle" class="size-5 shrink-0" />
-      <span :if={elem(@result, 1).status == :published}>
-        ありがとうございます。載せました。<.link
-          navigate={~p"/e/#{elem(@result, 1).slug}"}
+      <.icon name="hero-information-circle" class="size-5 shrink-0" />
+      <span>
+        ありがとうございます。この地域の「{elem(@result, 2).headword}」は、同じ意味でもう載っています。<.link
+          navigate={~p"/e/#{elem(@result, 2).slug}"}
           class="text-link"
           phx-no-format
-        >「{elem(@result, 1).headword}」を見る</.link>
-      </span>
-      <span :if={elem(@result, 1).status == :draft}>
-        ありがとうございます。受け取りました。内容を確かめてから載せます。
+        >見る</.link>
       </span>
     </p>
     """
@@ -245,9 +276,6 @@ defmodule DialectPouchWeb.ContributeForm do
 
   defp message({:error, :standard}), do: "標準語と同じ言い方は載せられません。その地域ならではの言い方があれば教えてください。"
 
-  defp message({:error, :exists, entry}),
-    do: "ありがとうございます。この地域の「#{entry.headword}」は、同じ意味でもう載っています。"
-
   defp message({:error, _changeset}), do: "送れませんでした。ことばに文字が入っているか、長すぎないかを確かめてください。"
 
   defp field_label(:headword), do: "ことば"
@@ -255,10 +283,23 @@ defmodule DialectPouchWeb.ContributeForm do
   defp field_label(:region_path), do: "どこのことば"
 
   @impl true
+  # The page moves on to its next question, which empties the form.
+  def handle_event("again", _params, %{assigns: %{given: given}} = socket)
+      when is_map_key(given, "region_path") and is_map_key(given, "meaning") do
+    send(self(), :answered)
+    {:noreply, assign(socket, :again?, true)}
+  end
+
+  def handle_event("again", _params, socket),
+    do: {:noreply, assign(socket, result: nil, again?: true)}
+
+  def handle_event(_event, _params, %{assigns: %{result: {:ok, _}}} = socket),
+    do: {:noreply, socket}
+
   def handle_event("change", params, socket) do
-    before = values(socket.assigns.form, socket)
+    before = values(socket.assigns.form.params, socket)
     now = values(params, socket)
-    socket = assign(socket, form: Map.take(params, @fields), result: nil)
+    socket = assign(socket, form: to_form(Map.take(params, @fields)), result: nil)
 
     if word_and_region(before) == word_and_region(now),
       do: {:noreply, socket},
@@ -269,20 +310,14 @@ defmodule DialectPouchWeb.ContributeForm do
     result =
       Contributions.create_submission(values(params, socket), socket.assigns.rate_key)
 
-    socket = assign(socket, :result, result)
-
     case result do
       {:ok, entry} ->
         if entry.status == :published, do: send(self(), {:contributed, entry})
-
-        # The region and nickname stay, for people with more than one word to add.
-        {:noreply,
-         socket
-         |> assign(form: Map.take(params, ~w(region_path nickname)), known: nil)
-         |> push_event("reset", %{id: socket.assigns.form_id})}
+        form = to_form(Map.take(params, ~w(region_path nickname)))
+        {:noreply, assign(socket, form: form, known: nil, result: result)}
 
       _ ->
-        {:noreply, assign(socket, :form, Map.take(params, @fields))}
+        {:noreply, assign(socket, form: to_form(Map.take(params, @fields)), result: result)}
     end
   end
 

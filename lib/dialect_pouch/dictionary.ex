@@ -18,6 +18,9 @@ defmodule DialectPouch.Dictionary do
 
   @preloads [:senses, :examples, :provenance, entry_regions: [region: :parent]]
 
+  @doc "What a list of entries needs to have loaded."
+  def preloads, do: @preloads
+
   @doc """
   Create an entry with its senses/examples/provenance (in `attrs`) and link it
   to the given region ids, atomically.
@@ -62,23 +65,52 @@ defmodule DialectPouch.Dictionary do
   defp unique_slug(base) when base in [nil, ""], do: Ecto.UUID.generate()
 
   defp unique_slug(base) do
-    if Repo.exists?(from e in Entry, where: e.slug == ^base) do
-      # base contains no LIKE wildcards in practice (headword + [a-z0-9-] hint).
-      n = Repo.one(from e in Entry, where: like(e.slug, ^(base <> "-%")), select: count())
-      "#{base}-#{n + 2}"
-    else
-      base
-    end
+    Enum.find_value(Stream.iterate(1, &(&1 + 1)), fn n ->
+      slug = if n == 1, do: base, else: "#{base}-#{n}"
+      unless Repo.exists?(from e in Entry, where: e.slug == ^slug), do: slug
+    end)
   end
 
-  @doc "Mark an entry published. Its reports are settled, so counting starts over."
+  @doc """
+  Publish a draft. Its reports are settled, so counting starts over. Returns
+  `{:error, :duplicate}` when the same word is already public for that region and
+  meaning, `{:error, :stale}` when the entry is no longer a draft.
+  """
   def publish_entry(%Entry{} = entry) do
-    entry |> Ecto.Changeset.change(status: :published, reporters: []) |> Repo.update()
+    if already_published?(entry),
+      do: {:error, :duplicate},
+      else: change_status(entry, :draft, status: :published, reporters: [])
   end
 
-  @doc "Mark an entry rejected (kept, not deleted)."
-  def reject_entry(%Entry{} = entry) do
-    entry |> Ecto.Changeset.change(status: :rejected) |> Repo.update()
+  # People without a nickname do not see their word appear, and send it again.
+  defp already_published?(%Entry{status: :draft} = entry) do
+    entry = Repo.preload(entry, [:senses, entry_regions: :region])
+
+    Enum.any?(
+      for er <- entry.entry_regions,
+          sense <- entry.senses,
+          found = get_in_region(entry.headword, er.region.path, sense.gloss),
+          do: found.id != entry.id
+    )
+  end
+
+  defp already_published?(_entry), do: false
+
+  @doc """
+  Mark an entry rejected (kept, not deleted). `{:error, :stale}` when its status
+  changed since it was loaded.
+  """
+  def reject_entry(%Entry{} = entry), do: change_status(entry, entry.status, status: :rejected)
+
+  # Another tab may have dealt with the entry in the meantime.
+  defp change_status(entry, from, changes) do
+    query = from e in Entry, where: e.id == ^entry.id and e.status == ^from
+    changes = [updated_at: DateTime.utc_now(:second)] ++ changes
+
+    case Repo.update_all(query, set: changes) do
+      {1, _} -> {:ok, struct!(entry, changes)}
+      {0, _} -> {:error, :stale}
+    end
   end
 
   @doc """
@@ -225,27 +257,65 @@ defmodule DialectPouch.Dictionary do
     )
   end
 
-  @doc """
-  Published entries linked to `region_path` or any of its descendants
-  (e.g. a prefecture page includes its area sub-regions). `[]` for unknown paths.
-  """
-  def list_published_in_subtree(region_path, limit \\ 200) do
-    case Regions.subtree_ids(region_path) do
-      [] ->
-        []
+  @katakana List.to_string(Enum.to_list(?ァ..?ヶ))
+  @rows ~w(あぁいぃうぅえぇおぉゔ かがきぎくぐけげこごゕゖ さざしじすずせぜそぞ ただちぢつづてでとどっ なにぬねの
+           はばぱひびぴふぶぷへべぺほぼぽ まみむめも やゃゆゅよょ らりるれろ わゎゐゑをん)
+  @initials Enum.join(@rows)
+  @labels Enum.map_join(@rows, &String.duplicate(String.first(&1), String.length(&1)))
 
-      ids ->
-        Repo.all(
-          from e in Entry,
-            join: er in EntryRegion,
-            on: er.entry_id == e.id,
-            where: er.region_id in ^ids and e.status == :published,
-            distinct: true,
-            order_by: [asc: e.headword, asc: e.id],
-            limit: ^limit,
-            preload: ^@preloads
-        )
-    end
+  @doc """
+  Published entries of `region_path` and everything beneath it (a prefecture page
+  includes its areas), by reading. `row` narrows them to one kana row, as in
+  `count_by_row/1`. `[]` for unknown paths.
+  """
+  def list_published_in_subtree(region_path, limit, row \\ nil) do
+    in_row = if row, do: dynamic(^row_of() == ^row), else: true
+
+    Repo.all(
+      from e in published_in_subtree(region_path),
+        where: ^in_row,
+        order_by: ^[asc: kana(), asc: dynamic([e], e.id)],
+        limit: ^limit,
+        preload: ^@preloads
+    )
+  end
+
+  @doc "How many of those entries start with each kana row: 「か」 for か to ご, 「その他」 for the rest."
+  def count_by_row(region_path) do
+    rows = select(published_in_subtree(region_path), ^%{row: row_of()})
+
+    Repo.all(from w in subquery(rows), group_by: w.row, select: {w.row, count()}) |> Map.new()
+  end
+
+  # Entries may sit in more than one region: a subquery, so that each comes once.
+  defp published_in_subtree(region_path) do
+    ids = Regions.subtree_ids(region_path)
+    links = from er in EntryRegion, where: er.region_id in ^ids, select: er.entry_id
+    from e in Entry, where: e.status == :published and e.id in subquery(links)
+  end
+
+  defp kana do
+    dynamic(
+      [e],
+      fragment(
+        "translate(normalize(coalesce(nullif(?, ''), ?), NFKC), ?, ?) COLLATE \"C\"",
+        e.reading,
+        e.headword,
+        ^@katakana,
+        ^Spelling.hiragana(@katakana)
+      )
+    )
+  end
+
+  defp row_of do
+    dynamic(
+      fragment(
+        "coalesce(substring(translate(left(?, 1), ?, ?) from '^[あかさたなはまやらわ]'), 'その他')",
+        ^kana(),
+        ^@initials,
+        ^@labels
+      )
+    )
   end
 
   @doc """

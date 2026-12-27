@@ -50,25 +50,6 @@ defmodule DialectPouch.Conversion do
 
   @katakana List.to_string(Enum.to_list(?ァ..?ヶ))
 
-  @typedoc "A dialect candidate for a standard word."
-  @type candidate :: %{
-          headword: String.t(),
-          reading: String.t() | nil,
-          slug: String.t(),
-          gloss: String.t() | nil,
-          regions: [String.t()],
-          provenance: provenance_info() | nil
-        }
-
-  @type provenance_info :: %{
-          kind: atom() | nil,
-          reliability: atom() | nil,
-          source_platform: String.t() | nil,
-          source_url: String.t() | nil,
-          source_license: String.t() | nil,
-          observed_at: Date.t() | nil
-        }
-
   @typedoc "A segment produced by `convert_sentence_by_region/1`."
   @type segment ::
           {:plain, binary()}
@@ -86,12 +67,7 @@ defmodule DialectPouch.Conversion do
     |> String.trim_leading("〜")
   end
 
-  @doc """
-  Normalize a standard-Japanese term for comparison/lookup.
-
-  Trims surrounding whitespace, drops a leading "〜" (a common lemma marker),
-  and lowercases (matters only for embedded latin characters).
-  """
+  @doc "Trim surrounding whitespace and the leading lemma marker 〜."
   @spec normalize(String.t() | nil) :: String.t()
   def normalize(nil), do: ""
 
@@ -100,7 +76,6 @@ defmodule DialectPouch.Conversion do
     |> String.trim()
     |> String.replace_leading("〜", "")
     |> String.trim()
-    |> String.downcase()
   end
 
   @doc """
@@ -113,10 +88,9 @@ defmodule DialectPouch.Conversion do
   region in that path's subtree (`Regions.subtree_ids/1`); an empty/invalid
   subtree yields `[]`.
 
-  Returns a (deduplicated) list of `t:candidate/0`. Returns `[]` for a blank
-  term or when nothing matches — no generation.
+  Returns `[]` for a blank term or when nothing matches.
   """
-  @spec convert_word(String.t() | nil, String.t() | nil) :: [candidate()]
+  @spec convert_word(String.t() | nil, String.t() | nil) :: [map()]
   def convert_word(standard, region_path \\ nil) do
     term = normalize(standard)
 
@@ -171,7 +145,7 @@ defmodule DialectPouch.Conversion do
       slug: entry.slug,
       gloss: pick_gloss(entry.senses, forms),
       regions: Enum.map(entry.entry_regions, &Regions.full_name(&1.region)),
-      provenance: provenance_info(entry.provenance)
+      provenance: entry.provenance
     }
   end
 
@@ -179,19 +153,6 @@ defmodule DialectPouch.Conversion do
   defp pick_gloss(senses, forms) do
     sense = Enum.find(senses, List.first(senses), &(&1.standard_lemma in forms))
     sense && sense.gloss
-  end
-
-  defp provenance_info(nil), do: nil
-
-  defp provenance_info(p) do
-    %{
-      kind: p.kind,
-      reliability: p.reliability,
-      source_platform: p.source_platform,
-      source_url: p.source_url,
-      source_license: p.source_license,
-      observed_at: p.observed_at
-    }
   end
 
   @doc """
@@ -205,7 +166,7 @@ defmodule DialectPouch.Conversion do
   """
   @spec convert_sentence_by_region(String.t()) :: [{Region.t(), [segment()]}]
   def convert_sentence_by_region(text) do
-    regions = Map.new(Repo.all(from r in Region, preload: :parent), &{&1.id, &1})
+    regions = Map.new(Regions.list(), &{&1.id, &1})
 
     for {id, pairs} <- Enum.group_by(word_pairs(text), &elem(&1, 0), &Tuple.delete_at(&1, 0)),
         segments = replace(text, pairs),

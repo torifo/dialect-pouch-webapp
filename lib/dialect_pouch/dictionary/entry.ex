@@ -29,8 +29,6 @@ defmodule DialectPouch.Dictionary.Entry do
     timestamps(type: :utc_datetime)
   end
 
-  def statuses, do: @statuses
-
   @doc false
   def changeset(entry, attrs) do
     entry

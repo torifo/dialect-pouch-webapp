@@ -25,8 +25,6 @@ defmodule DialectPouch.Regions.Region do
 
   @path_format ~r/^[a-z0-9-]+(\.[a-z0-9-]+)*$/
 
-  def levels, do: @levels
-
   @doc """
   Whether a string is a structurally valid region path
   (dot-separated `[a-z0-9-]` labels). Use this to guard raw, externally

@@ -13,8 +13,13 @@ defmodule DialectPouchWeb.ContributeLive do
      |> assign(:prefill, prefill(params))}
   end
 
-  defp prefill(%{"region" => path}) when is_binary(path), do: %{"region_path" => path}
-  defp prefill(_params), do: %{}
+  defp prefill(params) do
+    for {key, name} <- [{"region", "region_path"}, {"meaning", "meaning"}],
+        value = params[key],
+        is_binary(value) and String.length(value) <= 200,
+        into: %{},
+        do: {name, value}
+  end
 
   @impl true
   def render(assigns) do

@@ -46,8 +46,12 @@ defmodule DialectPouchWeb.ContributeLiveTest do
     assert html =~ "contribute-success"
     # the poster can go and see it, and add another word from the same place
     assert has_element?(lv, ~s(#contribute-success a), "「なまら」を見る")
+    refute has_element?(lv, "#contribute form")
+    lv |> element("#contribute-again", "もう 1 つ教える") |> render_click()
+    refute has_element?(lv, "#contribute-success")
+    refute has_element?(lv, "#contribute [name=headword][value]")
     assert has_element?(lv, ~s(option[value="jp.hokkaido"][selected]))
-    assert has_element?(lv, ~s(#contribute-nickname[value="どさんこ"]))
+    assert has_element?(lv, ~s(#contribute [name=nickname][value="どさんこ"]))
     assert Dictionary.count_published() == 1
     assert DialectPouch.Repo.aggregate(Dictionary.Entry, :count) == 1
   end
@@ -60,7 +64,36 @@ defmodule DialectPouchWeb.ContributeLiveTest do
     html = lv |> form("#contribute form", %{headword: "なまら", meaning: "とても"}) |> render_submit()
 
     assert html =~ "内容を確かめてから載せます"
+    refute has_element?(lv, "#contribute form, #contribute-success a")
+    assert has_element?(lv, "#contribute-again", "もう 1 つ教える")
     assert Dictionary.count_published() == 0
+  end
+
+  test "prefills an editable meaning with the region and ignores invalid values", %{conn: conn} do
+    setup_region()
+    meaning = String.duplicate("あ", 200)
+    {:ok, lv, _} = live(conn, ~p"/contribute?region=jp.hokkaido&meaning=#{meaning}")
+    assert has_element?(lv, ~s(#contribute [name=meaning][value="#{meaning}"]))
+    assert has_element?(lv, ~s(#contribute option[value="jp.hokkaido"][selected]))
+
+    [id] =
+      lv
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#contribute form")
+      |> LazyHTML.attribute("id")
+
+    assert has_element?(lv, ~s(label[for="#{id}-region_path"]))
+
+    assert has_element?(
+             lv,
+             ~s(label[for="#{id}-nickname"] + p[id="#{id}-nickname-help"] + input[aria-describedby="#{id}-nickname-help"])
+           )
+
+    for path <- ["/contribute?meaning[]=x", ~p"/contribute?meaning=#{meaning <> "い"}"] do
+      {:ok, lv, _} = live(conn, path)
+      refute has_element?(lv, "#contribute [name=meaning][value]")
+    end
   end
 
   test "a region that is not text is ignored", %{conn: conn} do
@@ -96,7 +129,7 @@ defmodule DialectPouchWeb.ContributeLiveTest do
       "nickname" => "どさんこ"
     }
 
-    {:ok, _} = DialectPouch.Contributions.create_submission(word, "first")
+    {:ok, entry} = DialectPouch.Contributions.create_submission(word, "first")
     {:ok, lv, _html} = live(conn, ~p"/contribute")
     form = &form(lv, "#contribute form", &1)
 
@@ -104,14 +137,25 @@ defmodule DialectPouchWeb.ContributeLiveTest do
     refute has_element?(lv, "#contribute-known")
 
     render_change(form.(%{headword: "なまら", nickname: "どさんこ", region_path: "jp.hokkaido"}))
-    assert has_element?(lv, "#contribute-known", "もう載っています（意味：とても）")
-    assert has_element?(lv, ~s(#contribute-nickname[value="どさんこ"]))
+    assert has_element?(lv, "#contribute-known", "ちがう意味で使うときは")
+    assert has_element?(lv, ~s(#contribute [name=nickname][value="どさんこ"]))
 
     # the same meaning is not added twice; another one is a word of its own
-    assert render_submit(form.(word)) =~ "同じ意味でもう載っています"
+    render_submit(form.(word))
+
+    assert has_element?(
+             lv,
+             ~s(#contribute-exists.note--info a[href="#{~p"/e/#{entry.slug}"}"]),
+             "見る"
+           )
+
+    refute has_element?(lv, "#contribute-failed")
+    assert has_element?(lv, ~s(#contribute [name=meaning][value="とても"]))
     other = %{word | "meaning" => "本当に"}
     assert render_submit(form.(other)) =~ "contribute-success"
-    assert render_submit(form.(other)) =~ "同じ意味でもう載っています"
+    lv |> element("#contribute-again") |> render_click()
+    render_submit(form.(other))
+    assert has_element?(lv, "#contribute-exists.note--info a", "見る")
     assert Dictionary.count_published() == 2
   end
 

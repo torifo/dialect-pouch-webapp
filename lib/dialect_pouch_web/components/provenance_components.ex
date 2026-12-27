@@ -9,8 +9,8 @@ defmodule DialectPouchWeb.ProvenanceComponents do
   @doc """
   Renders a provenance badge.
 
-  Shows "確定" for verified entries; otherwise shows source platform,
-  optional link, license, and observed author.
+  Shows the source with an optional link, its license, the observed author, and
+  whether the source has been checked.
 
   ## Examples
 
@@ -30,7 +30,6 @@ defmodule DialectPouchWeb.ProvenanceComponents do
   def provenance_badge(assigns) do
     ~H"""
     <div class="prov-card" data-reliability={to_string(@provenance.reliability)}>
-      <.reliability_badge provenance={@provenance} />
       <dl class="prov-dl">
         <div>
           <dt>出典</dt>

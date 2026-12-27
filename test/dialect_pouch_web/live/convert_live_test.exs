@@ -51,7 +51,98 @@ defmodule DialectPouchWeb.ConvertLiveTest do
     {:ok, lv, _html} = live(conn, ~p"/convert")
     html = lv |> form("#convert-word-form", %{word: "存在しない語", region_path: ""}) |> render_change()
     assert html =~ "convert-word-none"
-    assert html =~ "推測した方言は出しません"
+    assert has_element?(lv, "#convert-word .result-status", "「存在しない語」にあたる方言は、まだ載っていません。")
+    word = "存在しない語"
+    assert has_element?(lv, ~s(#convert-search[href="#{~p"/search?q=#{word}"}"]), "検索で探す")
+
+    assert has_element?(
+             lv,
+             ~s(#convert-teach[href="#{~p"/contribute?meaning=#{word}"}"]),
+             "この意味の方言を教える"
+           )
+
+    refute has_element?(lv, "#convert-word .list-note")
+  end
+
+  test "word results reopen at the expanded limit with the original total", %{conn: conn} do
+    {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+
+    {:ok, osaka} =
+      Regions.create_region(%{
+        name: "大阪府",
+        level: :prefecture,
+        path: "jp.osaka",
+        parent_id: jp.id
+      })
+
+    word = "とても"
+    for i <- 1..31, do: pub!("ことば#{i}", word, "w-#{i}", [osaka.id])
+
+    {:ok, lv, _} = live(conn, ~p"/convert")
+    lv |> form("#convert-word-form", %{word: word, region_path: osaka.path}) |> render_change()
+    assert_patched(lv, ~p"/convert?word=#{word}&region=jp.osaka")
+    assert has_element?(lv, "#convert-word .result-status", "「とても」にあたる方言 31件")
+    assert has_element?(lv, "#convert-word .list-note")
+    assert has_element?(lv, "#convert-word-list li:nth-child(30)")
+    refute has_element?(lv, "#convert-word-list li:nth-child(31)")
+    lv |> element("#convert-more", "残り1件") |> render_click()
+    url = ~p"/convert?word=#{word}&region=jp.osaka&n=60"
+    assert_patched(lv, url)
+    {:ok, restored, _} = live(conn, url)
+    assert has_element?(restored, ~s(#convert-word-input[value="とても"]))
+    assert has_element?(restored, ~s(#convert-word-region option[value="jp.osaka"][selected]))
+    assert has_element?(restored, "#convert-word-list li:nth-child(31)")
+    refute has_element?(restored, "#convert-more")
+    restored |> form("#convert-word-form") |> render_change()
+    assert has_element?(restored, "#convert-word-list li:nth-child(31)")
+    restored |> form("#convert-word-form", %{word: "ふにゃもらけ"}) |> render_change()
+    assert has_element?(restored, "#convert-word-none", "地域を「全国」にすると、見つかることがあります。")
+  end
+
+  test "invalid query types fall back safely and sentences are limited to 200 characters", %{
+    conn: conn
+  } do
+    {:ok, lv, _} = live(conn, "/convert?mode[]=sentence&word[]=bad&region[]=bad&n[]=60")
+    assert has_element?(lv, "#convert-word-prompt")
+    render_patch(lv, "/convert?mode=sentence&text[]=bad&region=unknown")
+    assert has_element?(lv, "#convert-sentence-prompt")
+    sentence = String.duplicate("あ", 200)
+    render_patch(lv, ~p"/convert?mode=sentence&text=#{sentence <> "末"}")
+    assert has_element?(lv, "#convert-sentence-input", sentence)
+    refute has_element?(lv, "#convert-sentence-input", "末")
+  end
+
+  test "sentence URL restores the input, region and alternative wording", %{conn: conn} do
+    {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
+
+    {:ok, hiro} =
+      Regions.create_region(%{
+        name: "広島県",
+        level: :prefecture,
+        path: "jp.hiroshima",
+        parent_id: jp.id
+      })
+
+    pub!("ぶち", "とても", "a", [hiro.id])
+    pub!("わや", "とても", "b", [hiro.id])
+    sentence = "とても寒い"
+    {:ok, lv, _} = live(conn, ~p"/convert?mode=sentence")
+
+    lv
+    |> form("#convert-sentence-form", %{sentence: sentence, region_path: hiro.path})
+    |> render_change()
+
+    url = ~p"/convert?mode=sentence&text=#{sentence}&region=jp.hiroshima"
+    assert_patched(lv, url)
+    {:ok, restored, _} = live(conn, url)
+    assert has_element?(restored, "#convert-sentence-input", sentence)
+
+    assert has_element?(
+             restored,
+             ~s(#convert-sentence-region option[value="jp.hiroshima"][selected])
+           )
+
+    assert has_element?(restored, ~s(#convert-sentence-output ruby[title="ほかの言い方: わや"]), "ぶち")
   end
 
   test "sample buttons keep the region already chosen", %{conn: conn} do
@@ -116,6 +207,11 @@ defmodule DialectPouchWeb.ConvertLiveTest do
 
     assert lines.(%{sentence: "とても寒い", region_path: "jp.aomori"}) == ["わやとても寒い"]
     assert has_element?(lv, "#convert-sentence-output", "青森県 津軽")
+
+    # 区切りが短い文だけ「、」で折る。長いと、方言だけが 1 行に取り残される
+    assert has_element?(lv, ".convert-out--clauses")
+    lines.(%{sentence: "とても寒いので今日は早く家に帰ろう"})
+    refute has_element?(lv, ".convert-out--clauses")
 
     assert lines.(%{sentence: "なにもない"}) == []
     assert render(lv) =~ "置きかえられることばがありませんでした"

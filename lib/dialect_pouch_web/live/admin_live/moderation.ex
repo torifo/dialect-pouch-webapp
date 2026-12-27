@@ -8,6 +8,7 @@ defmodule DialectPouchWeb.AdminLive.Moderation do
 
   alias DialectPouch.Dictionary
   alias DialectPouch.Feedback
+  alias DialectPouch.Regions
 
   @impl true
   def mount(_params, _session, socket) do
@@ -15,14 +16,26 @@ defmodule DialectPouchWeb.AdminLive.Moderation do
   end
 
   @impl true
-  def handle_event("approve", %{"id" => id}, socket) do
-    {:ok, _} = id |> Dictionary.get_entry!() |> Dictionary.publish_entry()
-    {:noreply, socket |> put_flash(:info, "承認して公開しました") |> load()}
-  end
+  def handle_event(action, %{"id" => id}, socket)
+      when action in ["approve", "reject", "withdraw"] do
+    entries = if action == "withdraw", do: socket.assigns.posts, else: socket.assigns.pending
 
-  def handle_event("reject", %{"id" => id}, socket) do
-    {:ok, _} = id |> Dictionary.get_entry!() |> Dictionary.reject_entry()
-    {:noreply, socket |> put_flash(:info, "非公開にしました（削除はしていません）") |> load()}
+    result =
+      case Enum.find(entries, &(to_string(&1.id) == id)) do
+        nil -> {:error, :stale}
+        entry when action == "approve" -> Dictionary.publish_entry(entry)
+        entry -> Dictionary.reject_entry(entry)
+      end
+
+    socket =
+      case result do
+        {:ok, %{status: :published}} -> put_flash(socket, :info, "承認して公開しました")
+        {:ok, %{status: :rejected}} -> put_flash(socket, :info, "非公開にしました（削除はしていません）")
+        {:error, :duplicate} -> put_flash(socket, :error, "もう同じことばが載っています")
+        {:error, :stale} -> put_flash(socket, :error, "この投稿は、ほかの画面で処理されています")
+      end
+
+    {:noreply, load(socket)}
   end
 
   def handle_event("hide_remark", %{"id" => id}, socket) do
@@ -87,7 +100,7 @@ defmodule DialectPouchWeb.AdminLive.Moderation do
             <.post :for={entry <- @posts} id={"post-#{entry.id}"} entry={entry}>
               <button
                 id={"withdraw-#{entry.id}"}
-                phx-click="reject"
+                phx-click="withdraw"
                 phx-value-id={entry.id}
                 data-confirm="この投稿を非公開にしますか？"
                 class="btn btn--ghost"
@@ -157,7 +170,7 @@ defmodule DialectPouchWeb.AdminLive.Moderation do
       <p :for={sense <- @entry.senses}>{sense.gloss}</p>
       <p :for={example <- @entry.examples}>用例：{example.text}</p>
       <p class="help">
-        {Enum.map_join(@entry.entry_regions, "・", & &1.region.name)} — {@entry.provenance.observed_author ||
+        {Enum.map_join(@entry.entry_regions, "・", &Regions.full_name(&1.region))} — {@entry.provenance.observed_author ||
           "匿名"}
       </p>
       <div class="row">{render_slot(@inner_block)}</div>

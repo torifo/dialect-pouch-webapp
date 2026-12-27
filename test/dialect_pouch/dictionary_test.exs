@@ -64,6 +64,23 @@ defmodule DialectPouch.DictionaryTest do
       refute a.slug == b.slug
     end
 
+    test "fills slug gaps and skips occupied numbers" do
+      for slug <- ["ことば", "ことば-3"] do
+        {:ok, _} = Dictionary.create_entry(valid_attrs(%{slug: slug}))
+      end
+
+      attrs = valid_attrs(%{headword: "ことば"})
+      assert {:ok, %{slug: "ことば-2"}} = Dictionary.create_entry(attrs)
+      assert {:ok, %{slug: "ことば-4"}} = Dictionary.create_entry(attrs)
+    end
+
+    test "a regional slug does not consume a number" do
+      attrs = valid_attrs(%{headword: "なまら"})
+      {:ok, _} = Dictionary.create_entry(attrs)
+      {:ok, _} = Dictionary.create_entry(Map.put(attrs, :slug, "なまら-hokkaido"))
+      assert {:ok, %{slug: "なまら-2"}} = Dictionary.create_entry(attrs)
+    end
+
     test "slug/1 finds the entry again, even with spaces in the word" do
       word = "いい そーぐゎち"
       {:ok, entry} = Dictionary.create_entry(valid_attrs(%{headword: word, slug: "#{word}-x"}))
@@ -92,10 +109,49 @@ defmodule DialectPouch.DictionaryTest do
       assert Dictionary.count_published() == 1
     end
 
+    test "a rejected draft cannot be published from an old page", %{entry: entry} do
+      {:ok, rejected} = Dictionary.reject_entry(entry)
+      assert {:error, :stale} = Dictionary.publish_entry(entry)
+      assert {:error, :stale} = Dictionary.publish_entry(rejected)
+      assert Dictionary.get_entry!(entry.id).status == :rejected
+    end
+
+    test "a published draft cannot be approved or rejected again from an old page", %{
+      entry: entry
+    } do
+      {:ok, published} = Dictionary.publish_entry(entry)
+      assert {:error, :stale} = Dictionary.publish_entry(entry)
+      assert {:error, :stale} = Dictionary.publish_entry(published)
+      assert {:error, :stale} = Dictionary.reject_entry(entry)
+      assert Dictionary.get_entry!(entry.id).status == :published
+    end
+
     test "rejected entries stay non-public", %{entry: entry} do
       {:ok, rejected} = Dictionary.reject_entry(entry)
       assert rejected.status == :rejected
       assert Dictionary.get_published_by_slug(entry.slug) == nil
+    end
+  end
+
+  test "approval checks the exact region, headword and gloss, including on newly created drafts" do
+    a = region!("jp.hiroshima", "広島県", :prefecture)
+    b = region!("jp.okayama", "岡山県", :prefecture)
+    {:ok, first} = Dictionary.create_entry(valid_attrs(), [a.id])
+    {:ok, second} = Dictionary.create_entry(valid_attrs(), [a.id])
+    assert {:ok, _} = Dictionary.publish_entry(first)
+
+    # ほかの画面で承認し終えた投稿は、自分自身を「同じことば」に数えない
+    assert {:error, :stale} = Dictionary.publish_entry(first)
+    assert {:error, :duplicate} = Dictionary.publish_entry(second)
+    assert Dictionary.get_entry!(second.id).status == :draft
+
+    for {attrs, region} <- [
+          {valid_attrs(), b},
+          {valid_attrs(%{headword: "ぶち"}), a},
+          {valid_attrs(%{senses: [%{gloss: "ひどい"}]}), a}
+        ] do
+      {:ok, draft} = Dictionary.create_entry(attrs, [region.id])
+      assert {:ok, _} = Dictionary.publish_entry(draft)
     end
   end
 
@@ -168,6 +224,15 @@ defmodule DialectPouch.DictionaryTest do
       assert id == post.id
 
       assert_raise FunctionClauseError, fn -> Dictionary.report_entry(cited, "x") end
+    end
+
+    test "withdrawal cannot reject a post that has returned to the queue" do
+      user = %{kind: :user, reliability: :community}
+      {:ok, post} = Dictionary.create_entry(valid_attrs(%{status: :published, provenance: user}))
+      for n <- 1..3, do: Dictionary.report_entry(post, "203.0.113.#{n}")
+
+      assert {:error, :stale} = Dictionary.reject_entry(post)
+      assert %{status: :draft, reporters: [_, _, _]} = Dictionary.get_entry!(post.id)
     end
 
     test "a post the curator took down stays down, whoever still has its page open" do

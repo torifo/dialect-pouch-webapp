@@ -28,8 +28,12 @@ OUTFILE="${BACKUP_DIR}/${DB_NAME}_${TIMESTAMP}.sql.gz"
 mkdir -p "${BACKUP_DIR}"
 
 echo "==> dumping ${DB_NAME} from container ${DB_CONTAINER} -> ${OUTFILE}"
-# pg_dump をコンテナ内で実行し、ホスト側で gzip 圧縮して保存する。
-docker exec "${DB_CONTAINER}" pg_dump -U "${DB_USER}" "${DB_NAME}" | gzip > "${OUTFILE}"
+# 失敗したダンプを保存世代に数えないよう、同じディレクトリで完成後に改名する。
+tmpfile="$(mktemp "${OUTFILE}.tmp.XXXXXX")"
+trap 'rm -f "${tmpfile}"' EXIT
+docker exec "${DB_CONTAINER}" pg_dump -U "${DB_USER}" "${DB_NAME}" | gzip > "${tmpfile}"
+mv "${tmpfile}" "${OUTFILE}"
+trap - EXIT
 
 echo "==> backup complete: $(du -h "${OUTFILE}" | cut -f1)"
 

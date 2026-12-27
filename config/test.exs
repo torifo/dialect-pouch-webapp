@@ -23,9 +23,6 @@ config :dialect_pouch, DialectPouchWeb.Endpoint,
   secret_key_base: "CTTV4UNBm+1ncaqYymvXcRQ+S6CdLMjCItOWNeZG4Phucl0CiqjxB+rQSnDjOBiR",
   server: false
 
-# Run Oban jobs inline (synchronously) during tests instead of via queues.
-config :dialect_pouch, Oban, testing: :inline
-
 # In test we don't send emails
 config :dialect_pouch, DialectPouch.Mailer, adapter: Swoosh.Adapters.Test
 

@@ -3,6 +3,12 @@ defmodule DialectPouchWeb.SitemapControllerTest do
 
   alias DialectPouch.{Dictionary, Regions}
 
+  test "accepts clients requesting only application/xml", %{conn: conn} do
+    conn = conn |> put_req_header("accept", "application/xml") |> get(~p"/sitemap.xml")
+    assert response_content_type(conn, :xml) =~ "application/xml"
+    assert response(conn, 200) =~ "<urlset"
+  end
+
   test "GET /sitemap.xml lists static pages, regions and published entries", %{conn: conn} do
     {:ok, jp} = Regions.create_region(%{name: "日本", level: :country, path: "jp"})
 

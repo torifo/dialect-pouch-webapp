@@ -24,7 +24,7 @@ defmodule DialectPouch.Release do
 
   @doc """
   Seed the database from priv/repo/seeds.exs (regions + cited default dialect
-  entries). Idempotent: the script skips if entries already exist.
+  entries). For existing entries, only `in_sentences` is synchronized.
 
   Run in production:
       bin/dialect_pouch eval "DialectPouch.Release.seed()"

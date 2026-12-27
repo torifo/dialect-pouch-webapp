@@ -25,6 +25,7 @@ defmodule DialectPouchWeb.EntryLive do
      |> assign(:rate_key, ClientIP.from_socket(socket))
      |> assign(:same_meaning, Enum.split(same_meaning(entry), @same_meaning_shown))
      |> assign(:sense, List.first(entry.senses))
+     |> assign(:remark_form, to_form(%{}))
      |> assign(:remark_error, nil)
      |> assign(:remark_sent?, false)
      |> assign(:remarks, Feedback.list_remarks(entry.id))}
@@ -47,6 +48,11 @@ defmodule DialectPouchWeb.EntryLive do
             <h1 id="entry-headword" class="entry-hero__word">{@entry.headword}</h1>
             <.reliability_badge provenance={@entry.provenance} />
           </div>
+          <p :if={@entry.provenance.reliability != :verified} id="entry-reliability" class="help">
+            {if @entry.provenance.kind == :user,
+              do: "使っている人から教わったことばです。",
+              else: "出典はありますが、正しいかは、まだ確かめていません。"}
+          </p>
           <p :if={reading = distinct_reading(@entry)} id="entry-reading" class="entry-hero__reading">
             【{reading}】
           </p>
@@ -71,7 +77,7 @@ defmodule DialectPouchWeb.EntryLive do
               id={"entry-sense-#{idx}"}
               class="sense"
             >
-              <span class="sense__num" aria-hidden="true">{idx}</span>
+              <span :if={length(@entry.senses) > 1} class="sense__num" aria-hidden="true">{idx}</span>
               <div>
                 <p class="sense__gloss">{sense.gloss}</p>
                 <p :if={sense.standard_lemma} class="sense__std">
@@ -176,7 +182,6 @@ defmodule DialectPouchWeb.EntryLive do
           </button>
         </section>
 
-        <%!-- Remarks (物申す) --%>
         <section id="entry-remarks" aria-labelledby="entry-remarks-title" class="dsec">
           <h2 id="entry-remarks-title" class="dsec__label">この言葉への声</h2>
 
@@ -203,26 +208,32 @@ defmodule DialectPouchWeb.EntryLive do
             まだ声はありません。「いまも使う」「ここが違う」など、知っていることを教えてください。
           </p>
 
-          <form id="remark-form" phx-submit="submit_remark" class="form-card card">
+          <.form
+            for={@remark_form}
+            id="remark-form"
+            phx-change="change_remark"
+            phx-submit="submit_remark"
+            class="form-card card"
+          >
             <div class="form-2col">
-              <div class="fieldset">
-                <label class="label" for="remark-kind">種別</label>
-                <select id="remark-kind" name="kind" class="field">
-                  <option :for={kind <- Feedback.Remark.kinds()} value={kind}>
-                    {remark_kind_label(kind)}
-                  </option>
-                </select>
-              </div>
+              <.input
+                id="remark-kind"
+                field={@remark_form[:kind]}
+                type="select"
+                label="どんな声ですか"
+                options={for kind <- Feedback.Remark.kinds(), do: {remark_kind_label(kind), kind}}
+              />
               <div class="fieldset">
                 <label class="label" for="remark-nickname">
                   ニックネーム<span class="req">（必須）</span>
                 </label>
                 <input
                   id="remark-nickname"
-                  name="nickname"
+                  name={@remark_form[:nickname].name}
+                  value={@remark_form[:nickname].value}
                   class="field"
                   autocomplete="nickname"
-                  placeholder="匿名では送れません"
+                  placeholder="例: みかん"
                   maxlength="30"
                   required
                 />
@@ -232,13 +243,13 @@ defmodule DialectPouchWeb.EntryLive do
               <label class="label" for="remark-body">コメント<span class="req">（必須）</span></label>
               <textarea
                 id="remark-body"
-                name="body"
+                name={@remark_form[:body].name}
                 class="field"
                 rows="3"
                 placeholder="例: 祖母がよく使います / 意味は「すごく」に近いです"
                 maxlength="500"
                 required
-              ></textarea>
+              >{Phoenix.HTML.Form.normalize_value("textarea", @remark_form[:body].value)}</textarea>
             </div>
             <p :if={@remark_error} id="remark-error" class="note note--err" role="alert">
               <.icon name="hero-exclamation-circle" class="size-5 shrink-0" />{@remark_error}
@@ -250,11 +261,11 @@ defmodule DialectPouchWeb.EntryLive do
               <p class="help">ニックネーム付きで、すぐに公開されます。</p>
               <button type="submit" class="btn btn--primary">
                 <.icon name="hero-chat-bubble-left-right" class="size-5" />
-                <span class="idle">物申す</span>
+                <span class="idle">声を送る</span>
                 <span class="busy">送っています…</span>
               </button>
             </div>
-          </form>
+          </.form>
         </section>
       </article>
     </Layouts.app>
@@ -283,7 +294,14 @@ defmodule DialectPouchWeb.EntryLive do
   defp standard_word(%{gloss: gloss}), do: gloss
 
   @impl true
+  def handle_event("change_remark", params, socket) do
+    {:noreply,
+     assign(socket, remark_form: to_form(params), remark_sent?: false, remark_error: nil)}
+  end
+
   def handle_event("submit_remark", params, socket) do
+    socket = assign(socket, :remark_form, to_form(params))
+
     attrs = %{
       "entry_id" => socket.assigns.entry.id,
       "kind" => params["kind"],
@@ -298,6 +316,7 @@ defmodule DialectPouchWeb.EntryLive do
          socket
          |> assign(:remark_error, nil)
          |> assign(:remark_sent?, true)
+         |> assign(:remark_form, to_form(%{}))
          |> assign(:remarks, Feedback.list_remarks(socket.assigns.entry.id))
          |> push_event("reset", %{id: "remark-form"})}
 

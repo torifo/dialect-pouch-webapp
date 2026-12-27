@@ -27,9 +27,6 @@ defmodule DialectPouch.Dictionary.Provenance do
     timestamps(type: :utc_datetime)
   end
 
-  def kinds, do: @kinds
-  def reliabilities, do: @reliabilities
-
   @doc false
   def changeset(provenance, attrs) do
     provenance

@@ -40,7 +40,7 @@ defmodule DialectPouch.Accounts do
   """
   def get_admin_by_email_and_password(email, password)
       when is_binary(email) and is_binary(password) do
-    admin = Repo.get_by(Admin, email: email)
+    admin = get_admin_by_email(email)
     if Admin.valid_password?(admin, password), do: admin
   end
 
