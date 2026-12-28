@@ -1,0 +1,125 @@
+<%!-- 使い方の見本。場面は「なまら」1 つから、とても寒い → 広島の「ぶち」→ 各地の言い方 → 地元の言い方 とつながる。
+      出すことばは、どれも載っているもの（page_controller_test.exs で確かめる）。動きは app.css、場面の切り替えは howto.js --%>
+<section id="howto" class="section howto" data-play="on" aria-labelledby="howto-title">
+  <div class="wrap">
+    <h2 id="howto-title" class="h-sec">方言ポーチの使い方</h2>
+    <p class="help">
+      <span class="nb">調べたいことばがなくても大丈夫。</span><span class="nb">こんなふうに遊べます。</span>
+    </p>
+
+    <div class="tabs" role="group" aria-label="見本の場面">
+      <button
+        :for={{label, i} <- Enum.with_index(~w(検索 地域 変換 教える))}
+        type="button"
+        class="tab"
+        aria-pressed={to_string(i == 0)}
+      >
+        {label}
+      </button>
+    </div>
+
+    <div class="howto__stage card">
+      <.howto_scene
+        on
+        id="home-link-search-2"
+        label="検索欄に「なまら」と入れて検索を押すと、意味は「とても・かなり」、地域は北海道と出る"
+        title="聞いたことばを、調べる"
+        path={~p"/search"}
+        action="気になる方言を調べる"
+      >
+        <:text>「なまら寒いべ」の「なまら」って？</:text>
+        <div class="searchbar">
+          <div class="searchbar__field">
+            <.icon name="hero-magnifying-glass" class="size-5" />
+            <p class="field"><.typed text="なまら" /></p>
+          </div>
+          <span class="btn btn--primary howto__press">検索<i class="howto__finger"></i></span>
+        </div>
+        <div class="howto__pop">
+          <.entry_card entry={
+            %{
+              headword: "なまら",
+              reading: nil,
+              gloss: "とても・かなり",
+              regions: ["北海道"],
+              examples: [%{text: "なまら寒いべ"}],
+              slug: "なまら-hokkaido",
+              provenance: nil
+            }
+          } />
+        </div>
+      </.howto_scene>
+
+      <.howto_scene
+        label="地図で広島県を押すと、「いぬる」「はぶてる」「ぶち」のような広島県のことばが並ぶ"
+        title="地図から、地元のことばを眺める"
+        path={~p"/regions"}
+        action="地図で地元を見る"
+      >
+        <:text>県を押すと、その土地のことばが並びます。</:text>
+        <div class="howto__region">
+          <div class="howto__map">
+            <i
+              :for={t <- @tiles}
+              class={t.path == "jp.hiroshima" && "howto__pin"}
+              style={"grid-column:#{t.col};grid-row:#{t.row};#{t.heat}"}
+            >
+              <i :if={t.path == "jp.hiroshima"} class="howto__finger"></i>
+            </i>
+          </div>
+          <div class="howto__words">
+            <p class="howto__pop">
+              <strong>広島県</strong>{Enum.find(@tiles, &(&1.path == "jp.hiroshima")).count}件
+            </p>
+            <p
+              :for={{word, gloss} <- [{"いぬる", "帰る"}, {"はぶてる", "すねる"}, {"ぶち", "とても"}]}
+              class="regrid__item regrid__item--word howto__pop"
+            >
+              <span class="regrid__name">{word}</span><span class="regrid__count">{gloss}</span>
+            </p>
+          </div>
+        </div>
+      </.howto_scene>
+
+      <.howto_scene
+        id="home-link-convert"
+        label="「とても寒い」と入れると、北海道は「なまら寒い」、名古屋は「でら寒い」、広島は「ぶち寒い」、博多は「ばり寒い」に変わる"
+        title="標準語を、各地の言い方にする"
+        path={~p"/convert?mode=sentence&text=とても寒い"}
+        action="全国の「とても寒い」を見る"
+      >
+        <:text>「とても」が、土地ごとに変わります。</:text>
+        <p class="field"><.typed text="とても寒い" /></p>
+        <div class="howto__lines">
+          <p
+            :for={{place, word} <- [{"北海道", "なまら"}, {"名古屋", "でら"}, {"広島", "ぶち"}, {"博多", "ばり"}]}
+            class="howto__pop"
+          >
+            <span class="howto__place"><.icon name="hero-map-pin" class="size-4" />{place}</span>
+            <span><b class="conv-token"><span>{word}</span></b>寒い</span>
+          </p>
+        </div>
+      </.howto_scene>
+
+      <.howto_scene
+        label="「とても」を地元で何と言うかを聞かれ、答えを書く欄を押す"
+        title="知っていることばを、教える"
+        path={~p"/contribute?meaning=とても"}
+        action="地元の「とても」を教える"
+      >
+        <:text>会員登録なしで、1 つから足せます。</:text>
+        <div class="howto__ask">
+          <p class="teach__title">「とても」を、あなたの地域では何と言いますか？</p>
+          <p class="field howto__press">
+            <i class="howto__caret"></i><i class="howto__finger"></i>
+          </p>
+          <span class="btn btn--primary">教える</span>
+        </div>
+      </.howto_scene>
+
+      <button type="button" class="nav__icon howto__toggle" aria-label="見本を止める">
+        <.icon name="hero-pause" class="size-5" /><.icon name="hero-play" class="size-5" />
+      </button>
+    </div>
+  </div>
+</section>

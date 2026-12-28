@@ -15,6 +15,9 @@
           <button id="home-link-search" class="btn btn--primary" type="submit">検索</button>
         </form>
         <.sample_searches />
+        <a href="#howto" class="link-arrow hero__howto">
+          <.icon name="hero-play-circle" class="size-5" />はじめての方へ：使い方を見る
+        </a>
 
         <div class="hero__stats">
           <p><strong>{with_commas(@entry_count)}</strong>登録したことば</p>
@@ -37,53 +40,7 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap pillars">
-      <div class="pillar card">
-        <span class="pillar__icon"><.icon name="hero-magnifying-glass" class="size-6" /></span>
-        <h2 class="pillar__title">検索</h2>
-        <p class="pillar__body sp-only">見出し語・意味・用例を横断</p>
-        <p class="pillar__body pc-only">
-          見出し語・読み・意味・用例のどれからでも、ことばの一部だけで引けます。ひらがな・カタカナどちらでも。
-        </p>
-        <.link
-          id="home-link-search-2"
-          navigate={~p"/search"}
-          class="link-arrow"
-          aria-label="検索する"
-        >
-          <span class="pc-only">検索する</span> <.icon name="hero-arrow-right" class="size-4" />
-        </.link>
-      </div>
-      <div class="pillar card">
-        <span class="pillar__icon"><.icon name="hero-map" class="size-6" /></span>
-        <h2 class="pillar__title">地域</h2>
-        <p class="pillar__body sp-only">地図から「うちの言葉」へ</p>
-        <p class="pillar__body pc-only">
-          地図や一覧から、都道府県、エリアとたどって「うちの言葉」を見つけられます。ことばの多い地域もひと目で。
-        </p>
-        <.link navigate={~p"/regions"} class="link-arrow" aria-label="地域から探す">
-          <span class="pc-only">地域から探す</span> <.icon name="hero-arrow-right" class="size-4" />
-        </.link>
-      </div>
-      <div class="pillar card">
-        <span class="pillar__icon"><.icon name="hero-arrows-right-left" class="size-6" /></span>
-        <h2 class="pillar__title">変換</h2>
-        <p class="pillar__body sp-only">標準語を方言に言いかえ</p>
-        <p class="pillar__body pc-only">
-          標準語を、選んだ地域の方言に言いかえます。登録済みのことばだけを出し、推測では作りません。
-        </p>
-        <.link
-          id="home-link-convert"
-          navigate={~p"/convert"}
-          class="link-arrow"
-          aria-label="変換してみる"
-        >
-          <span class="pc-only">変換してみる</span> <.icon name="hero-arrow-right" class="size-4" />
-        </.link>
-      </div>
-    </div>
-  </section>
+  <.howto tiles={@tiles} />
 
   <section :if={@featured != []} class="section section--subtle">
     <div class="wrap">

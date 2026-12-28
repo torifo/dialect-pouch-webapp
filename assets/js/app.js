@@ -3,6 +3,7 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import {initPWA} from "./pwa.js"
+import {initHowto} from "./howto.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -17,6 +18,7 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 liveSocket.connect()
 
 initPWA()
+initHowto()
 
 // 「戻る」（data-back）は、来た頁へ戻す。検索の結果や一覧の位置を失わないため。
 // このサイトの中から来ていないとき・新しいタブで開いたときは、リンク先へふつうに進む。

@@ -74,8 +74,12 @@ defmodule DialectPouchWeb.Layouts do
             >
               {label}
             </.link>
+            <.link href={~p"/#howto"} class="nav__link">使い方</.link>
           </nav>
           <div class="nav__icons sp-only">
+            <.link href={~p"/#howto"} class="nav__icon" aria-label="使い方">
+              <.icon name="hero-question-mark-circle" class="size-5" />
+            </.link>
             <.link navigate={~p"/search"} class="nav__icon" aria-label="方言を検索">
               <.icon name="hero-magnifying-glass" class="size-5" />
             </.link>
@@ -200,7 +204,7 @@ defmodule DialectPouchWeb.Layouts do
       </div>
       <div class="wrap footer__bar">
         <span>© 2026 dialect-pouch</span>
-        <span>方言のデータは、ことばごとの出典に従います（一部 CC BY-SA 4.0）</span>
+        <span>方言のデータは、ことばごとの出典に従います（大半は CC BY-SA 4.0）</span>
       </div>
     </footer>
     """
