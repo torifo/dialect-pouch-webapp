@@ -120,7 +120,7 @@ defmodule DialectPouchWeb.Layouts do
     """
   end
 
-  @site_description "日本各地の方言を、気軽に調べて・眺めて・遊ぶ。出典をはっきり示し、「それっぽい嘘」を出さないことを大切にしています。"
+  @site_description "47 都道府県の方言を、出典つきで調べられる無料の方言辞典。約 1 万語を、ことばの検索と地域ごとの一覧から引けます。標準語のことばや文章を、各地の方言に変換することもできます。"
 
   @doc "Page title for link previews, e.g. 「なまら · 方言ポーチ」."
   def share_title(%{page_title: title}) when is_binary(title), do: title <> " · 方言ポーチ"

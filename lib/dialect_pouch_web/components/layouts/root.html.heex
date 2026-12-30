@@ -15,7 +15,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <%!-- 検索結果に出るサイト名。Google は入口の頁だけを読む --%>
     <script :if={@conn.request_path == "/"} type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebSite","name":"方言ポーチ","url":"https://dialect-pouch.riumu.net/"}
+      {"@context":"https://schema.org","@type":"WebSite","name":"方言ポーチ","alternateName":"dialect-pouch.riumu.net","url":"https://dialect-pouch.riumu.net/"}
     </script>
     <link rel="manifest" href={~p"/manifest.webmanifest"} />
     <link rel="icon" href={~p"/favicon.ico"} sizes="any" />
@@ -27,7 +27,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="方言ポーチ" />
     <.live_title
-      default="方言ポーチ — dialect-pouch"
+      default="47 都道府県の方言辞典・方言変換（出典つき）｜方言ポーチ"
       suffix={if assigns[:page_title], do: " · 方言ポーチ"}
       phx-no-format
     >{assigns[:page_title]}</.live_title>
