@@ -1,8 +1,13 @@
 defmodule DialectPouchWeb.SitemapController do
-  @moduledoc "Serves /sitemap.xml listing static pages, published entries and regions that have entries."
+  @moduledoc """
+  Serves /sitemap.xml: static pages, the entries worth finding in a search, and
+  the regions with enough words to read through.
+  """
   use DialectPouchWeb, :controller
 
   alias DialectPouch.Dictionary
+
+  @region_words 10
 
   def index(conn, _params) do
     static = [
@@ -14,12 +19,13 @@ defmodule DialectPouchWeb.SitemapController do
     ]
 
     entries =
-      Enum.map(Dictionary.published_slugs(), fn %{slug: slug, updated_at: updated_at} ->
+      Enum.map(Dictionary.search_slugs(), fn %{slug: slug, updated_at: updated_at} ->
         {url(~p"/e/#{slug}"), lastmod(updated_at)}
       end)
 
     regions =
-      for {path, _count} <- Enum.sort(Dictionary.counts_by_region()),
+      for {path, count} <- Enum.sort(Dictionary.counts_by_region()),
+          count >= @region_words,
           do: {url(~p"/r/#{path}"), nil}
 
     body = build(static ++ entries ++ regions)

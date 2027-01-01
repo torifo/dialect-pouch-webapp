@@ -40,6 +40,21 @@ defmodule DialectPouchWeb.EntryLiveTest do
     assert html =~ "真偽未確認"
   end
 
+  test "a word taken in bulk stays out of search engines, others do not", %{conn: conn} do
+    bulk = %{
+      kind: :community,
+      reliability: :unverified,
+      source_platform: "wikipedia",
+      observed_at: ~D[2026-12-25]
+    }
+
+    entry = pub!(%{provenance: bulk})
+    assert html_response(get(conn, ~p"/e/#{entry.slug}"), 200) =~ ~s(content="noindex")
+
+    entry = pub!(%{slug: "first-words"})
+    refute html_response(get(conn, ~p"/e/#{entry.slug}"), 200) =~ "noindex"
+  end
+
   test "multiple meanings are numbered", %{conn: conn} do
     entry = pub!(%{senses: [%{gloss: "とても"}, %{gloss: "かなり"}]})
     {:ok, lv, _} = live(conn, ~p"/e/#{entry.slug}")

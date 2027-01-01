@@ -247,11 +247,27 @@ defmodule DialectPouch.Dictionary do
   def count_published,
     do: Repo.one(from e in Entry, where: e.status == :published, select: count())
 
-  @doc "Lightweight list of published slugs + update times for the sitemap."
-  def published_slugs do
+  # The words taken from Wikipedia articles in one go. Each page says little more
+  # than the article did, and there are over nine thousand of them: soon after
+  # they went up, Google began to drop pages all over the domain.
+  @bulk_platform "wikipedia"
+  @bulk_date ~D[2026-12-25]
+
+  @doc "Should search engines list this entry's page? Confirming a word brings it back."
+  def for_search?(%Entry{provenance: p}) do
+    p.reliability == :verified or p.source_platform != @bulk_platform or
+      p.observed_at != @bulk_date
+  end
+
+  @doc "Slugs and update times of the published entries that `for_search?/1`, for the sitemap."
+  def search_slugs do
     Repo.all(
       from e in Entry,
+        join: p in assoc(e, :provenance),
         where: e.status == :published,
+        where:
+          p.reliability == :verified or is_nil(p.source_platform) or is_nil(p.observed_at) or
+            p.source_platform != @bulk_platform or p.observed_at != ^@bulk_date,
         select: %{slug: e.slug, updated_at: e.updated_at},
         order_by: [asc: e.slug]
     )

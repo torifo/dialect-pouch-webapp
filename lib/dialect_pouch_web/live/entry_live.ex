@@ -22,6 +22,7 @@ defmodule DialectPouchWeb.EntryLive do
      |> assign(:entry, entry)
      |> assign(:page_title, "「#{entry.headword}」の意味")
      |> assign(:page_description, page_description(entry))
+     |> assign(:noindex, not Dictionary.for_search?(entry))
      |> assign(:rate_key, ClientIP.from_socket(socket))
      |> assign(:same_meaning, Enum.split(same_meaning(entry), @same_meaning_shown))
      |> assign(:sense, List.first(entry.senses))

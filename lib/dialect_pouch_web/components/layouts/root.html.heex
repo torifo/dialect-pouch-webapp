@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
     <meta name="description" content={description(assigns)} />
+    <meta :if={assigns[:noindex]} name="robots" content="noindex" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="方言ポーチ" />
     <meta property="og:title" content={share_title(assigns)} />
